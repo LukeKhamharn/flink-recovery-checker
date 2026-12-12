@@ -43,6 +43,17 @@ public class RecoveryJob {
         String runDir = args[2];
         long throttleMicros = Long.parseLong(args[3]);
         final String manifest = args[4];
+        // Optional step-3 knobs: checkpoint interval and timeout (ms), and one delayed acknowledgment:
+        // the sum subtask <faultSubtask> sleeps <delayMs> inside snapshotState for checkpoint <faultCkpt>.
+        long intervalMs = args.length > 5 ? Long.parseLong(args[5]) : Duration.ofHours(6).toMillis();
+        long timeoutMs = args.length > 6 ? Long.parseLong(args[6]) : Duration.ofMinutes(10).toMillis();
+        long faultCkpt = args.length > 7 ? Long.parseLong(args[7]) : -1;
+        int faultSubtask = args.length > 8 ? Integer.parseInt(args[8]) : -1;
+        long delayMs = args.length > 9 ? Long.parseLong(args[9]) : 0;
+        // "ack": delay inside snapshotState (late acknowledgment). "notify": delay inside
+        // notifyCheckpointComplete, so the harness can cancel the job before the chain finishes
+        // processing that completion notification.
+        String faultKind = args.length > 10 ? args[10] : "ack";
 
         Configuration c = new Configuration();
         c.set(StateBackendOptions.STATE_BACKEND, "rocksdb");
@@ -58,7 +69,10 @@ public class RecoveryJob {
         c.set(CheckpointingOptions.FS_SMALL_FILE_THRESHOLD, MemorySize.ZERO);
         c.set(RestartStrategyOptions.RESTART_STRATEGY, "none");
         // Periodic checkpoints effectively off: the harness triggers every checkpoint itself.
-        c.set(CheckpointingOptions.CHECKPOINTING_INTERVAL, Duration.ofHours(6));
+        c.set(CheckpointingOptions.CHECKPOINTING_INTERVAL, Duration.ofMillis(intervalMs));
+        c.set(CheckpointingOptions.CHECKPOINTING_TIMEOUT, Duration.ofMillis(timeoutMs));
+        // An expired checkpoint must not fail the job: the fault is transient and should heal.
+        c.set(CheckpointingOptions.TOLERABLE_FAILURE_NUMBER, 100);
         c.set(CheckpointingOptions.CHECKPOINTING_CONSISTENCY_MODE, CheckpointingMode.EXACTLY_ONCE);
 
         StreamExecutionEnvironment env = StreamExecutionEnvironment.getExecutionEnvironment(c);
@@ -74,7 +88,7 @@ public class RecoveryJob {
         env.fromSequence(0, n - 1).uid("source").name("source")
                 .map(new Throttle(throttleMicros)).uid("throttle").name("throttle")
                 .keyBy(i -> Manifest.get(manifest, i).key)
-                .map(new Sum(manifest, n)).uid("sum").name("sum")
+                .map(new Sum(manifest, n, faultCkpt, faultSubtask, delayMs, faultKind)).uid("sum").name("sum")
                 .sinkTo(sink).uid("sink").name("sink");
         env.execute("recovery-spike");
     }
@@ -89,24 +103,73 @@ public class RecoveryJob {
         }
     }
 
-    static final class Sum extends RichMapFunction<Long, String> implements CheckpointedFunction {
-        final String manifest; final long n;
+    static final class Sum extends RichMapFunction<Long, String>
+            implements CheckpointedFunction, org.apache.flink.api.common.state.CheckpointListener {
+        final String manifest; final long n; final long faultCkpt, delayMs; final int faultSubtask; final String faultKind;
         transient ValueState<Long> total;
-        transient boolean restored, probed;
-        Sum(String manifest, long n) { this.manifest = manifest; this.n = n; }
+        transient boolean restored, probed, busyArmed;
+        Sum(String manifest, long n, long faultCkpt, int faultSubtask, long delayMs, String faultKind) {
+            this.manifest = manifest; this.n = n; this.faultKind = faultKind;
+            this.faultCkpt = faultCkpt; this.faultSubtask = faultSubtask; this.delayMs = delayMs;
+        }
 
         @Override public void initializeState(FunctionInitializationContext ctx) {
             restored = ctx.isRestored();
             LOG.info("EVIDENCE SUM_INITIALIZED subtask={} restored={}",
                     getRuntimeContext().getTaskInfo().getIndexOfThisSubtask(), restored);
         }
-        @Override public void snapshotState(FunctionSnapshotContext ctx) {}
+        @Override public void snapshotState(FunctionSnapshotContext ctx) throws Exception {
+            int sub = getRuntimeContext().getTaskInfo().getIndexOfThisSubtask();
+            int attempt = getRuntimeContext().getTaskInfo().getAttemptNumber();
+            LOG.info("EVIDENCE SNAPSHOT checkpoint={} subtask={} attempt={}", ctx.getCheckpointId(), sub, attempt);
+            if (faultKind.equals("ack") && ctx.getCheckpointId() == faultCkpt && sub == faultSubtask && attempt == 0) {
+                LOG.info("EVIDENCE FAULT_DELAY_ACK_BEGIN checkpoint={} subtask={} delay_ms={}", faultCkpt, sub, delayMs);
+                Thread.sleep(delayMs);
+                LOG.info("EVIDENCE FAULT_DELAY_ACK_END checkpoint={} subtask={}", faultCkpt, sub);
+            }
+            if (faultKind.equals("busy") && ctx.getCheckpointId() == faultCkpt && sub == faultSubtask && attempt == 0) {
+                busyArmed = true;  // block the task thread on the next record, before K's completion arrives
+            }
+        }
+
+        @Override public void notifyCheckpointComplete(long id) throws Exception {
+            int sub = getRuntimeContext().getTaskInfo().getIndexOfThisSubtask();
+            LOG.info("EVIDENCE NOTIFY_COMPLETE checkpoint={} subtask={}", id, sub);
+            if (faultKind.equals("notify") && id == faultCkpt && sub == faultSubtask
+                    && getRuntimeContext().getTaskInfo().getAttemptNumber() == 0) {
+                LOG.info("EVIDENCE FAULT_DELAY_NOTIFY_BEGIN checkpoint={} subtask={} delay_ms={}", id, sub, delayMs);
+                try {
+                    Thread.sleep(delayMs);
+                    LOG.info("EVIDENCE FAULT_DELAY_NOTIFY_END checkpoint={} subtask={}", id, sub);
+                } catch (InterruptedException e) {
+                    LOG.info("EVIDENCE FAULT_DELAY_NOTIFY_INTERRUPTED checkpoint={} subtask={}", id, sub);
+                    throw e;
+                }
+            }
+        }
+
+        @Override public void notifyCheckpointAborted(long id) {
+            LOG.info("EVIDENCE NOTIFY_ABORTED checkpoint={} subtask={}", id,
+                    getRuntimeContext().getTaskInfo().getIndexOfThisSubtask());
+        }
 
         @Override public void open(org.apache.flink.api.common.functions.OpenContext oc) {
             total = getRuntimeContext().getState(new ValueStateDescriptor<>("total", BasicTypeInfo.LONG_TYPE_INFO));
         }
 
         @Override public String map(Long i) throws Exception {
+            if (busyArmed) {
+                busyArmed = false;
+                int sub0 = getRuntimeContext().getTaskInfo().getIndexOfThisSubtask();
+                LOG.info("EVIDENCE FAULT_BUSY_BEGIN after_checkpoint={} subtask={} delay_ms={}", faultCkpt, sub0, delayMs);
+                try {
+                    Thread.sleep(delayMs);
+                    LOG.info("EVIDENCE FAULT_BUSY_END after_checkpoint={} subtask={}", faultCkpt, sub0);
+                } catch (InterruptedException e) {
+                    LOG.info("EVIDENCE FAULT_BUSY_INTERRUPTED after_checkpoint={} subtask={}", faultCkpt, sub0);
+                    throw e;
+                }
+            }
             Manifest.Row row = Manifest.get(manifest, i);
             long next = (total.value() == null ? 0L : total.value()) + row.delta;
             total.update(next);

@@ -1,0 +1,128 @@
+"""Step 3: one delayed checkpoint acknowledgment, then heal, then (optionally) a fresh-job restore.
+
+Job P runs with periodic checkpoints. The sum subtask <subtask> sleeps <delay> ms inside
+snapshotState for checkpoint <K> (job code, stock Flink), so its acknowledgment arrives after the
+checkpoint timeout and K expires. The harness verifies from logs that K was delayed and expired,
+waits until a later checkpoint triggered *after* the delay ended has completed, then:
+  --mode restore  : cancels P, and on a fresh cluster restores job C from P's latest completed
+                    checkpoint and runs it to the end (oracle restore + output verdicts).
+  --mode run-through: lets P run to the end with no restore (oracle --no-restore).
+"""
+import argparse, json, re, sys, time, hashlib
+from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import run_control as rc
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("version"); ap.add_argument("out", type=Path)
+    ap.add_argument("--mode", choices=["restore", "run-through"], default="restore")
+    ap.add_argument("--k", type=int, default=3); ap.add_argument("--subtask", type=int, default=0)
+    ap.add_argument("--delay", type=int, default=8000)
+    ap.add_argument("--kind", choices=["ack", "notify", "busy"], default="ack")
+    ap.add_argument("--interval", type=int, default=1500); ap.add_argument("--timeout", type=int, default=3000)
+    a = ap.parse_args()
+    if a.out.exists(): sys.exit("fresh directory required")
+    run = rc.Run(a.version, a.out); run.data.mkdir(parents=True); run.raw.mkdir()
+    rc.write_manifest(run.data / "manifest.jsonl")
+    s = {"version": a.version, "image": run.image, "scenario": f"delayed-{a.kind}", "fault": vars(a) | {"out": str(a.out)},
+         "mode": "baseline" if a.mode == "run-through" else "control",
+         "manifest_sha256": hashlib.sha256((run.data / "manifest.jsonl").read_bytes()).hexdigest()}
+    fault_args = [a.interval, a.timeout, a.k, a.subtask, a.delay, a.kind]
+    run.sh("docker", "network", "create", run.net); containers = []
+    try:
+        s["image_digest"] = run.sh("docker", "image", "inspect", run.image, "--format", "{{index .RepoDigests 0}}").stdout.strip()
+        s["jar_sha256"] = hashlib.sha256(rc.JAR.read_bytes()).hexdigest()
+        port = 18082 if a.mode == "run-through" else 18081
+        name = "2" if a.mode == "run-through" else "1"
+        jm, tm = run.start_cluster(name, port); containers += [jm, tm]
+        job, cmd = run.submit(jm, extra=fault_args)
+        run.log(f"P {job} submitted with fault {fault_args}")
+        run.wait("P running", lambda: run.all_running(port, job) == "RUNNING", timeout=120)
+        run.rest(port, "GET", f"/jobs/{job}", save_as="C-job-after-start")  # task roster for the bundle
+        tmlog = lambda: rc.tm_text(run, tm)
+        jmlog = lambda: run.sh("docker", "logs", jm, check=False).stdout
+        if a.kind == "busy":
+            # Block subtask <s>'s task thread right after it snapshots K, so K's completion
+            # notification queues behind it; cancel before it is processed. Proof that the sink did
+            # not commit K on that subtask comes from the sink listing, not from timing.
+            run.wait("busy", lambda: f"FAULT_BUSY_BEGIN after_checkpoint={a.k} subtask={a.subtask}" in tmlog(), timeout=120, every=0.2)
+            run.wait("K completed", lambda: re.search(rf"Completed checkpoint {a.k} for job {job}", jmlog()), timeout=30, every=0.2)
+            time.sleep(1.0)
+            run.listing(run.data / "sink", "sink-while-busy")
+            run.log(f"fault observed: subtask {a.subtask} busy after snapshotting {a.k}; JobManager completed {a.k}")
+            s["healed_checkpoint"] = None
+            a.mode = "restore"
+        elif a.kind == "notify":
+            # Cancel while subtask <s> is still inside notifyCheckpointComplete(K): the rest of its
+            # operator chain may not have processed K's completion. No later checkpoint can complete
+            # meanwhile (the subtask's task thread is blocked), so K stays the latest completed.
+            run.wait("notify blocked", lambda: f"FAULT_DELAY_NOTIFY_BEGIN checkpoint={a.k} subtask={a.subtask}" in tmlog(), timeout=120, every=0.2)
+            run.listing(run.data / "sink", "sink-while-notify-blocked")
+            run.log(f"fault observed: subtask {a.subtask} blocked inside notifyCheckpointComplete({a.k})")
+            s["healed_checkpoint"] = None
+            a.mode = "restore"
+        else:
+            run.wait("fault end", lambda: f"FAULT_DELAY_ACK_END checkpoint={a.k}" in tmlog(), timeout=120, every=0.5)
+            end_ms = int(time.time() * 1000)
+            run.wait("K expired", lambda: re.search(rf"Checkpoint {a.k} of job {job} expired", jmlog()), timeout=30, every=0.5)
+            run.log(f"fault observed: checkpoint {a.k} delayed on subtask {a.subtask} and expired")
+            healed = run.wait("healed checkpoint", lambda: next((h for h in run.rest(port, "GET", f"/jobs/{job}/checkpoints").get("history", [])
+                         if h["status"] == "COMPLETED" and h["id"] > a.k and h["trigger_timestamp"] > end_ms - 50), None), timeout=60, every=0.5)
+            run.log(f"healed: checkpoint {healed['id']} completed after the delay ended")
+            s["healed_checkpoint"] = healed["id"]
+        if a.mode == "run-through":
+            s.update(job_c=job, C_submit=cmd)
+            rc.finish_c(run, s, job, tm)
+            run.stop_cluster(jm, tm)
+            return s
+        run.rest(port, "PATCH", f"/jobs/{job}?mode=cancel", save_as="P-cancel")
+        run.wait("P canceled", lambda: run.state(port, job) == "CANCELED")
+        hist = run.rest(port, "GET", f"/jobs/{job}/checkpoints", save_as="P-checkpoints-after-cancel")
+        done = sorted(h["id"] for h in hist["history"] if h["status"] == "COMPLETED")
+        s["P_checkpoint_attempts"] = [(h["id"], h["status"]) for h in hist["history"]]
+        sel = hist["latest"]["completed"]
+        run.rest(port, "GET", f"/jobs/{job}/checkpoints/details/{sel['id']}", save_as="P-selected-details")
+        run.log(f"P canceled; latest completed (retained) checkpoint {sel['id']} at {sel['external_path']}")
+        if a.kind == "busy":
+            # Block subtask <s>'s task thread right after it snapshots K, so K's completion
+            # notification queues behind it; cancel before it is processed. Proof that the sink did
+            # not commit K on that subtask comes from the sink listing, not from timing.
+            run.wait("busy", lambda: f"FAULT_BUSY_BEGIN after_checkpoint={a.k} subtask={a.subtask}" in tmlog(), timeout=120, every=0.2)
+            run.wait("K completed", lambda: re.search(rf"Completed checkpoint {a.k} for job {job}", jmlog()), timeout=30, every=0.2)
+            time.sleep(1.0)
+            run.listing(run.data / "sink", "sink-while-busy")
+            run.log(f"fault observed: subtask {a.subtask} busy after snapshotting {a.k}; JobManager completed {a.k}")
+            s["healed_checkpoint"] = None
+            a.mode = "restore"
+        elif a.kind == "notify":
+            t = rc.tm_text(run, tm)
+            s["notify_fault"] = {"selected_is_K": sel["id"] == a.k,
+                                 "interrupted": f"FAULT_DELAY_NOTIFY_INTERRUPTED checkpoint={a.k}" in t,
+                                 "ended": f"FAULT_DELAY_NOTIFY_END checkpoint={a.k}" in t}
+            run.log(f"notify fault: {s['notify_fault']}")
+            if sel["id"] != a.k:
+                s["verdict"] = f"INVALID: latest completed is {sel['id']}, not K={a.k}"
+        run.stop_cluster(jm, tm)
+        jm2, tm2 = run.start_cluster("2", 18082); containers += [jm2, tm2]
+        job_c, cmd_c = run.submit(jm2, savepoint=sel["external_path"])
+        run.log(f"C {job_c} submitted on fresh cluster from {sel['external_path']}")
+        st = run.wait("C running", lambda: run.all_running(18082, job_c), timeout=180)
+        run.rest(18082, "GET", f"/jobs/{job_c}", save_as="C-job-after-start")
+        if st == "FAILED":
+            run.rest(18082, "GET", f"/jobs/{job_c}/exceptions", save_as="C-exceptions"); run.log("C FAILED")
+        else:
+            rc.finish_c(run, s, job_c, tm2)
+        s.update(job_b=job, B_checkpoint_id=sel["id"], B_checkpoint=sel["external_path"], job_c=job_c, C_submit=cmd_c)
+        run.stop_cluster(jm2, tm2)
+        return s
+    finally:
+        for c in containers:
+            if not (run.raw / f"logs/{c}.log").exists():
+                r = run.sh("docker", "logs", "-t", c, check=False); run.save(f"logs/{c}.log", r.stdout + r.stderr)
+            run.sh("docker", "rm", "-f", c, check=False)
+        run.sh("docker", "network", "rm", run.net, check=False)
+        s["steps"] = run.steps; run.save("summary.json", s)
+
+if __name__ == "__main__":
+    print(json.dumps(main(), indent=2, default=str))

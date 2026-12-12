@@ -1,0 +1,84 @@
+{
+  "version": "2.3.1",
+  "image": "flink:2.3.1-java17",
+  "scenario": "delayed-ack",
+  "fault": {
+    "version": "2.3.1",
+    "out": "evidence/step-3/matrix/ack-runthrough-2",
+    "mode": "run-through",
+    "k": 3,
+    "subtask": 0,
+    "delay": 8000,
+    "kind": "ack",
+    "interval": 1500,
+    "timeout": 3000
+  },
+  "mode": "baseline",
+  "manifest_sha256": "51312739f5ce2aceaacfe361380690f358199fb441dfe58ab9e0ea02d84168c0",
+  "image_digest": "flink@sha256:e8682efa4e1a27bc5ede22867656d7837c364b08d52fc89962ce92892c7b181a",
+  "jar_sha256": "489ab5ca4bcdff9868b2a59fa6d79086248dd7ce5a81290c27095d53da6a4683",
+  "healed_checkpoint": 8,
+  "job_c": "0c11d0369d3b0066bb9207ba9347dce0",
+  "C_submit": "docker exec spike-231-1797057392-jm-2 /opt/flink/bin/flink run -d -c spike.RecoveryJob /job/job.jar 60000 32 /Users/lucas/flink-checkpoint-spike/evidence/step-3/matrix/ack-runthrough-2/data 1000 /Users/lucas/flink-checkpoint-spike/evidence/step-3/matrix/ack-runthrough-2/data/manifest.jsonl 1500 3000 3 0 8000 ack",
+  "C_completed_checkpoints": [
+    [
+      25,
+      1797057432627,
+      "CHECKPOINT"
+    ],
+    [
+      24,
+      1797057431990,
+      "CHECKPOINT"
+    ],
+    [
+      23,
+      1797057430489,
+      "CHECKPOINT"
+    ],
+    [
+      22,
+      1797057428989,
+      "CHECKPOINT"
+    ],
+    [
+      21,
+      1797057427489,
+      "CHECKPOINT"
+    ],
+    [
+      20,
+      1797057425989,
+      "CHECKPOINT"
+    ],
+    [
+      19,
+      1797057424488,
+      "CHECKPOINT"
+    ],
+    [
+      18,
+      1797057422989,
+      "CHECKPOINT"
+    ],
+    [
+      17,
+      1797057421489,
+      "CHECKPOINT"
+    ],
+    [
+      16,
+      1797057419989,
+      "CHECKPOINT"
+    ]
+  ],
+  "steps": [
+    "00:36:35 cluster 2: spike-231-1797057392-jm-2 (REST :18082), spike-231-1797057392-tm-2",
+    "00:36:37 P 0c11d0369d3b0066bb9207ba9347dce0 submitted with fault [1500, 3000, 3, 0, 8000, 'ack']",
+    "00:36:49 fault observed: checkpoint 3 delayed on subtask 0 and expired",
+    "00:36:49 healed: checkpoint 8 completed after the delay ended",
+    "00:37:15 C FINISHED; completed checkpoints [(25, 1797057432627, 'CHECKPOINT'), (24, 1797057431990, 'CHECKPOINT'), (23, 1797057430489, 'CHECKPOINT'), (22, 1797057428989, 'CHECKPOINT'), (21, 1797057427489, 'CHECKPOINT'), (20, 1797057425989, 'CHECKPOINT'), (19, 1797057424488, 'CHECKPOINT'), (18, 1797057422989, 'CHECKPOINT'), (17, 1797057421489, 'CHECKPOINT'), (16, 1797057419989, 'CHECKPOINT')]",
+    "00:37:15 stopped spike-231-1797057392-jm-2, exit 143",
+    "00:37:15 stopped spike-231-1797057392-tm-2, exit 143"
+  ]
+}

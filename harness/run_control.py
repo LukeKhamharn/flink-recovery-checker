@@ -104,14 +104,14 @@ class Run:
             code = self.sh("docker", "wait", c, check=False).stdout.strip()
             self.log(f"stopped {c}, exit {code}")
 
-    def submit(self, jm, savepoint=None, claim=None):
+    def submit(self, jm, savepoint=None, claim=None, extra=()):
         args = ["docker", "exec", jm, "/opt/flink/bin/flink", "run", "-d"]
         if savepoint:
             args += ["-s", savepoint]
         if claim:
             args += ["-cm", claim]
         args += ["-c", "spike.RecoveryJob", "/job/job.jar", str(N), str(KEYS), str(self.data), str(THROTTLE_US),
-                 str(self.data / "manifest.jsonl")]
+                 str(self.data / "manifest.jsonl"), *map(str, extra)]
         r = self.sh(*args, check=False)
         name = f"cli/submit-{jm}.txt"
         self.save(name, f"$ {' '.join(args)}\nexit={r.returncode}\n{r.stdout}\n{r.stderr}")

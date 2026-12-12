@@ -1,0 +1,66 @@
+{
+  "version": "2.3.1",
+  "image": "flink:2.3.1-java17",
+  "scenario": "delayed-busy",
+  "fault": {
+    "version": "2.3.1",
+    "out": "evidence/step-3/matrix/busy-s0-2",
+    "mode": "restore",
+    "k": 3,
+    "subtask": 0,
+    "delay": 60000,
+    "kind": "busy",
+    "interval": 1500,
+    "timeout": 3000
+  },
+  "mode": "control",
+  "manifest_sha256": "51312739f5ce2aceaacfe361380690f358199fb441dfe58ab9e0ea02d84168c0",
+  "image_digest": "flink@sha256:e8682efa4e1a27bc5ede22867656d7837c364b08d52fc89962ce92892c7b181a",
+  "jar_sha256": "489ab5ca4bcdff9868b2a59fa6d79086248dd7ce5a81290c27095d53da6a4683",
+  "healed_checkpoint": null,
+  "P_checkpoint_attempts": [
+    [
+      3,
+      "COMPLETED"
+    ],
+    [
+      2,
+      "COMPLETED"
+    ],
+    [
+      1,
+      "COMPLETED"
+    ]
+  ],
+  "C_completed_checkpoints": [
+    [
+      5,
+      1797057488932,
+      "CHECKPOINT"
+    ],
+    [
+      4,
+      1797057456755,
+      "CHECKPOINT"
+    ]
+  ],
+  "job_b": "e15117c519f35c75f3ad1e0e657acf9d",
+  "B_checkpoint_id": 3,
+  "B_checkpoint": "file:/Users/lucas/flink-checkpoint-spike/evidence/step-3/matrix/busy-s0-2/data/checkpoints/e15117c519f35c75f3ad1e0e657acf9d/chk-3",
+  "job_c": "cd9bd47c6cd4ff80121c15ad61c9a3d0",
+  "C_submit": "docker exec spike-231-1797057436-jm-2 /opt/flink/bin/flink run -d -s file:/Users/lucas/flink-checkpoint-spike/evidence/step-3/matrix/busy-s0-2/data/checkpoints/e15117c519f35c75f3ad1e0e657acf9d/chk-3 -c spike.RecoveryJob /job/job.jar 60000 32 /Users/lucas/flink-checkpoint-spike/evidence/step-3/matrix/busy-s0-2/data 1000 /Users/lucas/flink-checkpoint-spike/evidence/step-3/matrix/busy-s0-2/data/manifest.jsonl",
+  "steps": [
+    "00:37:20 cluster 1: spike-231-1797057436-jm-1 (REST :18081), spike-231-1797057436-tm-1",
+    "00:37:22 P e15117c519f35c75f3ad1e0e657acf9d submitted with fault [1500, 3000, 3, 0, 60000, 'busy']",
+    "00:37:26 fault observed: subtask 0 busy after snapshotting 3; JobManager completed 3",
+    "00:37:28 P canceled; latest completed (retained) checkpoint 3 at file:/Users/lucas/flink-checkpoint-spike/evidence/step-3/matrix/busy-s0-2/data/checkpoints/e15117c519f35c75f3ad1e0e657acf9d/chk-3",
+    "00:37:30 fault observed: subtask 0 busy after snapshotting 3; JobManager completed 3",
+    "00:37:30 stopped spike-231-1797057436-jm-1, exit 143",
+    "00:37:30 stopped spike-231-1797057436-tm-1, exit 143",
+    "00:37:35 cluster 2: spike-231-1797057436-jm-2 (REST :18082), spike-231-1797057436-tm-2",
+    "00:37:36 C cd9bd47c6cd4ff80121c15ad61c9a3d0 submitted on fresh cluster from file:/Users/lucas/flink-checkpoint-spike/evidence/step-3/matrix/busy-s0-2/data/checkpoints/e15117c519f35c75f3ad1e0e657acf9d/chk-3",
+    "00:38:11 C FINISHED; completed checkpoints [(5, 1797057488932, 'CHECKPOINT'), (4, 1797057456755, 'CHECKPOINT')]",
+    "00:38:12 stopped spike-231-1797057436-jm-2, exit 143",
+    "00:38:12 stopped spike-231-1797057436-tm-2, exit 143"
+  ]
+}
