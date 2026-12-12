@@ -43,8 +43,9 @@ if m and not baseline:
     if m.get("C_subtasks") != list(range(p_after)): problems.append(f"C subtasks {m.get('C_subtasks')} != 0..{p_after-1}")
     if len(m.get("C_rocksdb_restore_ranges", [])) != p_after: problems.append("RocksDB restore ranges missing")
 if cell == "ack":
-    tm = "".join(open(f).read() for f in glob.glob(f"{run}/raw/logs/*tm-1.log"))
-    jm = "".join(open(f).read() for f in glob.glob(f"{run}/raw/logs/*jm-1.log"))
+    fc = "0" if s.get("first_restore") else "1"  # faulted job P: cluster 0 when there is an intermediate restore
+    tm = "".join(open(f).read() for f in glob.glob(f"{run}/raw/logs/*tm-{fc}.log"))
+    jm = "".join(open(f).read() for f in glob.glob(f"{run}/raw/logs/*jm-{fc}.log"))
     if "FAULT_DELAY_ACK_END checkpoint=3" not in tm: problems.append("fault not evidenced in TaskManager log")
     if not re.search(r"Checkpoint 3 of job \w+ expired", jm): problems.append("checkpoint 3 did not expire")
     if not s.get("healed_checkpoint"): problems.append("no healed checkpoint")

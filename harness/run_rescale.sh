@@ -3,7 +3,7 @@
 # baseline = no fault, no restore, whole run at <from>. Stops at the first run that fails its gate.
 out=$1; v=$2; pb=$3; pa=$4; shift 4; mkdir -p $out
 for cell in "$@"; do
-  reps="1 2 3"; [ $cell = baseline ] && reps=1
+  reps=${REPS:-1 2 3}; [ $cell = baseline ] && reps=1
   tag=${TAG:-}
   for rep in $reps; do
   if [ $cell = baseline ]; then

@@ -1,0 +1,106 @@
+{
+  "version": "2.3.1",
+  "image": "flink:2.3.1-java17",
+  "scenario": "delayed-none",
+  "fault": {
+    "version": "2.3.1",
+    "out": "evidence/step-4f/rescale-twice-none-2-to-3-3",
+    "mode": "restore",
+    "k": 3,
+    "subtask": 0,
+    "delay": 8000,
+    "kind": "none",
+    "p_before": 2,
+    "p_after": 3,
+    "unaligned": false,
+    "sum_delay_us": 0,
+    "claim": false,
+    "restores": 2,
+    "p_mid": null,
+    "interval": 1500,
+    "timeout": 3000
+  },
+  "mode": "control",
+  "manifest_sha256": "51312739f5ce2aceaacfe361380690f358199fb441dfe58ab9e0ea02d84168c0",
+  "image_digest": "flink@sha256:e8682efa4e1a27bc5ede22867656d7837c364b08d52fc89962ce92892c7b181a",
+  "jar_sha256": "b921691d41dc38a3b3c84afd6e5b655ecaf7bf710b789b5464c50b7ad03047eb",
+  "healed_checkpoint": null,
+  "P_checkpoint_attempts": [
+    [
+      6,
+      "COMPLETED"
+    ],
+    [
+      5,
+      "COMPLETED"
+    ],
+    [
+      4,
+      "COMPLETED"
+    ],
+    [
+      3,
+      "COMPLETED"
+    ],
+    [
+      2,
+      "COMPLETED"
+    ],
+    [
+      1,
+      "COMPLETED"
+    ]
+  ],
+  "claim_mode": "no_claim (default)",
+  "first_restore": {
+    "job": "91846d395e7770f094581734da613fdc",
+    "from": "file:/Users/lucas/flink-checkpoint-spike/evidence/step-4f/rescale-twice-none-2-to-3-3/data/checkpoints/94560da56880a917f0629eb7de6a5a2a/chk-6",
+    "from_id": 6,
+    "p": 3,
+    "attempts": [
+      [
+        8,
+        "COMPLETED"
+      ],
+      [
+        7,
+        "COMPLETED"
+      ]
+    ]
+  },
+  "C_completed_checkpoints": [
+    [
+      10,
+      1797076992206,
+      "CHECKPOINT"
+    ],
+    [
+      9,
+      1797076971232,
+      "CHECKPOINT"
+    ]
+  ],
+  "job_b": "91846d395e7770f094581734da613fdc",
+  "B_checkpoint_id": 8,
+  "B_checkpoint": "file:/Users/lucas/flink-checkpoint-spike/evidence/step-4f/rescale-twice-none-2-to-3-3/data/checkpoints/91846d395e7770f094581734da613fdc/chk-8",
+  "job_c": "675b5c34f02689a70d87a72a6fe87ba2",
+  "C_submit": "docker exec spike-231-1797076929-jm-2 /opt/flink/bin/flink run -d -s file:/Users/lucas/flink-checkpoint-spike/evidence/step-4f/rescale-twice-none-2-to-3-3/data/checkpoints/91846d395e7770f094581734da613fdc/chk-8 -c spike.RecoveryJob /job/job.jar 60000 32 /Users/lucas/flink-checkpoint-spike/evidence/step-4f/rescale-twice-none-2-to-3-3/data 1000 /Users/lucas/flink-checkpoint-spike/evidence/step-4f/rescale-twice-none-2-to-3-3/data/manifest.jsonl 21600000 600000 -1 -1 0 none 3 false 0",
+  "steps": [
+    "06:02:14 cluster 0: spike-231-1797076929-jm-0 (REST :18081), spike-231-1797076929-tm-0",
+    "06:02:15 P 94560da56880a917f0629eb7de6a5a2a submitted with fault [1500, 3000, -1, 0, 8000, 'none', 2, 'false', 0]",
+    "06:02:24 no fault; checkpoint 6 completed",
+    "06:02:27 P canceled; latest completed (retained) checkpoint 6 at file:/Users/lucas/flink-checkpoint-spike/evidence/step-4f/rescale-twice-none-2-to-3-3/data/checkpoints/94560da56880a917f0629eb7de6a5a2a/chk-6",
+    "06:02:28 stopped spike-231-1797076929-jm-0, exit 143",
+    "06:02:28 stopped spike-231-1797076929-tm-0, exit 143",
+    "06:02:31 cluster 1: spike-231-1797076929-jm-1 (REST :18083), spike-231-1797076929-tm-1",
+    "06:02:33 I 91846d395e7770f094581734da613fdc (p=3) submitted on fresh cluster from file:/Users/lucas/flink-checkpoint-spike/evidence/step-4f/rescale-twice-none-2-to-3-3/data/checkpoints/94560da56880a917f0629eb7de6a5a2a/chk-6",
+    "06:02:44 I canceled; latest completed checkpoint 8 at file:/Users/lucas/flink-checkpoint-spike/evidence/step-4f/rescale-twice-none-2-to-3-3/data/checkpoints/91846d395e7770f094581734da613fdc/chk-8",
+    "06:02:44 stopped spike-231-1797076929-jm-1, exit 143",
+    "06:02:44 stopped spike-231-1797076929-tm-1, exit 143",
+    "06:02:49 cluster 2: spike-231-1797076929-jm-2 (REST :18082), spike-231-1797076929-tm-2",
+    "06:02:50 C 675b5c34f02689a70d87a72a6fe87ba2 submitted on fresh cluster from file:/Users/lucas/flink-checkpoint-spike/evidence/step-4f/rescale-twice-none-2-to-3-3/data/checkpoints/91846d395e7770f094581734da613fdc/chk-8",
+    "06:03:15 C FINISHED; completed checkpoints [(10, 1797076992206, 'CHECKPOINT'), (9, 1797076971232, 'CHECKPOINT')]",
+    "06:03:15 stopped spike-231-1797076929-jm-2, exit 143",
+    "06:03:15 stopped spike-231-1797076929-tm-2, exit 143"
+  ]
+}
