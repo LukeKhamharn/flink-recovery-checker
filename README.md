@@ -14,8 +14,10 @@ It runs real Flink clusters in Docker, injects faults through the job's own code
 | Aligned rescale 2→3 and 3→2, with and without the fault | Correct: state moved for 31/64 keys, and all 64 restored values are exact |
 | Unaligned checkpoints under backpressure (83–293 KB in-flight data), 2→2, 2→3, 3→2 | Correct |
 | CLAIM restores, two fresh restores in a row, and CLAIM + unaligned + two restores combined | Correct |
+| **Real crashes (SIGKILL):** TaskManager or whole cluster killed mid-snapshot, or after a checkpoint completed but before the sink committed it | Correct (12/12). With no surviving JobManager, the checkpoint is picked from disk. |
+| Whole-cluster crash + rescale 2→3 + unaligned + CLAIM | Correct (6/6). In-flight data (30–60 KB) is proven from the checkpoint's own `_metadata`. |
 
-No new Flink bug has been found yet in these configurations on Flink 2.3.1. Each cell has at least 3 valid runs, and every run's evidence is archived under `evidence/`.
+No new Flink bug has been found yet in these configurations on Flink 2.3.1. Each cell has at least 3 valid runs (about 150 gated runs in total), and every run's evidence is archived under `evidence/`.
 
 ## How a run is judged
 

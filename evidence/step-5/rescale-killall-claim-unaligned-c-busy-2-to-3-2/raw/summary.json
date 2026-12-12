@@ -1,0 +1,122 @@
+{
+  "version": "2.3.1",
+  "image": "flink:2.3.1-java17",
+  "scenario": "delayed-busy",
+  "fault": {
+    "version": "2.3.1",
+    "out": "evidence/step-5/rescale-killall-claim-unaligned-c-busy-2-to-3-2",
+    "mode": "restore",
+    "k": 3,
+    "subtask": 0,
+    "delay": 8000,
+    "kind": "busy",
+    "p_before": 2,
+    "p_after": 3,
+    "unaligned": true,
+    "sum_delay_us": 1500,
+    "kill": "all",
+    "claim": true,
+    "restores": 1,
+    "p_mid": null,
+    "interval": 1500,
+    "timeout": 3000
+  },
+  "mode": "control",
+  "manifest_sha256": "51312739f5ce2aceaacfe361380690f358199fb441dfe58ab9e0ea02d84168c0",
+  "image_digest": "flink@sha256:e8682efa4e1a27bc5ede22867656d7837c364b08d52fc89962ce92892c7b181a",
+  "jar_sha256": "bc8f2da17571acdfd61ccd0d1eb5fb673c576ca65322c0b5a0103c6fbad04c8e",
+  "healed_checkpoint": null,
+  "kill": {
+    "target": "all",
+    "ts_ms": 1797081110941,
+    "containers": [
+      "spike-231-1797081100-tm-1",
+      "spike-231-1797081100-jm-1"
+    ]
+  },
+  "P_checkpoint_dirs_with_metadata": [
+    3
+  ],
+  "busy_fault": {
+    "selected_is_K": true,
+    "callback_logged": {
+      "0": false,
+      "1": true
+    },
+    "interrupted": false
+  },
+  "claim_mode": "claim",
+  "P_selected_channel_state": {
+    "input_handles": 2,
+    "output_handles": 2,
+    "bytes": 59731
+  },
+  "C_completed_checkpoints": [
+    [
+      17,
+      1797081178301,
+      "CHECKPOINT"
+    ],
+    [
+      15,
+      1797081174645,
+      "UNALIGNED_CHECKPOINT"
+    ],
+    [
+      14,
+      1797081169647,
+      "UNALIGNED_CHECKPOINT"
+    ],
+    [
+      13,
+      1797081164644,
+      "UNALIGNED_CHECKPOINT"
+    ],
+    [
+      12,
+      1797081159646,
+      "UNALIGNED_CHECKPOINT"
+    ],
+    [
+      11,
+      1797081154644,
+      "UNALIGNED_CHECKPOINT"
+    ],
+    [
+      10,
+      1797081149644,
+      "UNALIGNED_CHECKPOINT"
+    ],
+    [
+      9,
+      1797081144646,
+      "UNALIGNED_CHECKPOINT"
+    ],
+    [
+      8,
+      1797081139646,
+      "UNALIGNED_CHECKPOINT"
+    ]
+  ],
+  "job_b": "8f8e17e5e5f0381e30ecc05b71617836",
+  "B_checkpoint_id": 3,
+  "B_checkpoint": "file:/Users/lucas/flink-checkpoint-spike/evidence/step-5/rescale-killall-claim-unaligned-c-busy-2-to-3-2/data/checkpoints/8f8e17e5e5f0381e30ecc05b71617836/chk-3",
+  "job_c": "9203d5dc3049658c379f8790a0655df3",
+  "C_submit": "docker exec spike-231-1797081100-jm-2 /opt/flink/bin/flink run -d -s file:/Users/lucas/flink-checkpoint-spike/evidence/step-5/rescale-killall-claim-unaligned-c-busy-2-to-3-2/data/checkpoints/8f8e17e5e5f0381e30ecc05b71617836/chk-3 -cm claim -c spike.RecoveryJob /job/job.jar 60000 32 /Users/lucas/flink-checkpoint-spike/evidence/step-5/rescale-killall-claim-unaligned-c-busy-2-to-3-2/data 1000 /Users/lucas/flink-checkpoint-spike/evidence/step-5/rescale-killall-claim-unaligned-c-busy-2-to-3-2/data/manifest.jsonl 5000 600000 -1 -1 0 none 3 true 1500",
+  "steps": [
+    "07:11:44 cluster 1: spike-231-1797081100-jm-1 (REST :18081), spike-231-1797081100-tm-1",
+    "07:11:46 P 8f8e17e5e5f0381e30ecc05b71617836 submitted with fault [1500, 3000, 3, 0, 8000, 'busy', 2, 'true', 1500]",
+    "07:11:50 fault observed: subtask 0 busy after snapshotting 3; JobManager completed 3",
+    "07:11:50 SIGKILL sent to spike-231-1797081100-tm-1 and spike-231-1797081100-jm-1",
+    "07:11:51 P canceled; latest completed (retained) checkpoint 3 at file:/Users/lucas/flink-checkpoint-spike/evidence/step-5/rescale-killall-claim-unaligned-c-busy-2-to-3-2/data/checkpoints/8f8e17e5e5f0381e30ecc05b71617836/chk-3",
+    "07:11:52 busy fault: {'selected_is_K': True, 'callback_logged': {0: False, 1: True}, 'interrupted': False}",
+    "07:11:52 stopped spike-231-1797081100-jm-1, exit 137",
+    "07:11:52 stopped spike-231-1797081100-tm-1, exit 137",
+    "07:11:56 cluster 2: spike-231-1797081100-jm-2 (REST :18082), spike-231-1797081100-tm-2",
+    "07:11:58 C 9203d5dc3049658c379f8790a0655df3 submitted on fresh cluster from file:/Users/lucas/flink-checkpoint-spike/evidence/step-5/rescale-killall-claim-unaligned-c-busy-2-to-3-2/data/checkpoints/8f8e17e5e5f0381e30ecc05b71617836/chk-3",
+    "07:12:59 C final checkpoint 17 triggered by harness",
+    "07:13:03 C FINISHED; completed checkpoints [(17, 1797081178301, 'CHECKPOINT'), (15, 1797081174645, 'UNALIGNED_CHECKPOINT'), (14, 1797081169647, 'UNALIGNED_CHECKPOINT'), (13, 1797081164644, 'UNALIGNED_CHECKPOINT'), (12, 1797081159646, 'UNALIGNED_CHECKPOINT'), (11, 1797081154644, 'UNALIGNED_CHECKPOINT'), (10, 1797081149644, 'UNALIGNED_CHECKPOINT'), (9, 1797081144646, 'UNALIGNED_CHECKPOINT'), (8, 1797081139646, 'UNALIGNED_CHECKPOINT')]",
+    "07:13:03 stopped spike-231-1797081100-jm-2, exit 143",
+    "07:13:04 stopped spike-231-1797081100-tm-2, exit 143"
+  ]
+}
