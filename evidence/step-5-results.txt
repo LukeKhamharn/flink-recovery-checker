@@ -1,0 +1,17 @@
+rescale-killtm-busy-2-to-2-1 selected 3 moved 0 / 64 nonzero 56 | PASS
+rescale-killtm-busy-2-to-2-2 selected 3 moved 0 / 64 nonzero 58 | PASS
+rescale-killtm-busy-2-to-2-3 selected 3 moved 0 / 64 nonzero 59 | PASS
+rescale-killtm-ack-2-to-2-1 selected 2 moved 0 / 64 nonzero 57 | PASS
+rescale-killtm-ack-2-to-2-2 selected 2 moved 0 / 64 nonzero 57 | PASS
+rescale-killtm-ack-2-to-2-3 selected 2 moved 0 / 64 nonzero 59 | PASS
+rescale-killall-busy-2-to-2-1 selected 3 moved 0 / 64 nonzero 58 | PASS
+rescale-killall-busy-2-to-2-2 selected 3 moved 0 / 64 nonzero 57 | PASS
+rescale-killall-busy-2-to-2-3 selected 3 moved 0 / 64 nonzero 56 | PASS
+rescale-killall-ack-2-to-2-1 selected 2 moved 0 / 64 nonzero 57 | PASS
+rescale-killall-ack-2-to-2-2 selected 2 moved 0 / 64 nonzero 57 | PASS
+rescale-killall-ack-2-to-2-3 selected 2 moved 0 / 64 nonzero 58 | PASS
+rescale-killall-claim-unaligned-busy-2-to-3-1 selected 3 moved 31 / 64 nonzero 55 | FAIL: missing or unreadable raw/rest/P-selected-details.json: [Errno 2] No such file or directory: 'evidence/step-5/rescale-killall-claim-unaligned-busy-2-to-3-1/raw/rest/P-selected-details.json'; selected checkpoint not unaligned: type=None unaligned=None; selected checkpoint has no in-flight channel state: persisted_data=None
+STOPPED at evidence/step-5/rescale-killall-claim-unaligned-busy-2-to-3-1 (gate exit 1); run kept for review
+# NOTE: rescale-killall-claim-unaligned-busy-2-to-3-1: restore and output PASSED, but the gate stopped on an
+#   evidence gap: after a whole-cluster SIGKILL no REST exists to prove the selected checkpoint was unaligned.
+#   Fixed: the harness now reads channel (in-flight) state from the selected _metadata itself. Cell rerun as -b.

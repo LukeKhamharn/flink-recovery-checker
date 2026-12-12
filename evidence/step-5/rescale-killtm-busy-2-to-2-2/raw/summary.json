@@ -1,0 +1,149 @@
+{
+  "version": "2.3.1",
+  "image": "flink:2.3.1-java17",
+  "scenario": "delayed-busy",
+  "fault": {
+    "version": "2.3.1",
+    "out": "evidence/step-5/rescale-killtm-busy-2-to-2-2",
+    "mode": "restore",
+    "k": 3,
+    "subtask": 0,
+    "delay": 8000,
+    "kind": "busy",
+    "p_before": 2,
+    "p_after": 2,
+    "unaligned": false,
+    "sum_delay_us": 0,
+    "kill": "tm",
+    "claim": false,
+    "restores": 1,
+    "p_mid": null,
+    "interval": 1500,
+    "timeout": 3000
+  },
+  "mode": "control",
+  "manifest_sha256": "51312739f5ce2aceaacfe361380690f358199fb441dfe58ab9e0ea02d84168c0",
+  "image_digest": "flink@sha256:e8682efa4e1a27bc5ede22867656d7837c364b08d52fc89962ce92892c7b181a",
+  "jar_sha256": "b921691d41dc38a3b3c84afd6e5b655ecaf7bf710b789b5464c50b7ad03047eb",
+  "healed_checkpoint": null,
+  "kill": {
+    "target": "tm",
+    "ts_ms": 1797080086777,
+    "containers": [
+      "spike-231-1797080076-tm-1"
+    ]
+  },
+  "P_checkpoint_attempts": [
+    [
+      24,
+      "FAILED"
+    ],
+    [
+      23,
+      "FAILED"
+    ],
+    [
+      22,
+      "FAILED"
+    ],
+    [
+      21,
+      "FAILED"
+    ],
+    [
+      20,
+      "FAILED"
+    ],
+    [
+      19,
+      "FAILED"
+    ],
+    [
+      18,
+      "FAILED"
+    ],
+    [
+      17,
+      "FAILED"
+    ],
+    [
+      16,
+      "FAILED"
+    ],
+    [
+      15,
+      "FAILED"
+    ]
+  ],
+  "busy_fault": {
+    "selected_is_K": true,
+    "callback_logged": {
+      "0": false,
+      "1": true
+    },
+    "interrupted": false
+  },
+  "claim_mode": "no_claim (default)",
+  "C_completed_checkpoints": [
+    [
+      11,
+      1797080166423,
+      "CHECKPOINT"
+    ],
+    [
+      10,
+      1797080164255,
+      "CHECKPOINT"
+    ],
+    [
+      9,
+      1797080159254,
+      "CHECKPOINT"
+    ],
+    [
+      8,
+      1797080154253,
+      "CHECKPOINT"
+    ],
+    [
+      7,
+      1797080149252,
+      "CHECKPOINT"
+    ],
+    [
+      6,
+      1797080144253,
+      "CHECKPOINT"
+    ],
+    [
+      5,
+      1797080139253,
+      "CHECKPOINT"
+    ],
+    [
+      4,
+      1797080134252,
+      "CHECKPOINT"
+    ]
+  ],
+  "job_b": "5511dd187c487b2202b3ba65609ade13",
+  "B_checkpoint_id": 3,
+  "B_checkpoint": "file:/Users/lucas/flink-checkpoint-spike/evidence/step-5/rescale-killtm-busy-2-to-2-2/data/checkpoints/5511dd187c487b2202b3ba65609ade13/chk-3",
+  "job_c": "0bbb74f3fea753760499fa94d8485e15",
+  "C_submit": "docker exec spike-231-1797080076-jm-2 /opt/flink/bin/flink run -d -s file:/Users/lucas/flink-checkpoint-spike/evidence/step-5/rescale-killtm-busy-2-to-2-2/data/checkpoints/5511dd187c487b2202b3ba65609ade13/chk-3 -c spike.RecoveryJob /job/job.jar 60000 32 /Users/lucas/flink-checkpoint-spike/evidence/step-5/rescale-killtm-busy-2-to-2-2/data 1000 /Users/lucas/flink-checkpoint-spike/evidence/step-5/rescale-killtm-busy-2-to-2-2/data/manifest.jsonl 5000 600000 -1 -1 0 none 2 false 0",
+  "steps": [
+    "06:54:40 cluster 1: spike-231-1797080076-jm-1 (REST :18081), spike-231-1797080076-tm-1",
+    "06:54:42 P 5511dd187c487b2202b3ba65609ade13 submitted with fault [1500, 3000, 3, 0, 8000, 'busy', 2, 'false', 0]",
+    "06:54:46 fault observed: subtask 0 busy after snapshotting 3; JobManager completed 3",
+    "06:54:46 SIGKILL sent to spike-231-1797080076-tm-1",
+    "06:55:28 P canceled; latest completed (retained) checkpoint 3 at file:/Users/lucas/flink-checkpoint-spike/evidence/step-5/rescale-killtm-busy-2-to-2-2/data/checkpoints/5511dd187c487b2202b3ba65609ade13/chk-3",
+    "06:55:28 busy fault: {'selected_is_K': True, 'callback_logged': {0: False, 1: True}, 'interrupted': False}",
+    "06:55:28 stopped spike-231-1797080076-jm-1, exit 143",
+    "06:55:28 stopped spike-231-1797080076-tm-1, exit 137",
+    "06:55:32 cluster 2: spike-231-1797080076-jm-2 (REST :18082), spike-231-1797080076-tm-2",
+    "06:55:33 C 0bbb74f3fea753760499fa94d8485e15 submitted on fresh cluster from file:/Users/lucas/flink-checkpoint-spike/evidence/step-5/rescale-killtm-busy-2-to-2-2/data/checkpoints/5511dd187c487b2202b3ba65609ade13/chk-3",
+    "06:56:08 C FINISHED; completed checkpoints [(11, 1797080166423, 'CHECKPOINT'), (10, 1797080164255, 'CHECKPOINT'), (9, 1797080159254, 'CHECKPOINT'), (8, 1797080154253, 'CHECKPOINT'), (7, 1797080149252, 'CHECKPOINT'), (6, 1797080144253, 'CHECKPOINT'), (5, 1797080139253, 'CHECKPOINT'), (4, 1797080134252, 'CHECKPOINT')]",
+    "06:56:09 stopped spike-231-1797080076-jm-2, exit 143",
+    "06:56:09 stopped spike-231-1797080076-tm-2, exit 143"
+  ]
+}

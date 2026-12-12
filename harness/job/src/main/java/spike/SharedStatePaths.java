@@ -20,6 +20,14 @@ public class SharedStatePaths {
             CheckpointMetadata md = Checkpoints.loadCheckpointMetadata(in,
                     SharedStatePaths.class.getClassLoader(), "file:" + dir);
             System.out.println("{\"checkpoint_id\":" + md.getCheckpointId() + "}");
+            long inN = 0, outN = 0, bytes = 0;
+            for (OperatorState os : md.getOperatorStates())
+                for (OperatorSubtaskState st : os.getSubtaskStates().values()) {
+                    for (var h : st.getInputChannelState()) { inN++; bytes += h.getStateSize(); }
+                    for (var h : st.getResultSubpartitionState()) { outN++; bytes += h.getStateSize(); }
+                }
+            // In-flight (channel) state exists only in unaligned checkpoints: read from _metadata itself.
+            System.out.println("{\"channel_state\":{\"input_handles\":" + inN + ",\"output_handles\":" + outN + ",\"bytes\":" + bytes + "}}");
             for (OperatorState os : md.getOperatorStates()) {
                 for (var e : os.getSubtaskStates().entrySet()) {
                     OperatorSubtaskState st = e.getValue();

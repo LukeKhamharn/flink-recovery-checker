@@ -1,0 +1,102 @@
+{
+  "version": "2.3.1",
+  "image": "flink:2.3.1-java17",
+  "scenario": "delayed-ack",
+  "fault": {
+    "version": "2.3.1",
+    "out": "evidence/step-5/rescale-killall-ack-2-to-2-2",
+    "mode": "restore",
+    "k": 3,
+    "subtask": 0,
+    "delay": 8000,
+    "kind": "ack",
+    "p_before": 2,
+    "p_after": 2,
+    "unaligned": false,
+    "sum_delay_us": 0,
+    "kill": "all",
+    "claim": false,
+    "restores": 1,
+    "p_mid": null,
+    "interval": 1500,
+    "timeout": 3000
+  },
+  "mode": "control",
+  "manifest_sha256": "51312739f5ce2aceaacfe361380690f358199fb441dfe58ab9e0ea02d84168c0",
+  "image_digest": "flink@sha256:e8682efa4e1a27bc5ede22867656d7837c364b08d52fc89962ce92892c7b181a",
+  "jar_sha256": "b921691d41dc38a3b3c84afd6e5b655ecaf7bf710b789b5464c50b7ad03047eb",
+  "healed_checkpoint": null,
+  "kill": {
+    "target": "all",
+    "ts_ms": 1797080779287,
+    "containers": [
+      "spike-231-1797080770-tm-1",
+      "spike-231-1797080770-jm-1"
+    ]
+  },
+  "P_checkpoint_dirs_with_metadata": [
+    2
+  ],
+  "claim_mode": "no_claim (default)",
+  "C_completed_checkpoints": [
+    [
+      10,
+      1797080820471,
+      "CHECKPOINT"
+    ],
+    [
+      9,
+      1797080816778,
+      "CHECKPOINT"
+    ],
+    [
+      8,
+      1797080811776,
+      "CHECKPOINT"
+    ],
+    [
+      7,
+      1797080806774,
+      "CHECKPOINT"
+    ],
+    [
+      6,
+      1797080801774,
+      "CHECKPOINT"
+    ],
+    [
+      5,
+      1797080796774,
+      "CHECKPOINT"
+    ],
+    [
+      4,
+      1797080791774,
+      "CHECKPOINT"
+    ],
+    [
+      3,
+      1797080786774,
+      "CHECKPOINT"
+    ]
+  ],
+  "job_b": "050b60a70f1f675af1191c2bc3c330d9",
+  "B_checkpoint_id": 2,
+  "B_checkpoint": "file:/Users/lucas/flink-checkpoint-spike/evidence/step-5/rescale-killall-ack-2-to-2-2/data/checkpoints/050b60a70f1f675af1191c2bc3c330d9/chk-2",
+  "job_c": "be8e8343c1c32849b9e98238a1505d7c",
+  "C_submit": "docker exec spike-231-1797080770-jm-2 /opt/flink/bin/flink run -d -s file:/Users/lucas/flink-checkpoint-spike/evidence/step-5/rescale-killall-ack-2-to-2-2/data/checkpoints/050b60a70f1f675af1191c2bc3c330d9/chk-2 -c spike.RecoveryJob /job/job.jar 60000 32 /Users/lucas/flink-checkpoint-spike/evidence/step-5/rescale-killall-ack-2-to-2-2/data 1000 /Users/lucas/flink-checkpoint-spike/evidence/step-5/rescale-killall-ack-2-to-2-2/data/manifest.jsonl 5000 600000 -1 -1 0 none 2 false 0",
+  "steps": [
+    "07:06:13 cluster 1: spike-231-1797080770-jm-1 (REST :18081), spike-231-1797080770-tm-1",
+    "07:06:15 P 050b60a70f1f675af1191c2bc3c330d9 submitted with fault [1500, 3000, 3, 0, 8000, 'ack', 2, 'false', 0]",
+    "07:06:18 fault observed: subtask 0 inside snapshotState(3); crashing now",
+    "07:06:19 SIGKILL sent to spike-231-1797080770-tm-1 and spike-231-1797080770-jm-1",
+    "07:06:20 P canceled; latest completed (retained) checkpoint 2 at file:/Users/lucas/flink-checkpoint-spike/evidence/step-5/rescale-killall-ack-2-to-2-2/data/checkpoints/050b60a70f1f675af1191c2bc3c330d9/chk-2",
+    "07:06:20 stopped spike-231-1797080770-jm-1, exit 137",
+    "07:06:20 stopped spike-231-1797080770-tm-1, exit 137",
+    "07:06:25 cluster 2: spike-231-1797080770-jm-2 (REST :18082), spike-231-1797080770-tm-2",
+    "07:06:26 C be8e8343c1c32849b9e98238a1505d7c submitted on fresh cluster from file:/Users/lucas/flink-checkpoint-spike/evidence/step-5/rescale-killall-ack-2-to-2-2/data/checkpoints/050b60a70f1f675af1191c2bc3c330d9/chk-2",
+    "07:07:03 C FINISHED; completed checkpoints [(10, 1797080820471, 'CHECKPOINT'), (9, 1797080816778, 'CHECKPOINT'), (8, 1797080811776, 'CHECKPOINT'), (7, 1797080806774, 'CHECKPOINT'), (6, 1797080801774, 'CHECKPOINT'), (5, 1797080796774, 'CHECKPOINT'), (4, 1797080791774, 'CHECKPOINT'), (3, 1797080786774, 'CHECKPOINT')]",
+    "07:07:03 stopped spike-231-1797080770-jm-2, exit 143",
+    "07:07:04 stopped spike-231-1797080770-tm-2, exit 143"
+  ]
+}

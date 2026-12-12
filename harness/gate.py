@@ -68,8 +68,11 @@ elif cell == "ack":
     if not re.search(r"Checkpoint 3 of job \w+ expired", jm): problems.append("checkpoint 3 did not expire")
     if not s.get("healed_checkpoint"): problems.append("no healed checkpoint")
 if os.environ.get("REQUIRE_UNALIGNED"):
-    det = load("raw/rest/P-selected-details.json").get("response", {}) if not baseline else {}
-    if not baseline:
+    if (s.get("kill") or {}).get("target") == "all":
+        cs = s.get("P_selected_channel_state") or {}
+        if not cs.get("bytes", 0) > 0: problems.append(f"selected _metadata has no channel state: {cs}")
+    det = load("raw/rest/P-selected-details.json").get("response", {}) if not baseline and not (s.get("kill") or {}).get("target") == "all" else {}
+    if det:
         if not det.get("unaligned") and "UNALIGNED" not in str(det.get("checkpoint_type", "")).upper():
             problems.append(f"selected checkpoint not unaligned: type={det.get('checkpoint_type')} unaligned={det.get('unaligned')}")
         if not det.get("persisted_data", 0) > 0:
