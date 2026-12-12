@@ -1,0 +1,96 @@
+{
+  "version": "2.3.1",
+  "image": "flink:2.3.1-java17",
+  "scenario": "ha-failover-none",
+  "mode": "control",
+  "fault": {
+    "version": "2.3.1",
+    "out": "evidence/step-6/rescale-failover-unaligned-none-2-to-2-3",
+    "kind": "none",
+    "k": 3,
+    "subtask": 0,
+    "delay": 8000,
+    "p": 2,
+    "unaligned": true,
+    "sum_delay_us": 1500,
+    "interval": 1500,
+    "timeout": 3000
+  },
+  "failover": true,
+  "manifest_sha256": "51312739f5ce2aceaacfe361380690f358199fb441dfe58ab9e0ea02d84168c0",
+  "image_digest": "flink@sha256:e8682efa4e1a27bc5ede22867656d7837c364b08d52fc89962ce92892c7b181a",
+  "jar_sha256": "bc8f2da17571acdfd61ccd0d1eb5fb673c576ca65322c0b5a0103c6fbad04c8e",
+  "kill": {
+    "target": "all",
+    "ts_ms": 1797083410267,
+    "containers": [
+      "spike-231-1797083393-tm-1",
+      "spike-231-1797083393-jm-1"
+    ]
+  },
+  "P_selected_channel_state": {
+    "input_handles": 2,
+    "output_handles": 2,
+    "bytes": 118875
+  },
+  "C_completed_checkpoints": [
+    [
+      65,
+      1797083504248,
+      "CHECKPOINT"
+    ],
+    [
+      63,
+      1797083502925,
+      "UNALIGNED_CHECKPOINT"
+    ],
+    [
+      62,
+      1797083501426,
+      "UNALIGNED_CHECKPOINT"
+    ],
+    [
+      61,
+      1797083499926,
+      "UNALIGNED_CHECKPOINT"
+    ],
+    [
+      60,
+      1797083498425,
+      "UNALIGNED_CHECKPOINT"
+    ],
+    [
+      59,
+      1797083496929,
+      "UNALIGNED_CHECKPOINT"
+    ],
+    [
+      58,
+      1797083495425,
+      "UNALIGNED_CHECKPOINT"
+    ],
+    [
+      57,
+      1797083493926,
+      "UNALIGNED_CHECKPOINT"
+    ],
+    [
+      56,
+      1797083492427,
+      "UNALIGNED_CHECKPOINT"
+    ]
+  ],
+  "job_b": "15a3fef7e2c16e59c6105cc12599b142",
+  "B_checkpoint_id": 5,
+  "B_checkpoint": "file:/Users/lucas/flink-checkpoint-spike/evidence/step-6/rescale-failover-unaligned-none-2-to-2-3/data/checkpoints/15a3fef7e2c16e59c6105cc12599b142/chk-5",
+  "job_c": "15a3fef7e2c16e59c6105cc12599b142",
+  "C_submit": "(no submission: HA failover to spike-231-1797083393-jm-2; expected restore -s file:/Users/lucas/flink-checkpoint-spike/evidence/step-6/rescale-failover-unaligned-none-2-to-2-3/data/checkpoints/15a3fef7e2c16e59c6105cc12599b142/chk-5)",
+  "steps": [
+    "07:50:02 P 15a3fef7e2c16e59c6105cc12599b142 submitted on active spike-231-1797083393-jm-1 with [1500, 3000, -1, 0, 8000, 'none', 2, 'true', 1500]",
+    "07:50:10 SIGKILL sent to active spike-231-1797083393-jm-1 and spike-231-1797083393-tm-1",
+    "07:51:45 C final checkpoint 65 triggered by harness",
+    "07:51:49 C FINISHED; completed checkpoints [(65, 1797083504248, 'CHECKPOINT'), (63, 1797083502925, 'UNALIGNED_CHECKPOINT'), (62, 1797083501426, 'UNALIGNED_CHECKPOINT'), (61, 1797083499926, 'UNALIGNED_CHECKPOINT'), (60, 1797083498425, 'UNALIGNED_CHECKPOINT'), (59, 1797083496929, 'UNALIGNED_CHECKPOINT'), (58, 1797083495425, 'UNALIGNED_CHECKPOINT'), (57, 1797083493926, 'UNALIGNED_CHECKPOINT'), (56, 1797083492427, 'UNALIGNED_CHECKPOINT')]",
+    "07:51:49 stopped spike-231-1797083393-jm-2, exit 143",
+    "07:51:50 stopped spike-231-1797083393-tm-2, exit 143"
+  ]
+}
