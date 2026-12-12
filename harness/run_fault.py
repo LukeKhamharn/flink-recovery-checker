@@ -22,6 +22,10 @@ def main():
     ap.add_argument("--kind", choices=["none", "ack", "notify", "busy"], default="ack")
     ap.add_argument("--p-before", type=int, default=2); ap.add_argument("--p-after", type=int, default=2)
     ap.add_argument("--unaligned", action="store_true"); ap.add_argument("--sum-delay-us", type=int, default=0)
+    ap.add_argument("--claim", action="store_true", help="restore with -cm claim")
+    ap.add_argument("--restores", type=int, choices=[1, 2], default=1,
+                    help="2 = P -> I -> C: an intermediate fresh restore I, checkpointed and cancelled, then C")
+    ap.add_argument("--p-mid", type=int, default=None, help="parallelism of the intermediate job I")
     ap.add_argument("--interval", type=int, default=1500); ap.add_argument("--timeout", type=int, default=3000)
     a = ap.parse_args()
     if a.out.exists(): sys.exit("fresh directory required")
@@ -37,7 +41,7 @@ def main():
         s["image_digest"] = run.sh("docker", "image", "inspect", run.image, "--format", "{{index .RepoDigests 0}}").stdout.strip()
         s["jar_sha256"] = hashlib.sha256(rc.JAR.read_bytes()).hexdigest()
         port = 18082 if a.mode == "run-through" else 18081
-        name = "2" if a.mode == "run-through" else "1"
+        name = "2" if a.mode == "run-through" else ("0" if a.restores == 2 else "1")
         jm, tm = run.start_cluster(name, port); containers += [jm, tm]
         job, cmd = run.submit(jm, extra=fault_args)
         run.log(f"P {job} submitted with fault {fault_args}")
@@ -95,7 +99,7 @@ def main():
         sel = hist["latest"]["completed"]
         run.rest(port, "GET", f"/jobs/{job}/checkpoints/details/{sel['id']}", save_as="P-selected-details")
         run.log(f"P canceled; latest completed (retained) checkpoint {sel['id']} at {sel['external_path']}")
-        run.listing(run.data / "sink", "sink-before-restore")
+        run.listing(run.data / "sink", "sink-before-restore" if a.restores == 1 else "sink-before-first-restore")
         if a.kind == "busy":
             # Post-cancel: separate listing (never overwrite sink-while-busy.json) and callback record.
             run.listing(run.data / "sink", "sink-after-cancel")
@@ -115,8 +119,36 @@ def main():
             if sel["id"] != a.k:
                 s["verdict"] = f"INVALID: latest completed is {sel['id']}, not K={a.k}"
         run.stop_cluster(jm, tm)
+        claim = "claim" if a.claim else None
+        s["claim_mode"] = claim or "no_claim (default)"
+        if a.restores == 2:
+            # Intermediate fresh job I on a fresh cluster: restore, run, take one checkpoint, cancel.
+            p_mid = a.p_mid or a.p_after
+            mid_args = restore_args[:6] + [p_mid] + restore_args[7:]
+            jmi, tmi = run.start_cluster("1", 18083); containers += [jmi, tmi]
+            job_i, cmd_i = run.submit(jmi, savepoint=sel["external_path"], claim=claim, extra=mid_args)
+            run.log(f"I {job_i} (p={p_mid}) submitted on fresh cluster from {sel['external_path']}")
+            st = run.wait("I running", lambda: run.all_running(18083, job_i), timeout=180)
+            run.rest(18083, "GET", f"/jobs/{job_i}", save_as="I-job-after-start")
+            if st != "RUNNING":
+                run.rest(18083, "GET", f"/jobs/{job_i}/exceptions", save_as="I-exceptions")
+                s["verdict"] = f"FAIL: intermediate job I state {st}"
+                run.stop_cluster(jmi, tmi); return s
+            time.sleep(4)
+            cid_i, det_i = run.trigger_checkpoint(18083, job_i, "I-chk")
+            run.rest(18083, "PATCH", f"/jobs/{job_i}?mode=cancel", save_as="I-cancel")
+            run.wait("I canceled", lambda: run.state(18083, job_i) == "CANCELED")
+            hist_i = run.rest(18083, "GET", f"/jobs/{job_i}/checkpoints", save_as="I-checkpoints-after-cancel")
+            s["first_restore"] = {"job": job_i, "from": sel["external_path"], "from_id": sel["id"], "p": p_mid,
+                                  "attempts": [(h["id"], h["status"]) for h in hist_i["history"]]}
+            sel = hist_i["latest"]["completed"]
+            run.rest(18083, "GET", f"/jobs/{job_i}/checkpoints/details/{sel['id']}", save_as="P-selected-details")
+            run.log(f"I canceled; latest completed checkpoint {sel['id']} at {sel['external_path']}")
+            run.listing(run.data / "sink", "sink-before-restore")
+            job = job_i  # the producer of the checkpoint C restores from
+            run.stop_cluster(jmi, tmi)
         jm2, tm2 = run.start_cluster("2", 18082); containers += [jm2, tm2]
-        job_c, cmd_c = run.submit(jm2, savepoint=sel["external_path"], extra=restore_args)
+        job_c, cmd_c = run.submit(jm2, savepoint=sel["external_path"], claim=claim, extra=restore_args)
         run.log(f"C {job_c} submitted on fresh cluster from {sel['external_path']}")
         st = run.wait("C running", lambda: run.all_running(18082, job_c), timeout=180)
         run.rest(18082, "GET", f"/jobs/{job_c}", save_as="C-job-after-start")

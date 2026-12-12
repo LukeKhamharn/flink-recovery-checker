@@ -4,6 +4,7 @@
 out=$1; v=$2; pb=$3; pa=$4; shift 4; mkdir -p $out
 for cell in "$@"; do
   reps="1 2 3"; [ $cell = baseline ] && reps=1
+  tag=${TAG:-}
   for rep in $reps; do
   if [ $cell = baseline ]; then
     r=$out/baseline-p$pb-$rep
@@ -12,7 +13,7 @@ for cell in "$@"; do
     python3 -B oracle.py $r --no-restore > $r/oracle-report.json 2>/dev/null; e=$?
     python3 -I harness/gate.py $r baseline $e $pb; g=$?
   else
-    r=$out/rescale-$cell-$pb-to-$pa-$rep
+    r=$out/rescale$tag-$cell-$pb-to-$pa-$rep
     python3 -I harness/run_fault.py $v $r --kind $cell --subtask 0 --p-before $pb --p-after $pa $EXTRA > $r.stdout 2>&1
     python3 -I harness/build_bundle.py $r > /dev/null 2>&1
     python3 -B oracle.py $r > $r/oracle-report.json 2>/dev/null; e=$?
