@@ -73,7 +73,7 @@ if kill:
         if not sk.get("skip_established"): problems.append("busy: commit skip not established on the filesystem (INVALID attempt)")
     tmf = "".join(open(f).read() for f in glob.glob(f"{run}/raw/logs/*tm-{'0' if s.get('first_restore') else '1'}.log"))
     marker = f"FAULT_DELAY_ACK_BEGIN checkpoint={want}" if cell == "ack" else f"FAULT_BUSY_BEGIN after_checkpoint={want}"
-    if marker not in tmf: problems.append(f"fault marker '{marker}' missing")
+    if cell in ("ack", "busy") and marker not in tmf: problems.append(f"fault marker '{marker}' missing")
 elif cell == "ack":
     fc = "0" if s.get("first_restore") else "1"  # faulted job P: cluster 0 when there is an intermediate restore
     tm = "".join(open(f).read() for f in glob.glob(f"{run}/raw/logs/*tm-{fc}.log"))
