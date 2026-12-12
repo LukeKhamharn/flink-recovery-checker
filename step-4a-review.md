@@ -27,7 +27,7 @@ The TaskManager has 4 slots. Restore mode is the default (NO_CLAIM). C is a fres
 
 - **C's RocksDB restore ranges** (TaskManager log): `(1/3) [0, 42]`, `(2/3) [43, 85]`, `(3/3) [86, 127]`. P's ranges were [0, 63] and [64, 127].
 - **31 of 64 keys** were produced by a different subtask after the restore than before, in all 6 runs. The count is the same every time because key-group assignment is deterministic.
-- **Restored state per key:** for all 64 keys, the first value C emitted minus that row's delta equals the running sum of every earlier manifest row for that key. 0 mismatches. For 59 of the 64 keys, the restored state is nonzero, so the check isn't trivially satisfied by empty state.
+- **Restored state per key:** for all 64 keys, the first value C emitted minus that row's delta equals the running sum of every earlier manifest row for that key. 0 mismatches. **Correction:** an earlier version of this report said 59 of 64 keys had nonzero restored state in every run. That was generalized from one trial run. The actual counts are: none runs **57, 59, 15**; ack runs **58, 59, 59** (`raw/moved-state.json` → `keys_with_nonzero_restored_state`). In none-3, the expected running sum at the restore point happened to be 0 for 49 keys, and the restored state matched that. The claim that holds in all 6 runs is that **every one of the 64 keys** restored exactly the expected running sum, including the 31 keys that moved.
 
 ## Results (`evidence/step-4a/`, `results.txt`)
 
