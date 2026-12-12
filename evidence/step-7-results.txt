@@ -24,3 +24,7 @@ STOPPED at evidence/step-7/rescale-fm-ingest-claim-twice-ack-2-to-3-1 (gate exit
 #   Same signature as the unexplained step-4f stop (rescale-claim-none-2-to-3-2). Host/VM clock skew ruled
 #   out. Cause UNKNOWN: no thread dump was captured. Harness now captures SIGQUIT thread dumps, process
 #   state, docker stats and REST reachability on any timeout, before teardown. Reproduction attempt follows.
+# Repro campaign (step-7-repro.txt): the silent JobManager stall did NOT recur in 9 runs (r1-r9).
+# r9 stopped on a bundle assumption: the final commit was attributed to the highest completed checkpoint (18),
+#   but 18 was finalized 45 ms AFTER the job reported FINISHED; the real end-of-input checkpoint was 17.
+#   Fixed (last checkpoint completed before FINISHED); r9 re-judged PASS, output exact; 23 earlier step-7 runs unchanged.

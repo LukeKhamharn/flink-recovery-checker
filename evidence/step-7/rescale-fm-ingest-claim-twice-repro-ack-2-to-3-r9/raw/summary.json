@@ -1,0 +1,148 @@
+{
+  "version": "2.3.1",
+  "image": "flink:2.3.1-java17",
+  "scenario": "delayed-ack",
+  "fault": {
+    "version": "2.3.1",
+    "out": "evidence/step-7/rescale-fm-ingest-claim-twice-repro-ack-2-to-3-r9",
+    "mode": "restore",
+    "k": 3,
+    "subtask": 0,
+    "delay": 8000,
+    "kind": "ack",
+    "p_before": 2,
+    "p_after": 3,
+    "unaligned": false,
+    "sum_delay_us": 0,
+    "kill": null,
+    "relay_before": 0,
+    "relay_after": 0,
+    "relay_delay_us": 0,
+    "features": "filemerge,ingest",
+    "claim": true,
+    "restores": 2,
+    "p_mid": null,
+    "interval": 1500,
+    "timeout": 3000
+  },
+  "mode": "control",
+  "manifest_sha256": "51312739f5ce2aceaacfe361380690f358199fb441dfe58ab9e0ea02d84168c0",
+  "image_digest": "flink@sha256:e8682efa4e1a27bc5ede22867656d7837c364b08d52fc89962ce92892c7b181a",
+  "jar_sha256": "d1d72eb585013c4dd52c832750efaad1234ec3d7fc5c12922f60ae3272cc2962",
+  "healed_checkpoint": 10,
+  "P_checkpoint_attempts": [
+    [
+      10,
+      "COMPLETED"
+    ],
+    [
+      9,
+      "COMPLETED"
+    ],
+    [
+      8,
+      "COMPLETED"
+    ],
+    [
+      7,
+      "COMPLETED"
+    ],
+    [
+      6,
+      "COMPLETED"
+    ],
+    [
+      5,
+      "COMPLETED"
+    ],
+    [
+      4,
+      "FAILED"
+    ],
+    [
+      3,
+      "FAILED"
+    ],
+    [
+      2,
+      "COMPLETED"
+    ],
+    [
+      1,
+      "COMPLETED"
+    ]
+  ],
+  "claim_mode": "claim",
+  "I_declined_triggers": [],
+  "first_restore": {
+    "job": "233e9a5b8205b807a59fab679c92997e",
+    "from": "file:/Users/lucas/flink-checkpoint-spike/evidence/step-7/rescale-fm-ingest-claim-twice-repro-ack-2-to-3-r9/data/checkpoints/7653fd44880c1df112485c80823f11e0/chk-10",
+    "from_id": 10,
+    "p": 3,
+    "attempts": [
+      [
+        13,
+        "COMPLETED"
+      ],
+      [
+        12,
+        "COMPLETED"
+      ],
+      [
+        11,
+        "COMPLETED"
+      ]
+    ]
+  },
+  "C_completed_checkpoints": [
+    [
+      18,
+      1797119109936,
+      "CHECKPOINT"
+    ],
+    [
+      17,
+      1797119109864,
+      "CHECKPOINT"
+    ],
+    [
+      16,
+      1797119104881,
+      "CHECKPOINT"
+    ],
+    [
+      15,
+      1797119099882,
+      "CHECKPOINT"
+    ],
+    [
+      14,
+      1797119094881,
+      "CHECKPOINT"
+    ]
+  ],
+  "job_b": "233e9a5b8205b807a59fab679c92997e",
+  "B_checkpoint_id": 13,
+  "B_checkpoint": "file:/Users/lucas/flink-checkpoint-spike/evidence/step-7/rescale-fm-ingest-claim-twice-repro-ack-2-to-3-r9/data/checkpoints/233e9a5b8205b807a59fab679c92997e/chk-13",
+  "job_c": "5e6eb65a0327598bb6259b3c0924a93f",
+  "C_submit": "docker exec spike-231-1797119046-jm-2 /opt/flink/bin/flink run -d -s file:/Users/lucas/flink-checkpoint-spike/evidence/step-7/rescale-fm-ingest-claim-twice-repro-ack-2-to-3-r9/data/checkpoints/233e9a5b8205b807a59fab679c92997e/chk-13 -cm claim -c spike.RecoveryJob /job/job.jar 60000 32 /Users/lucas/flink-checkpoint-spike/evidence/step-7/rescale-fm-ingest-claim-twice-repro-ack-2-to-3-r9/data 1000 /Users/lucas/flink-checkpoint-spike/evidence/step-7/rescale-fm-ingest-claim-twice-repro-ack-2-to-3-r9/data/manifest.jsonl 5000 600000 -1 -1 0 none 3 false 0 filemerge,ingest 0 0",
+  "steps": [
+    "17:44:10 cluster 0: spike-231-1797119046-jm-0 (REST :18081), spike-231-1797119046-tm-0",
+    "17:44:12 P 7653fd44880c1df112485c80823f11e0 submitted with fault [1500, 3000, 3, 0, 8000, 'ack', 2, 'false', 0, 'filemerge,ingest', 0, 0]",
+    "17:44:24 fault observed: checkpoint 3 delayed on subtask 0 and expired",
+    "17:44:27 healed: checkpoint 10 completed after the delay ended",
+    "17:44:30 P canceled; latest completed (retained) checkpoint 10 at file:/Users/lucas/flink-checkpoint-spike/evidence/step-7/rescale-fm-ingest-claim-twice-repro-ack-2-to-3-r9/data/checkpoints/7653fd44880c1df112485c80823f11e0/chk-10",
+    "17:44:30 stopped spike-231-1797119046-jm-0, exit 143",
+    "17:44:30 stopped spike-231-1797119046-tm-0, exit 143",
+    "17:44:35 cluster 1: spike-231-1797119046-jm-1 (REST :18083), spike-231-1797119046-tm-1",
+    "17:44:36 I 233e9a5b8205b807a59fab679c92997e (p=3) submitted on fresh cluster from file:/Users/lucas/flink-checkpoint-spike/evidence/step-7/rescale-fm-ingest-claim-twice-repro-ack-2-to-3-r9/data/checkpoints/7653fd44880c1df112485c80823f11e0/chk-10",
+    "17:44:48 I canceled; latest completed checkpoint 13 at file:/Users/lucas/flink-checkpoint-spike/evidence/step-7/rescale-fm-ingest-claim-twice-repro-ack-2-to-3-r9/data/checkpoints/233e9a5b8205b807a59fab679c92997e/chk-13",
+    "17:44:48 stopped spike-231-1797119046-jm-1, exit 143",
+    "17:44:48 stopped spike-231-1797119046-tm-1, exit 143",
+    "17:44:53 cluster 2: spike-231-1797119046-jm-2 (REST :18082), spike-231-1797119046-tm-2",
+    "17:44:54 C 5e6eb65a0327598bb6259b3c0924a93f submitted on fresh cluster from file:/Users/lucas/flink-checkpoint-spike/evidence/step-7/rescale-fm-ingest-claim-twice-repro-ack-2-to-3-r9/data/checkpoints/233e9a5b8205b807a59fab679c92997e/chk-13",
+    "17:45:12 C FINISHED; completed checkpoints [(18, 1797119109936, 'CHECKPOINT'), (17, 1797119109864, 'CHECKPOINT'), (16, 1797119104881, 'CHECKPOINT'), (15, 1797119099882, 'CHECKPOINT'), (14, 1797119094881, 'CHECKPOINT')]",
+    "17:45:12 stopped spike-231-1797119046-jm-2, exit 143",
+    "17:45:12 stopped spike-231-1797119046-tm-2, exit 143"
+  ]
+}

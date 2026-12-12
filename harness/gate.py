@@ -81,6 +81,20 @@ elif cell == "ack":
     if "FAULT_DELAY_ACK_END checkpoint=3" not in tm: problems.append("fault not evidenced in TaskManager log")
     if not re.search(r"Checkpoint 3 of job \w+ expired", jm): problems.append("checkpoint 3 did not expire")
     if not s.get("healed_checkpoint"): problems.append("no healed checkpoint")
+if os.environ.get("RELAY_EXPECT"):  # "3:2" = relay unchained at 3 in P, chained into sum at 2 in C (FLINK-41456 shape)
+    rb, ra = map(int, os.environ["RELAY_EXPECT"].split(":"))
+    gp, gc = graphs.get("P") or {}, graphs.get("C") or {}
+    if not any(n.startswith("relay") and p == rb for n, p in gp.items()):
+        problems.append(f"P: no separate relay vertex at parallelism {rb} (no network exchange sum->relay): {list(gp)}")
+    if not any(n.startswith("sum") and "-> relay" in n and p == ra for n, p in gc.items()):
+        problems.append(f"C: relay not chained into the sum vertex at parallelism {ra}: {list(gc)}")
+    # The in-flight data at stake must exist ON the sum->relay exchange: relay vertex persisted_data > 0.
+    pg = load("raw/rest/P-job-after-start.json").get("response", {}).get("vertices", [])
+    rid = next((v["id"] for v in pg if v["name"].startswith("relay")), None)
+    det = load("raw/rest/P-selected-details.json").get("response", {})
+    rpd = (det.get("tasks", {}).get(rid) or {}).get("persisted_data", 0) if rid else 0
+    if not rpd > 0: problems.append(f"P selected checkpoint: no in-flight data on the relay vertex (persisted_data={rpd})")
+    print(f"relay vertex persisted_data in selected checkpoint: {rpd} bytes")
 if os.environ.get("REQUIRE_UNALIGNED"):
     if (s.get("kill") or {}).get("target") == "all":
         cs = s.get("P_selected_channel_state") or {}

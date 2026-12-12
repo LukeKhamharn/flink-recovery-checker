@@ -152,11 +152,19 @@ def main(run):
     fin = first(jm2, rf"\({job_c}\) switched from state RUNNING to FINISHED")
     after = raw / "listings/sink-after-finish.json"
     if fin and after.exists() and s.get("C_completed_checkpoints"):
-        last = max(c[0] for c in s["C_completed_checkpoints"])
+        # The sink's final commit belongs to the last checkpoint that COMPLETED BEFORE the job reported
+        # FINISHED. A periodic checkpoint triggered right behind the end-of-input one can be finalized
+        # only after the tasks finished (step 7, repro r9: chk 18 logged complete 45 ms after FINISHED);
+        # it carries no new commit.
+        done_at = {c[0]: first(jm2, rf"Completed checkpoint {c[0]} for job {job_c}") for c in s["C_completed_checkpoints"]}
+        before = [cid for cid, h in done_at.items() if h and h[0] < fin[0]]
+        after_fin = sorted(cid for cid, h in done_at.items() if h and h[0] > fin[0])
+        last = max(before) if before else max(done_at)
         files = json.loads(after.read_text())
         add({"event": "sink_commit_complete", "job": job_c, "manager": m2, "checkpoint": last,
              "basis": "filesystem-proxy: job FINISHED after this end-of-input checkpoint; Flink's "
                       "finishing protocol waits for its completion notification. No per-commit Flink signal.",
+             "completed_after_finished": after_fin,
              "finished_files": sum(1 for f in files if Path(f["path"]).name.startswith("part-")),
              "uncommitted_files": sum(1 for f in files if Path(f["path"]).name.startswith(".part-"))}, jm2, fin)
         ev.append({"event": "reader_visibility_confirmed", "job": job_c, "manager": m2, "checkpoint": last,

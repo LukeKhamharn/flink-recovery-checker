@@ -20,6 +20,7 @@ import org.apache.flink.runtime.state.FunctionSnapshotContext;
 import org.apache.flink.state.rocksdb.RocksDBConfigurableOptions;
 import org.apache.flink.state.rocksdb.RocksDBOptions;
 import org.apache.flink.streaming.api.checkpoint.CheckpointedFunction;
+import org.apache.flink.streaming.api.datastream.SingleOutputStreamOperator;
 import org.apache.flink.streaming.api.environment.StreamExecutionEnvironment;
 import org.apache.flink.streaming.api.functions.sink.filesystem.bucketassigners.BasePathBucketAssigner;
 import org.apache.flink.streaming.api.functions.sink.filesystem.rollingpolicies.OnCheckpointRollingPolicy;
@@ -70,6 +71,11 @@ public class RecoveryJob {
         c.set(CheckpointingOptions.FILE_MERGING_ENABLED, features.contains("filemerge"));
         c.set(RocksDBConfigurableOptions.USE_INGEST_DB_RESTORE_MODE, features.contains("ingest"));
         System.out.println("EVIDENCE FEATURES " + features);
+        // Optional relay after the sum (args 15, 16): a pass-through map with its own parallelism and
+        // per-record delay, joined to sum WITHOUT an explicit partitioner. Different parallelism ->
+        // rebalance exchange; equal parallelism -> forward, chained into the sum's vertex (FLINK-41456).
+        int relayParallelism = args.length > 15 ? Integer.parseInt(args[15]) : 0;
+        long relayDelayMicros = args.length > 16 ? Long.parseLong(args[16]) : 0;
         c.set(RocksDBOptions.OPTIONS_FACTORY, DisableAutoCompaction.class.getName());
         c.set(CheckpointingOptions.CHECKPOINTS_DIRECTORY, "file://" + runDir + "/checkpoints");
         c.set(CheckpointingOptions.SAVEPOINT_DIRECTORY, "file://" + runDir + "/savepoints");
@@ -99,11 +105,17 @@ public class RecoveryJob {
         // Source and throttle are pinned to 2 so each source range is exactly one logical split
         // (A = first half, B = second half) and per-key order is preserved up to keyBy, whatever
         // parallelism the keyed sum -> sink chain runs at. (Step 4b: at 3 the ranges cut split A.)
-        env.fromSequence(0, n - 1).setParallelism(2).uid("source").name("source")
+        SingleOutputStreamOperator<String> summed = env.fromSequence(0, n - 1).setParallelism(2).uid("source").name("source")
                 .map(new Throttle(throttleMicros)).setParallelism(2).uid("throttle").name("throttle")
                 .keyBy(i -> Manifest.get(manifest, i).key)
-                .map(new Sum(manifest, n, faultCkpt, faultSubtask, delayMs, faultKind, sumDelayMicros)).uid("sum").name("sum")
-                .sinkTo(sink).uid("sink").name("sink");
+                .map(new Sum(manifest, n, faultCkpt, faultSubtask, delayMs, faultKind, sumDelayMicros)).uid("sum").name("sum");
+        if (relayParallelism > 0) {
+            summed = summed.map(new Throttle(relayDelayMicros)::relay).returns(String.class)
+                    .setParallelism(relayParallelism).uid("relay").name("relay");
+            summed.sinkTo(sink).setParallelism(relayParallelism).uid("sink").name("sink");
+        } else {
+            summed.sinkTo(sink).uid("sink").name("sink");
+        }
         env.execute("recovery-spike");
     }
 
@@ -114,6 +126,10 @@ public class RecoveryJob {
         @Override public Long map(Long v) throws Exception {
             if (micros > 0) Thread.sleep(micros / 1000, (int) (micros % 1000) * 1000);
             return v;
+        }
+        String relay(String row) throws Exception {
+            if (micros > 0) Thread.sleep(micros / 1000, (int) (micros % 1000) * 1000);
+            return row;
         }
     }
 
