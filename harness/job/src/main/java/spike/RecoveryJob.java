@@ -86,8 +86,11 @@ public class RecoveryJob {
                 .withRollingPolicy(OnCheckpointRollingPolicy.build())
                 .build();
 
-        env.fromSequence(0, n - 1).uid("source").name("source")
-                .map(new Throttle(throttleMicros)).uid("throttle").name("throttle")
+        // Source and throttle are pinned to 2 so each source range is exactly one logical split
+        // (A = first half, B = second half) and per-key order is preserved up to keyBy, whatever
+        // parallelism the keyed sum -> sink chain runs at. (Step 4b: at 3 the ranges cut split A.)
+        env.fromSequence(0, n - 1).setParallelism(2).uid("source").name("source")
+                .map(new Throttle(throttleMicros)).setParallelism(2).uid("throttle").name("throttle")
                 .keyBy(i -> Manifest.get(manifest, i).key)
                 .map(new Sum(manifest, n, faultCkpt, faultSubtask, delayMs, faultKind)).uid("sum").name("sum")
                 .sinkTo(sink).uid("sink").name("sink");

@@ -41,7 +41,9 @@ def main():
         job, cmd = run.submit(jm, extra=fault_args)
         run.log(f"P {job} submitted with fault {fault_args}")
         run.wait("P running", lambda: run.all_running(port, job) == "RUNNING", timeout=120)
-        run.rest(port, "GET", f"/jobs/{job}", save_as="C-job-after-start")  # task roster for the bundle
+        run.rest(port, "GET", f"/jobs/{job}", save_as="P-job-after-start")
+        if a.mode == "run-through":  # P is the evaluated job: the bundle reads its roster here
+            run.rest(port, "GET", f"/jobs/{job}", save_as="C-job-after-start")
         tmlog = lambda: rc.tm_text(run, tm)
         jmlog = lambda: run.sh("docker", "logs", jm, check=False).stdout
         if a.kind == "busy":
