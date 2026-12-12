@@ -1,0 +1,87 @@
+{
+  "version": "2.3.1",
+  "image": "flink:2.3.1-java17",
+  "scenario": "delayed-none",
+  "fault": {
+    "version": "2.3.1",
+    "out": "evidence/step-4e/baseline-p3-1",
+    "mode": "run-through",
+    "k": 3,
+    "subtask": 0,
+    "delay": 8000,
+    "kind": "none",
+    "p_before": 3,
+    "p_after": 2,
+    "unaligned": true,
+    "sum_delay_us": 1500,
+    "interval": 1500,
+    "timeout": 3000
+  },
+  "mode": "baseline",
+  "manifest_sha256": "51312739f5ce2aceaacfe361380690f358199fb441dfe58ab9e0ea02d84168c0",
+  "image_digest": "flink@sha256:e8682efa4e1a27bc5ede22867656d7837c364b08d52fc89962ce92892c7b181a",
+  "jar_sha256": "b921691d41dc38a3b3c84afd6e5b655ecaf7bf710b789b5464c50b7ad03047eb",
+  "healed_checkpoint": null,
+  "job_c": "f2417d9557caa506681d70828edaade8",
+  "C_submit": "docker exec spike-231-1797075346-jm-2 /opt/flink/bin/flink run -d -c spike.RecoveryJob /job/job.jar 60000 32 /Users/lucas/flink-checkpoint-spike/evidence/step-4e/baseline-p3-1/data 1000 /Users/lucas/flink-checkpoint-spike/evidence/step-4e/baseline-p3-1/data/manifest.jsonl 1500 3000 -1 0 8000 none 3 true 1500",
+  "C_completed_checkpoints": [
+    [
+      42,
+      1797075414165,
+      "CHECKPOINT"
+    ],
+    [
+      41,
+      1797075413163,
+      "UNALIGNED_CHECKPOINT"
+    ],
+    [
+      40,
+      1797075411668,
+      "UNALIGNED_CHECKPOINT"
+    ],
+    [
+      39,
+      1797075410167,
+      "UNALIGNED_CHECKPOINT"
+    ],
+    [
+      38,
+      1797075408663,
+      "UNALIGNED_CHECKPOINT"
+    ],
+    [
+      37,
+      1797075407163,
+      "UNALIGNED_CHECKPOINT"
+    ],
+    [
+      36,
+      1797075405663,
+      "UNALIGNED_CHECKPOINT"
+    ],
+    [
+      35,
+      1797075404162,
+      "UNALIGNED_CHECKPOINT"
+    ],
+    [
+      34,
+      1797075402662,
+      "UNALIGNED_CHECKPOINT"
+    ],
+    [
+      33,
+      1797075401161,
+      "UNALIGNED_CHECKPOINT"
+    ]
+  ],
+  "steps": [
+    "05:35:51 cluster 2: spike-231-1797075346-jm-2 (REST :18082), spike-231-1797075346-tm-2",
+    "05:35:52 P f2417d9557caa506681d70828edaade8 submitted with fault [1500, 3000, -1, 0, 8000, 'none', 3, 'true', 1500]",
+    "05:36:02 no fault; checkpoint 6 completed",
+    "05:36:56 C FINISHED; completed checkpoints [(42, 1797075414165, 'CHECKPOINT'), (41, 1797075413163, 'UNALIGNED_CHECKPOINT'), (40, 1797075411668, 'UNALIGNED_CHECKPOINT'), (39, 1797075410167, 'UNALIGNED_CHECKPOINT'), (38, 1797075408663, 'UNALIGNED_CHECKPOINT'), (37, 1797075407163, 'UNALIGNED_CHECKPOINT'), (36, 1797075405663, 'UNALIGNED_CHECKPOINT'), (35, 1797075404162, 'UNALIGNED_CHECKPOINT'), (34, 1797075402662, 'UNALIGNED_CHECKPOINT'), (33, 1797075401161, 'UNALIGNED_CHECKPOINT')]",
+    "05:36:56 stopped spike-231-1797075346-jm-2, exit 143",
+    "05:36:57 stopped spike-231-1797075346-tm-2, exit 143"
+  ]
+}
