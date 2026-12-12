@@ -6,3 +6,9 @@ STOPPED at evidence/step-4f/rescale-claim-none-2-to-3-2 (gate exit 1); run kept 
 # The container was removed before its exit state was recorded (harness gap, since fixed), so the
 # cause (e.g. OOM kill in the 8 GB Docker VM vs. JVM crash) is UNVERIFIED. Not reproduced in 6
 # reruns of the same cell with exit-state recording (step-4f-claim-rerun.txt). Kept as evidence.
+# NOTE: rescale-twice-claim-unaligned-none-2-to-3-1: harness crash (failureCause key; no retry when the
+#   intermediate job declined a checkpoint with "tasks not ready" during unaligned recovery). Fixed.
+# NOTE: rescale-twice-claim-unaligned-b-ack-2-to-3-1: C drained, final checkpoint 16 failed on a benign
+#   race with a just-finished subtask ("checkpoint request for unknown task"); the next periodic
+#   checkpoint was 6 h away (harness config), so C stayed RUNNING past the 300 s wait. Restored jobs
+#   now use a 5 s interval. -b none runs 1-3 passed under the old config and are kept.

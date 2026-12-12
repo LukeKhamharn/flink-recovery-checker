@@ -35,7 +35,8 @@ def main():
          "mode": "baseline" if a.mode == "run-through" else "control",
          "manifest_sha256": hashlib.sha256((run.data / "manifest.jsonl").read_bytes()).hexdigest()}
     fault_args = [a.interval, a.timeout, a.k if a.kind != "none" else -1, a.subtask, a.delay, a.kind, a.p_before, str(a.unaligned).lower(), a.sum_delay_us]
-    restore_args = [6 * 3600 * 1000, 600000, -1, -1, 0, "none", a.p_after, str(a.unaligned).lower(), a.sum_delay_us]
+    restore_args = [5000, 600000,  # realistic interval: a final checkpoint that loses a benign finish race is retried (step 4f)
+                    -1, -1, 0, "none", a.p_after, str(a.unaligned).lower(), a.sum_delay_us]
     run.sh("docker", "network", "create", run.net); containers = []
     try:
         s["image_digest"] = run.sh("docker", "image", "inspect", run.image, "--format", "{{index .RepoDigests 0}}").stdout.strip()
