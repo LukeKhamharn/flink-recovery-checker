@@ -94,7 +94,7 @@ def main(run):
                  "container_exit": "see raw/summary.json steps"}, jm1, h)
 
         h = first(jm2, rf"Trying to recover job with job id {job_c}" if s.get("failover") else rf"Received job submission .*{job_c}")
-        submitted_path = re.search(r"-s (\S+?)\)?$", s["C_submit"]).group(1)
+        submitted_path = re.search(r"-s (\S+?)\)?$" if failover else r"-s (\S+)", s["C_submit"]).group(1)
         add({"event": "restore_submitted", "job": job_c, "manager": m2, "path": to_path(submitted_path),
              "raw_path": submitted_path, "expected_tasks": tasks, "command": s["C_submit"]}, jm2, h)
         h = first(jm2, rf"Restoring job {job_c} from \S+ \d+ .* located at (\S+)\.?$")

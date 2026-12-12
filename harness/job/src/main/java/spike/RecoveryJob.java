@@ -64,8 +64,12 @@ public class RecoveryJob {
         c.set(StateBackendOptions.STATE_BACKEND, "rocksdb");
         c.set(CheckpointingOptions.INCREMENTAL_CHECKPOINTS, true);
         c.set(StateChangelogOptions.ENABLE_STATE_CHANGE_LOG, false);
-        c.set(CheckpointingOptions.FILE_MERGING_ENABLED, false);
-        c.set(RocksDBConfigurableOptions.USE_INGEST_DB_RESTORE_MODE, false);
+        // Optional newer features (arg 14, comma list): filemerge = checkpoint file merging (FLIP-306),
+        // ingest = RocksDB ingest-DB restore mode for rescaling. Off by default (steps 2-6).
+        String features = args.length > 14 ? args[14] : "";
+        c.set(CheckpointingOptions.FILE_MERGING_ENABLED, features.contains("filemerge"));
+        c.set(RocksDBConfigurableOptions.USE_INGEST_DB_RESTORE_MODE, features.contains("ingest"));
+        System.out.println("EVIDENCE FEATURES " + features);
         c.set(RocksDBOptions.OPTIONS_FACTORY, DisableAutoCompaction.class.getName());
         c.set(CheckpointingOptions.CHECKPOINTS_DIRECTORY, "file://" + runDir + "/checkpoints");
         c.set(CheckpointingOptions.SAVEPOINT_DIRECTORY, "file://" + runDir + "/savepoints");

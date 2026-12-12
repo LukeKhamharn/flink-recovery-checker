@@ -24,6 +24,7 @@ def main():
     ap.add_argument("--unaligned", action="store_true"); ap.add_argument("--sum-delay-us", type=int, default=0)
     ap.add_argument("--kill", choices=["tm", "all"], default=None,
                     help="crash P with SIGKILL instead of cancelling: tm = TaskManager only; all = JobManager and TaskManager")
+    ap.add_argument("--features", default="", help="comma list: filemerge, ingest (newer Flink features)")
     ap.add_argument("--claim", action="store_true", help="restore with -cm claim")
     ap.add_argument("--restores", type=int, choices=[1, 2], default=1,
                     help="2 = P -> I -> C: an intermediate fresh restore I, checkpointed and cancelled, then C")
@@ -36,9 +37,9 @@ def main():
     s = {"version": a.version, "image": run.image, "scenario": f"delayed-{a.kind}", "fault": vars(a) | {"out": str(a.out)},
          "mode": "baseline" if a.mode == "run-through" else "control",
          "manifest_sha256": hashlib.sha256((run.data / "manifest.jsonl").read_bytes()).hexdigest()}
-    fault_args = [a.interval, a.timeout, a.k if a.kind != "none" else -1, a.subtask, a.delay, a.kind, a.p_before, str(a.unaligned).lower(), a.sum_delay_us]
+    fault_args = [a.interval, a.timeout, a.k if a.kind != "none" else -1, a.subtask, a.delay, a.kind, a.p_before, str(a.unaligned).lower(), a.sum_delay_us, a.features or "none"]
     restore_args = [5000, 600000,  # realistic interval: a final checkpoint that loses a benign finish race is retried (step 4f)
-                    -1, -1, 0, "none", a.p_after, str(a.unaligned).lower(), a.sum_delay_us]
+                    -1, -1, 0, "none", a.p_after, str(a.unaligned).lower(), a.sum_delay_us, a.features or "none"]
     run.sh("docker", "network", "create", run.net); containers = []
     try:
         s["image_digest"] = run.sh("docker", "image", "inspect", run.image, "--format", "{{index .RepoDigests 0}}").stdout.strip()
