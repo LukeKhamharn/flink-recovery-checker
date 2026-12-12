@@ -23,7 +23,7 @@ if baseline:
 else:  # restore runs: both job graphs are mandatory; load() records a problem if either is missing
     graphs["P"] = check_graph("P-job-after-start.json", int(sys.argv[5]) if len(sys.argv) > 5 else 2)
     graphs["C"] = check_graph("C-job-after-start.json", p_after)
-if d and baseline:
+if d and (baseline or s.get("failover")):  # failover: oracle --no-restore (same job ID), restore checked below
     if d.get("startup", {}).get("status") != "pass": problems.append(f"startup {d.get('startup')}")
     o = d.get("output", {})
     if o.get("status") != "pass" or any(o.get("diff", {}).values()): problems.append(f"output {o.get('status')} {o.get('reason','')}")
@@ -42,6 +42,20 @@ if m and not baseline:
     if p_before == p_after and m.get("keys_moved"): problems.append(f"{m.get('keys_moved')} keys changed subtask at unchanged parallelism")
     if m.get("C_subtasks") != list(range(p_after)): problems.append(f"C subtasks {m.get('C_subtasks')} != 0..{p_after-1}")
     if len(m.get("C_rocksdb_restore_ranges", [])) != p_after: problems.append("RocksDB restore ranges missing")
+if s.get("failover"):
+    # Restore check the oracle cannot make for a same-ID recovery: the standby must restore exactly
+    # the latest checkpoint the dead leader completed, and every task must have run on the spare TM.
+    jm1 = "".join(open(f).read() for f in glob.glob(f"{run}/raw/logs/*jm-1.log"))
+    jm2 = "".join(open(f).read() for f in glob.glob(f"{run}/raw/logs/*jm-2.log"))
+    tm2 = "".join(open(f).read() for f in glob.glob(f"{run}/raw/logs/*tm-2.log"))
+    job = s.get("job_b")
+    done = [int(x) for x in re.findall(rf"Completed checkpoint (\d+) for job {job}", jm1)]
+    rm = re.search(rf"Restoring job {job} from Checkpoint (\d+) .* located at (\S+?)\.?$", jm2, re.M)
+    if not done: problems.append("failover: no completed checkpoint on the dead leader")
+    elif not rm: problems.append("failover: standby log shows no checkpoint restore")
+    elif int(rm.group(1)) != max(done): problems.append(f"failover: standby restored {rm.group(1)}, latest completed was {max(done)}")
+    if "Trying to recover job with job id " + str(job) not in jm2: problems.append("failover: standby did not recover the job")
+    if tm2.count("switched from INITIALIZING to RUNNING") < 2: problems.append("failover: tasks not re-run on spare TaskManager")
 kill = s.get("kill")
 if kill:
     # The crash must be real: every killed container exited by SIGKILL (137), and the selected

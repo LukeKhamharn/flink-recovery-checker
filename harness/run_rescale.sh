@@ -14,9 +14,11 @@ for cell in "$@"; do
     python3 -I harness/gate.py $r baseline $e $pb; g=$?
   else
     r=$out/rescale$tag-$cell-$pb-to-$pa-$rep
-    python3 -I harness/run_fault.py $v $r --kind $cell --subtask 0 --p-before $pb --p-after $pa $EXTRA > $r.stdout 2>&1
+    if [ -n "$FAILOVER" ]; then python3 -I harness/run_failover.py $v $r --kind $cell --p $pb $EXTRA > $r.stdout 2>&1
+    else python3 -I harness/run_fault.py $v $r --kind $cell --subtask 0 --p-before $pb --p-after $pa $EXTRA > $r.stdout 2>&1; fi
     python3 -I harness/build_bundle.py $r > /dev/null 2>&1
-    python3 -B oracle.py $r > $r/oracle-report.json 2>/dev/null; e=$?
+    if [ -n "$FAILOVER" ]; then python3 -B oracle.py $r --no-restore > $r/oracle-report.json 2>/dev/null; e=$?
+    else python3 -B oracle.py $r > $r/oracle-report.json 2>/dev/null; e=$?; fi
     python3 -I harness/moved_state.py $r > /dev/null 2>&1
     [ $cell = busy ] && python3 -I harness/check_skip.py $r > /dev/null 2>&1
     python3 -I harness/gate.py $r $cell $e $pa $pb; g=$?

@@ -47,7 +47,11 @@ def main(run):
     raw = run / "raw"
     s = json.loads((raw / "summary.json").read_text())
     logs = {p.name: p for p in (raw / "logs").iterdir()}
-    baseline = s.get("mode") == "baseline"
+    failover = bool(s.get("failover"))
+    # HA failover recovers the SAME job ID, which the oracle's restore model (a new job restoring a
+    # checkpoint) does not describe. Such runs are bundled for the oracle's output verdict via its
+    # --no-restore path; restore correctness is checked by gate.py from the JobManager logs.
+    baseline = s.get("mode") == "baseline" or failover
     jm1 = next((v for k, v in logs.items() if "-jm-1" in k), None)
     jm2 = next(v for k, v in logs.items() if "-jm-2" in k)
     tm2 = next(v for k, v in logs.items() if "-tm-2" in k)
@@ -66,9 +70,10 @@ def main(run):
     job = json.loads((raw / "rest/C-job-after-start.json").read_text())["response"]
     tasks = [f"{v['name']}/{i}" for v in job["vertices"] for i in range(v["parallelism"])]
     if baseline:
-        h = first(jm2, rf"Received job submission .*{job_c}")
+        h = first(jm2, rf"Trying to recover job with job id {job_c}" if failover else rf"Received job submission .*{job_c}")
         add({"event": "clean_start_submitted", "job": job_c, "manager": m2, "expected_tasks": tasks,
-             "command": s["C_submit"]}, jm2, h)
+             "command": s["C_submit"], **({"basis": "standby JobManager recovering the job after HA failover (no submission)"}
+                                          if failover else {})}, jm2, h)
     else:
         m1 = jm1.name[:-4]
         job_b, cid_b = s["job_b"], s["B_checkpoint_id"]
@@ -88,8 +93,8 @@ def main(run):
             add({"event": "producer_terminated", "job": job_b, "manager": m1,
                  "container_exit": "see raw/summary.json steps"}, jm1, h)
 
-        h = first(jm2, rf"Received job submission .*{job_c}")
-        submitted_path = re.search(r"-s (\S+)", s["C_submit"]).group(1)
+        h = first(jm2, rf"Trying to recover job with job id {job_c}" if s.get("failover") else rf"Received job submission .*{job_c}")
+        submitted_path = re.search(r"-s (\S+?)\)?$", s["C_submit"]).group(1)
         add({"event": "restore_submitted", "job": job_c, "manager": m2, "path": to_path(submitted_path),
              "raw_path": submitted_path, "expected_tasks": tasks, "command": s["C_submit"]}, jm2, h)
         h = first(jm2, rf"Restoring job {job_c} from \S+ \d+ .* located at (\S+)\.?$")
@@ -115,7 +120,7 @@ def main(run):
 
     sum_vertex = next(n for n in names if n.startswith("sum"))
     kind = "startup_progress" if baseline else "post_restore_progress"
-    flag = "false" if baseline else "true"
+    flag = "false" if baseline and not failover else "true"
     # Progress counts only once the subtask's own Task log says RUNNING. With unaligned checkpoints
     # Flink replays recovered in-flight records while the task is still INITIALIZING, so the
     # first-record marker can precede RUNNING; it is kept as progress_during_initialization.
@@ -176,7 +181,7 @@ def main(run):
                 f.write(json.dumps({"split": split, "seq": seq, "key": f"{split}-k{seq % KEYS}",
                                     "delta": ((i * 7) % 11) - 5}) + "\n")
     if (run / "data/sink").exists():
-        shutil.copytree(run / "data/sink", run / "sink")
+        shutil.copytree(run / "data/sink", run / "sink", dirs_exist_ok=True)
     print(f"{len(ev)} observations -> {run / 'observations.jsonl'}")
 
 
