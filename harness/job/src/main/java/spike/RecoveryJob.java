@@ -54,6 +54,7 @@ public class RecoveryJob {
         // notifyCheckpointComplete, so the harness can cancel the job before the chain finishes
         // processing that completion notification.
         String faultKind = args.length > 10 ? args[10] : "ack";
+        int parallelism = args.length > 11 ? Integer.parseInt(args[11]) : 2;
 
         Configuration c = new Configuration();
         c.set(StateBackendOptions.STATE_BACKEND, "rocksdb");
@@ -76,7 +77,7 @@ public class RecoveryJob {
         c.set(CheckpointingOptions.CHECKPOINTING_CONSISTENCY_MODE, CheckpointingMode.EXACTLY_ONCE);
 
         StreamExecutionEnvironment env = StreamExecutionEnvironment.getExecutionEnvironment(c);
-        env.setParallelism(2);
+        env.setParallelism(parallelism);
         env.setMaxParallelism(128);
 
         FileSink<String> sink = FileSink.forRowFormat(new Path("file://" + runDir + "/sink"),
@@ -182,7 +183,7 @@ public class RecoveryJob {
             if (i == n - 1 || !Manifest.get(manifest, i + 1).split.equals(s)) {
                 LOG.info("EVIDENCE SPLIT_LAST_SEEN subtask={} split={} seq={}", sub, s, q);
             }
-            return "{\"split\":\"" + s + "\",\"seq\":" + q + ",\"key\":\"" + row.key + "\",\"value\":" + next + "}";
+            return "{\"split\":\"" + s + "\",\"seq\":" + q + ",\"key\":\"" + row.key + "\",\"value\":" + next + ",\"sub\":" + sub + "}";
         }
     }
 }

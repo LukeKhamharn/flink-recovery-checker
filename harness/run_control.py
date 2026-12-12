@@ -82,7 +82,7 @@ class Run:
     def start_cluster(self, name, port):
         jm, tm = f"{self.tag}-jm-{name}", f"{self.tag}-tm-{name}"
         props = "\n".join([f"jobmanager.rpc.address: {jm}", "rest.address: localhost",
-                           "rest.bind-address: 0.0.0.0", "taskmanager.numberOfTaskSlots: 2",
+                           "rest.bind-address: 0.0.0.0", "taskmanager.numberOfTaskSlots: 4",
                            "parallelism.default: 2", "high-availability.type: NONE"])
         mounts = ["-v", f"{self.data}:{self.data}", "-v", f"{JAR}:/job/job.jar:ro"]
         self.sh("docker", "run", "-d", "--name", jm, "--network", self.net, "-p", f"{port}:8081",

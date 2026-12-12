@@ -19,7 +19,8 @@ def main():
     ap.add_argument("--mode", choices=["restore", "run-through"], default="restore")
     ap.add_argument("--k", type=int, default=3); ap.add_argument("--subtask", type=int, default=0)
     ap.add_argument("--delay", type=int, default=8000)
-    ap.add_argument("--kind", choices=["ack", "notify", "busy"], default="ack")
+    ap.add_argument("--kind", choices=["none", "ack", "notify", "busy"], default="ack")
+    ap.add_argument("--p-before", type=int, default=2); ap.add_argument("--p-after", type=int, default=2)
     ap.add_argument("--interval", type=int, default=1500); ap.add_argument("--timeout", type=int, default=3000)
     a = ap.parse_args()
     if a.out.exists(): sys.exit("fresh directory required")
@@ -28,7 +29,8 @@ def main():
     s = {"version": a.version, "image": run.image, "scenario": f"delayed-{a.kind}", "fault": vars(a) | {"out": str(a.out)},
          "mode": "baseline" if a.mode == "run-through" else "control",
          "manifest_sha256": hashlib.sha256((run.data / "manifest.jsonl").read_bytes()).hexdigest()}
-    fault_args = [a.interval, a.timeout, a.k, a.subtask, a.delay, a.kind]
+    fault_args = [a.interval, a.timeout, a.k if a.kind != "none" else -1, a.subtask, a.delay, a.kind, a.p_before]
+    restore_args = [6 * 3600 * 1000, 600000, -1, -1, 0, "none", a.p_after]
     run.sh("docker", "network", "create", run.net); containers = []
     try:
         s["image_digest"] = run.sh("docker", "image", "inspect", run.image, "--format", "{{index .RepoDigests 0}}").stdout.strip()
@@ -62,6 +64,12 @@ def main():
             run.log(f"fault observed: subtask {a.subtask} blocked inside notifyCheckpointComplete({a.k})")
             s["healed_checkpoint"] = None
             a.mode = "restore"
+        elif a.kind == "none":
+            # Same timeline as the ack cells without the fault: wait for a completed checkpoint >= 5.
+            c = run.wait("checkpoint >= 5", lambda: next((h for h in run.rest(port, "GET", f"/jobs/{job}/checkpoints").get("history", [])
+                         if h["status"] == "COMPLETED" and h["id"] >= 5), None), timeout=120, every=0.5)
+            run.log(f"no fault; checkpoint {c['id']} completed")
+            s["healed_checkpoint"] = None
         else:
             run.wait("fault end", lambda: f"FAULT_DELAY_ACK_END checkpoint={a.k}" in tmlog(), timeout=120, every=0.5)
             end_ms = int(time.time() * 1000)
@@ -84,6 +92,7 @@ def main():
         sel = hist["latest"]["completed"]
         run.rest(port, "GET", f"/jobs/{job}/checkpoints/details/{sel['id']}", save_as="P-selected-details")
         run.log(f"P canceled; latest completed (retained) checkpoint {sel['id']} at {sel['external_path']}")
+        run.listing(run.data / "sink", "sink-before-restore")
         if a.kind == "busy":
             # Post-cancel: separate listing (never overwrite sink-while-busy.json) and callback record.
             run.listing(run.data / "sink", "sink-after-cancel")
@@ -104,7 +113,7 @@ def main():
                 s["verdict"] = f"INVALID: latest completed is {sel['id']}, not K={a.k}"
         run.stop_cluster(jm, tm)
         jm2, tm2 = run.start_cluster("2", 18082); containers += [jm2, tm2]
-        job_c, cmd_c = run.submit(jm2, savepoint=sel["external_path"])
+        job_c, cmd_c = run.submit(jm2, savepoint=sel["external_path"], extra=restore_args)
         run.log(f"C {job_c} submitted on fresh cluster from {sel['external_path']}")
         st = run.wait("C running", lambda: run.all_running(18082, job_c), timeout=180)
         run.rest(18082, "GET", f"/jobs/{job_c}", save_as="C-job-after-start")
