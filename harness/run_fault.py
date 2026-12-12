@@ -189,7 +189,7 @@ def main():
             run.stop_cluster(jmi, tmi)
         jm2, tm2 = run.start_cluster("2", 18082); containers += [jm2, tm2]
         if s.get("kill", {}).get("target") == "all":  # no REST survived: read the selected _metadata directly
-            md = run.shared_paths(jm2, rc.to_path(sel["external_path"]), "P-selected")
+            md = run.shared_paths(jm2, sel["external_path"].removeprefix("file:"), "P-selected")
             s["P_selected_channel_state"] = next((l["channel_state"] for l in md if "channel_state" in l), None)
         job_c, cmd_c = run.submit(jm2, savepoint=sel["external_path"], claim=claim, extra=restore_args)
         run.log(f"C {job_c} submitted on fresh cluster from {sel['external_path']}")

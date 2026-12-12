@@ -1,0 +1,60 @@
+{
+  "version": "2.3.1",
+  "image": "flink:2.3.1-java17",
+  "scenario": "delayed-busy",
+  "fault": {
+    "version": "2.3.1",
+    "out": "evidence/step-5/rescale-killall-claim-unaligned-b-busy-2-to-3-1",
+    "mode": "restore",
+    "k": 3,
+    "subtask": 0,
+    "delay": 8000,
+    "kind": "busy",
+    "p_before": 2,
+    "p_after": 3,
+    "unaligned": true,
+    "sum_delay_us": 1500,
+    "kill": "all",
+    "claim": true,
+    "restores": 1,
+    "p_mid": null,
+    "interval": 1500,
+    "timeout": 3000
+  },
+  "mode": "control",
+  "manifest_sha256": "51312739f5ce2aceaacfe361380690f358199fb441dfe58ab9e0ea02d84168c0",
+  "image_digest": "flink@sha256:e8682efa4e1a27bc5ede22867656d7837c364b08d52fc89962ce92892c7b181a",
+  "jar_sha256": "bc8f2da17571acdfd61ccd0d1eb5fb673c576ca65322c0b5a0103c6fbad04c8e",
+  "healed_checkpoint": null,
+  "kill": {
+    "target": "all",
+    "ts_ms": 1797080999318,
+    "containers": [
+      "spike-231-1797080988-tm-1",
+      "spike-231-1797080988-jm-1"
+    ]
+  },
+  "P_checkpoint_dirs_with_metadata": [
+    3
+  ],
+  "busy_fault": {
+    "selected_is_K": true,
+    "callback_logged": {
+      "0": false,
+      "1": true
+    },
+    "interrupted": false
+  },
+  "claim_mode": "claim",
+  "steps": [
+    "07:09:53 cluster 1: spike-231-1797080988-jm-1 (REST :18081), spike-231-1797080988-tm-1",
+    "07:09:54 P c5c2d76504d94be2757a787628dd39c0 submitted with fault [1500, 3000, 3, 0, 8000, 'busy', 2, 'true', 1500]",
+    "07:09:58 fault observed: subtask 0 busy after snapshotting 3; JobManager completed 3",
+    "07:09:59 SIGKILL sent to spike-231-1797080988-tm-1 and spike-231-1797080988-jm-1",
+    "07:10:00 P canceled; latest completed (retained) checkpoint 3 at file:/Users/lucas/flink-checkpoint-spike/evidence/step-5/rescale-killall-claim-unaligned-b-busy-2-to-3-1/data/checkpoints/c5c2d76504d94be2757a787628dd39c0/chk-3",
+    "07:10:00 busy fault: {'selected_is_K': True, 'callback_logged': {0: False, 1: True}, 'interrupted': False}",
+    "07:10:00 stopped spike-231-1797080988-jm-1, exit 137",
+    "07:10:00 stopped spike-231-1797080988-tm-1, exit 137",
+    "07:10:05 cluster 2: spike-231-1797080988-jm-2 (REST :18082), spike-231-1797080988-tm-2"
+  ]
+}
