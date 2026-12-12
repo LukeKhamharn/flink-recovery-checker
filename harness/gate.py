@@ -20,7 +20,7 @@ def check_graph(fname, p_sum):
 graphs = {}
 if baseline:
     graphs["P"] = check_graph("P-job-after-start.json", p_after)
-elif os.path.exists(os.path.join(run, "raw/rest/P-job-after-start.json")):
+else:  # restore runs: both job graphs are mandatory; load() records a problem if either is missing
     graphs["P"] = check_graph("P-job-after-start.json", int(sys.argv[5]) if len(sys.argv) > 5 else 2)
     graphs["C"] = check_graph("C-job-after-start.json", p_after)
 if d and baseline:
