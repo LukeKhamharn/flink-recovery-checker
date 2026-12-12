@@ -1,0 +1,157 @@
+{
+  "version": "2.3.1",
+  "image": "flink:2.3.1-java17",
+  "scenario": "delayed-none",
+  "fault": {
+    "version": "2.3.1",
+    "out": "evidence/step-4f/rescale-twice-claim-unaligned-c-none-2-to-3-1",
+    "mode": "restore",
+    "k": 3,
+    "subtask": 0,
+    "delay": 8000,
+    "kind": "none",
+    "p_before": 2,
+    "p_after": 3,
+    "unaligned": true,
+    "sum_delay_us": 1500,
+    "claim": true,
+    "restores": 2,
+    "p_mid": null,
+    "interval": 1500,
+    "timeout": 3000
+  },
+  "mode": "control",
+  "manifest_sha256": "51312739f5ce2aceaacfe361380690f358199fb441dfe58ab9e0ea02d84168c0",
+  "image_digest": "flink@sha256:e8682efa4e1a27bc5ede22867656d7837c364b08d52fc89962ce92892c7b181a",
+  "jar_sha256": "b921691d41dc38a3b3c84afd6e5b655ecaf7bf710b789b5464c50b7ad03047eb",
+  "healed_checkpoint": null,
+  "P_checkpoint_attempts": [
+    [
+      6,
+      "COMPLETED"
+    ],
+    [
+      5,
+      "COMPLETED"
+    ],
+    [
+      4,
+      "COMPLETED"
+    ],
+    [
+      3,
+      "COMPLETED"
+    ],
+    [
+      2,
+      "COMPLETED"
+    ],
+    [
+      1,
+      "COMPLETED"
+    ]
+  ],
+  "claim_mode": "claim",
+  "I_declined_triggers": [
+    "checkpoint failed: {'status': {'id': 'COMPLETED'}, 'operation': {'failureCause': {'class': 'java.util.concurrent.CompletionException', 'stack-trace': 'java.util.concurrent.CompletionException: org.apache.flink.runtime.checkpoint.CheckpointException: Checkpoint was declined (tasks not ready)\\n\\tat ja"
+  ],
+  "first_restore": {
+    "job": "5071bfc8bbaaeb4deedb934d814a3e9a",
+    "from": "file:/Users/lucas/flink-checkpoint-spike/evidence/step-4f/rescale-twice-claim-unaligned-c-none-2-to-3-1/data/checkpoints/ba525a4415ab6b56f3e44e0fc8a1e615/chk-6",
+    "from_id": 6,
+    "p": 3,
+    "attempts": [
+      [
+        11,
+        "COMPLETED"
+      ],
+      [
+        10,
+        "COMPLETED"
+      ],
+      [
+        9,
+        "FAILED"
+      ],
+      [
+        8,
+        "FAILED"
+      ],
+      [
+        7,
+        "FAILED"
+      ]
+    ]
+  },
+  "C_completed_checkpoints": [
+    [
+      21,
+      1797078077650,
+      "CHECKPOINT"
+    ],
+    [
+      19,
+      1797078073509,
+      "UNALIGNED_CHECKPOINT"
+    ],
+    [
+      18,
+      1797078068510,
+      "UNALIGNED_CHECKPOINT"
+    ],
+    [
+      17,
+      1797078063509,
+      "UNALIGNED_CHECKPOINT"
+    ],
+    [
+      16,
+      1797078058508,
+      "UNALIGNED_CHECKPOINT"
+    ],
+    [
+      15,
+      1797078053507,
+      "UNALIGNED_CHECKPOINT"
+    ],
+    [
+      14,
+      1797078048508,
+      "UNALIGNED_CHECKPOINT"
+    ],
+    [
+      13,
+      1797078043508,
+      "UNALIGNED_CHECKPOINT"
+    ],
+    [
+      12,
+      1797078038507,
+      "UNALIGNED_CHECKPOINT"
+    ]
+  ],
+  "job_b": "5071bfc8bbaaeb4deedb934d814a3e9a",
+  "B_checkpoint_id": 11,
+  "B_checkpoint": "file:/Users/lucas/flink-checkpoint-spike/evidence/step-4f/rescale-twice-claim-unaligned-c-none-2-to-3-1/data/checkpoints/5071bfc8bbaaeb4deedb934d814a3e9a/chk-11",
+  "job_c": "b1cca74cc73af86a2aa3f97ae51aaba2",
+  "C_submit": "docker exec spike-231-1797077987-jm-2 /opt/flink/bin/flink run -d -s file:/Users/lucas/flink-checkpoint-spike/evidence/step-4f/rescale-twice-claim-unaligned-c-none-2-to-3-1/data/checkpoints/5071bfc8bbaaeb4deedb934d814a3e9a/chk-11 -cm claim -c spike.RecoveryJob /job/job.jar 60000 32 /Users/lucas/flink-checkpoint-spike/evidence/step-4f/rescale-twice-claim-unaligned-c-none-2-to-3-1/data 1000 /Users/lucas/flink-checkpoint-spike/evidence/step-4f/rescale-twice-claim-unaligned-c-none-2-to-3-1/data/manifest.jsonl 5000 600000 -1 -1 0 none 3 true 1500",
+  "steps": [
+    "06:19:51 cluster 0: spike-231-1797077987-jm-0 (REST :18081), spike-231-1797077987-tm-0",
+    "06:19:52 P ba525a4415ab6b56f3e44e0fc8a1e615 submitted with fault [1500, 3000, -1, 0, 8000, 'none', 2, 'true', 1500]",
+    "06:20:01 no fault; checkpoint 6 completed",
+    "06:20:04 P canceled; latest completed (retained) checkpoint 6 at file:/Users/lucas/flink-checkpoint-spike/evidence/step-4f/rescale-twice-claim-unaligned-c-none-2-to-3-1/data/checkpoints/ba525a4415ab6b56f3e44e0fc8a1e615/chk-6",
+    "06:20:05 stopped spike-231-1797077987-jm-0, exit 143",
+    "06:20:05 stopped spike-231-1797077987-tm-0, exit 143",
+    "06:20:08 cluster 1: spike-231-1797077987-jm-1 (REST :18083), spike-231-1797077987-tm-1",
+    "06:20:10 I 5071bfc8bbaaeb4deedb934d814a3e9a (p=3) submitted on fresh cluster from file:/Users/lucas/flink-checkpoint-spike/evidence/step-4f/rescale-twice-claim-unaligned-c-none-2-to-3-1/data/checkpoints/ba525a4415ab6b56f3e44e0fc8a1e615/chk-6",
+    "06:20:27 I canceled; latest completed checkpoint 11 at file:/Users/lucas/flink-checkpoint-spike/evidence/step-4f/rescale-twice-claim-unaligned-c-none-2-to-3-1/data/checkpoints/5071bfc8bbaaeb4deedb934d814a3e9a/chk-11",
+    "06:20:27 stopped spike-231-1797077987-jm-1, exit 143",
+    "06:20:28 stopped spike-231-1797077987-tm-1, exit 143",
+    "06:20:32 cluster 2: spike-231-1797077987-jm-2 (REST :18082), spike-231-1797077987-tm-2",
+    "06:20:34 C b1cca74cc73af86a2aa3f97ae51aaba2 submitted on fresh cluster from file:/Users/lucas/flink-checkpoint-spike/evidence/step-4f/rescale-twice-claim-unaligned-c-none-2-to-3-1/data/checkpoints/5071bfc8bbaaeb4deedb934d814a3e9a/chk-11",
+    "06:21:18 C final checkpoint 21 triggered by harness",
+    "06:21:22 C FINISHED; completed checkpoints [(21, 1797078077650, 'CHECKPOINT'), (19, 1797078073509, 'UNALIGNED_CHECKPOINT'), (18, 1797078068510, 'UNALIGNED_CHECKPOINT'), (17, 1797078063509, 'UNALIGNED_CHECKPOINT'), (16, 1797078058508, 'UNALIGNED_CHECKPOINT'), (15, 1797078053507, 'UNALIGNED_CHECKPOINT'), (14, 1797078048508, 'UNALIGNED_CHECKPOINT'), (13, 1797078043508, 'UNALIGNED_CHECKPOINT'), (12, 1797078038507, 'UNALIGNED_CHECKPOINT')]",
+    "06:21:23 stopped spike-231-1797077987-jm-2, exit 143",
+    "06:21:23 stopped spike-231-1797077987-tm-2, exit 143"
+  ]
+}
