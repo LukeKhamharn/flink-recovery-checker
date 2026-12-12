@@ -55,6 +55,10 @@ public class RecoveryJob {
         // processing that completion notification.
         String faultKind = args.length > 10 ? args[10] : "ack";
         int parallelism = args.length > 11 ? Integer.parseInt(args[11]) : 2;
+        boolean unaligned = args.length > 12 && Boolean.parseBoolean(args[12]);
+        // Per-record delay in the keyed sum: makes it slower than the source so input channels fill
+        // (backpressure) and an unaligned checkpoint must persist in-flight records.
+        long sumDelayMicros = args.length > 13 ? Long.parseLong(args[13]) : 0;
 
         Configuration c = new Configuration();
         c.set(StateBackendOptions.STATE_BACKEND, "rocksdb");
@@ -74,6 +78,8 @@ public class RecoveryJob {
         c.set(CheckpointingOptions.CHECKPOINTING_TIMEOUT, Duration.ofMillis(timeoutMs));
         // An expired checkpoint must not fail the job: the fault is transient and should heal.
         c.set(CheckpointingOptions.TOLERABLE_FAILURE_NUMBER, 100);
+        c.set(CheckpointingOptions.ENABLE_UNALIGNED, unaligned);
+        if (unaligned) c.set(CheckpointingOptions.ALIGNED_CHECKPOINT_TIMEOUT, Duration.ZERO);
         c.set(CheckpointingOptions.CHECKPOINTING_CONSISTENCY_MODE, CheckpointingMode.EXACTLY_ONCE);
 
         StreamExecutionEnvironment env = StreamExecutionEnvironment.getExecutionEnvironment(c);
@@ -92,7 +98,7 @@ public class RecoveryJob {
         env.fromSequence(0, n - 1).setParallelism(2).uid("source").name("source")
                 .map(new Throttle(throttleMicros)).setParallelism(2).uid("throttle").name("throttle")
                 .keyBy(i -> Manifest.get(manifest, i).key)
-                .map(new Sum(manifest, n, faultCkpt, faultSubtask, delayMs, faultKind)).uid("sum").name("sum")
+                .map(new Sum(manifest, n, faultCkpt, faultSubtask, delayMs, faultKind, sumDelayMicros)).uid("sum").name("sum")
                 .sinkTo(sink).uid("sink").name("sink");
         env.execute("recovery-spike");
     }
@@ -109,11 +115,12 @@ public class RecoveryJob {
 
     static final class Sum extends RichMapFunction<Long, String>
             implements CheckpointedFunction, org.apache.flink.api.common.state.CheckpointListener {
-        final String manifest; final long n; final long faultCkpt, delayMs; final int faultSubtask; final String faultKind;
+        final String manifest; final long n; final long faultCkpt, delayMs; final int faultSubtask; final String faultKind; final long sumDelayMicros;
         transient ValueState<Long> total;
         transient boolean restored, probed, busyArmed;
-        Sum(String manifest, long n, long faultCkpt, int faultSubtask, long delayMs, String faultKind) {
-            this.manifest = manifest; this.n = n; this.faultKind = faultKind;
+        transient long processed;
+        Sum(String manifest, long n, long faultCkpt, int faultSubtask, long delayMs, String faultKind, long sumDelayMicros) {
+            this.manifest = manifest; this.n = n; this.faultKind = faultKind; this.sumDelayMicros = sumDelayMicros;
             this.faultCkpt = faultCkpt; this.faultSubtask = faultSubtask; this.delayMs = delayMs;
         }
 
@@ -174,6 +181,7 @@ public class RecoveryJob {
                     throw e;
                 }
             }
+            if (sumDelayMicros > 0) Thread.sleep(sumDelayMicros / 1000, (int) (sumDelayMicros % 1000) * 1000);
             Manifest.Row row = Manifest.get(manifest, i);
             long next = (total.value() == null ? 0L : total.value()) + row.delta;
             total.update(next);
@@ -182,6 +190,9 @@ public class RecoveryJob {
             if (!probed) {
                 probed = true;
                 LOG.info("EVIDENCE PROGRESS subtask={} restored={} first_split={} first_seq={}", sub, restored, s, q);
+            }
+            if (++processed % 2000 == 0) {
+                LOG.info("EVIDENCE TICK subtask={} restored={} processed={} split={} seq={}", sub, restored, processed, s, q);
             }
             if (i == n - 1 || !Manifest.get(manifest, i + 1).split.equals(s)) {
                 LOG.info("EVIDENCE SPLIT_LAST_SEEN subtask={} split={} seq={}", sub, s, q);

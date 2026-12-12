@@ -107,10 +107,24 @@ def main(run):
     sum_vertex = next(n for n in names if n.startswith("sum"))
     kind = "startup_progress" if baseline else "post_restore_progress"
     flag = "false" if baseline else "true"
-    for hit in grep(tm2, rf"EVIDENCE PROGRESS subtask=(\d+) restored={flag} first_split=(\w+) first_seq=(\d+)"):
-        add({"event": kind, "job": job_c, "manager": m2,
-             "task": f"{sum_vertex}/{hit[2].group(1)}",
-             "marker": f"first record after restore: {hit[2].group(2)}{hit[2].group(3)}"}, tm2, hit)
+    # Progress counts only once the subtask's own Task log says RUNNING. With unaligned checkpoints
+    # Flink replays recovered in-flight records while the task is still INITIALIZING, so the
+    # first-record marker can precede RUNNING; it is kept as progress_during_initialization.
+    running_line = {}
+    for hit in grep(tm2, r"\] - (sum.*?) \((\d+)/\d+\)#\d+ \(\S+\) switched from INITIALIZING to RUNNING"):
+        running_line[int(hit[2].group(2)) - 1] = hit[0]
+    seen = set()
+    for hit in grep(tm2, rf"EVIDENCE (PROGRESS|TICK) subtask=(\d+) restored={flag} .*?(?:first_split|split)=(\w+) (?:first_seq|seq)=(\d+)"):
+        sub = int(hit[2].group(2))
+        if sub in running_line and hit[0] > running_line[sub]:
+            if sub not in seen:
+                seen.add(sub)
+                add({"event": kind, "job": job_c, "manager": m2, "task": f"{sum_vertex}/{sub}",
+                     "marker": f"{hit[2].group(1)} after RUNNING: {hit[2].group(3)}{hit[2].group(4)}"}, tm2, hit)
+        elif hit[2].group(1) == "PROGRESS":
+            add({"event": "progress_during_initialization", "job": job_c, "manager": m2, "task": f"{sum_vertex}/{sub}",
+                 "marker": f"{hit[2].group(3)}{hit[2].group(4)}"}, tm2, hit)
+
     for hit in grep(tm2, r"EVIDENCE SPLIT_LAST_SEEN subtask=(\d+) split=(\w+) seq=(\d+)"):
         add({"event": "split_drained", "job": job_c, "manager": m2, "split": hit[2].group(2),
              "basis": "job code: a sum subtask processed the split's last manifest row; final output comparison is authoritative"}, tm2, hit)

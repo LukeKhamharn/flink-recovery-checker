@@ -21,6 +21,7 @@ def main():
     ap.add_argument("--delay", type=int, default=8000)
     ap.add_argument("--kind", choices=["none", "ack", "notify", "busy"], default="ack")
     ap.add_argument("--p-before", type=int, default=2); ap.add_argument("--p-after", type=int, default=2)
+    ap.add_argument("--unaligned", action="store_true"); ap.add_argument("--sum-delay-us", type=int, default=0)
     ap.add_argument("--interval", type=int, default=1500); ap.add_argument("--timeout", type=int, default=3000)
     a = ap.parse_args()
     if a.out.exists(): sys.exit("fresh directory required")
@@ -29,8 +30,8 @@ def main():
     s = {"version": a.version, "image": run.image, "scenario": f"delayed-{a.kind}", "fault": vars(a) | {"out": str(a.out)},
          "mode": "baseline" if a.mode == "run-through" else "control",
          "manifest_sha256": hashlib.sha256((run.data / "manifest.jsonl").read_bytes()).hexdigest()}
-    fault_args = [a.interval, a.timeout, a.k if a.kind != "none" else -1, a.subtask, a.delay, a.kind, a.p_before]
-    restore_args = [6 * 3600 * 1000, 600000, -1, -1, 0, "none", a.p_after]
+    fault_args = [a.interval, a.timeout, a.k if a.kind != "none" else -1, a.subtask, a.delay, a.kind, a.p_before, str(a.unaligned).lower(), a.sum_delay_us]
+    restore_args = [6 * 3600 * 1000, 600000, -1, -1, 0, "none", a.p_after, str(a.unaligned).lower(), a.sum_delay_us]
     run.sh("docker", "network", "create", run.net); containers = []
     try:
         s["image_digest"] = run.sh("docker", "image", "inspect", run.image, "--format", "{{index .RepoDigests 0}}").stdout.strip()

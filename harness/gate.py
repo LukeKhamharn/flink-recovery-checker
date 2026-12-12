@@ -31,10 +31,15 @@ elif d:
     if d.get("restore", {}).get("status") != "pass": problems.append(f"restore {d.get('restore')}")
     o = d.get("output", {})
     if o.get("status") != "pass" or any(o.get("diff", {}).values()): problems.append(f"output {o.get('status')} {o.get('reason','')}")
+p_before = int(sys.argv[5]) if len(sys.argv) > 5 else 2
+REQUIRED = ("keys_total", "keys_moved", "restored_state_checks", "restored_state_mismatches", "C_subtasks", "C_rocksdb_restore_ranges")
+if not baseline and any(k not in m for k in REQUIRED):
+    problems.append(f"state report incomplete: missing {[k for k in REQUIRED if k not in m]}")
 if m and not baseline:
     if m.get("restored_state_mismatches"): problems.append(f"restored-state mismatches: {m['restored_state_mismatches'][:3]}")
     if m.get("restored_state_checks") != m.get("keys_total") or not m.get("keys_total"): problems.append("restored-state not checked for every key")
-    if not m.get("keys_moved"): problems.append("no key changed subtask: rescale not demonstrated")
+    if p_before != p_after and not m.get("keys_moved"): problems.append("no key changed subtask: rescale not demonstrated")
+    if p_before == p_after and m.get("keys_moved"): problems.append(f"{m.get('keys_moved')} keys changed subtask at unchanged parallelism")
     if m.get("C_subtasks") != list(range(p_after)): problems.append(f"C subtasks {m.get('C_subtasks')} != 0..{p_after-1}")
     if len(m.get("C_rocksdb_restore_ranges", [])) != p_after: problems.append("RocksDB restore ranges missing")
 if cell == "ack":
@@ -43,6 +48,13 @@ if cell == "ack":
     if "FAULT_DELAY_ACK_END checkpoint=3" not in tm: problems.append("fault not evidenced in TaskManager log")
     if not re.search(r"Checkpoint 3 of job \w+ expired", jm): problems.append("checkpoint 3 did not expire")
     if not s.get("healed_checkpoint"): problems.append("no healed checkpoint")
+if os.environ.get("REQUIRE_UNALIGNED"):
+    det = load("raw/rest/P-selected-details.json").get("response", {}) if not baseline else {}
+    if not baseline:
+        if not det.get("unaligned") and "UNALIGNED" not in str(det.get("checkpoint_type", "")).upper():
+            problems.append(f"selected checkpoint not unaligned: type={det.get('checkpoint_type')} unaligned={det.get('unaligned')}")
+        if not det.get("persisted_data", 0) > 0:
+            problems.append(f"selected checkpoint has no in-flight channel state: persisted_data={det.get('persisted_data')}")
 print(name, "graphs", graphs, "selected", s.get("B_checkpoint_id"), "moved", m.get("keys_moved"), "/", m.get("keys_total"),
       "nonzero", m.get("keys_with_nonzero_restored_state"), "| PASS" if not problems else "| FAIL: " + "; ".join(problems))
 sys.exit(1 if problems else 0)
