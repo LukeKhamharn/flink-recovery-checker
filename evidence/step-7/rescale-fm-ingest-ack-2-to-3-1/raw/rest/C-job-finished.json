@@ -1,0 +1,149 @@
+{
+  "request": "GET /jobs/b2018671c4a62668dbebc46207846303",
+  "body": null,
+  "response": {
+    "jid": "b2018671c4a62668dbebc46207846303",
+    "application-id": "b2018671c4a62668dbebc46207846303",
+    "name": "recovery-spike",
+    "isStoppable": false,
+    "state": "FINISHED",
+    "job-type": "STREAMING",
+    "schedulerType": "Default",
+    "start-time": 1797116949544,
+    "end-time": 1797116972120,
+    "duration": 22576,
+    "maxParallelism": 128,
+    "now": 1797116972841,
+    "timestamps": {
+      "CREATED": 1797116949643,
+      "FAILED": 0,
+      "RECONCILING": 0,
+      "RUNNING": 1797116949732,
+      "CANCELED": 0,
+      "SUSPENDED": 0,
+      "INITIALIZING": 1797116949544,
+      "RESTARTING": 0,
+      "FINISHED": 1797116972120,
+      "CANCELLING": 0,
+      "FAILING": 0
+    },
+    "vertices": [
+      {
+        "id": "e5a72f353fc1e6bbf3bd96a41384998c",
+        "slotSharingGroupId": "dca66618cfa100e4e8838bc2794a8e25",
+        "name": "Source: source -> throttle",
+        "maxParallelism": 128,
+        "parallelism": 2,
+        "status": "FINISHED",
+        "start-time": 1797116949871,
+        "end-time": 1797116972118,
+        "duration": 22247,
+        "tasks": {
+          "CANCELING": 0,
+          "SCHEDULED": 0,
+          "FINISHED": 2,
+          "DEPLOYING": 0,
+          "CANCELED": 0,
+          "RECONCILING": 0,
+          "RUNNING": 0,
+          "CREATED": 0,
+          "INITIALIZING": 0,
+          "FAILED": 0
+        },
+        "metrics": {
+          "read-bytes": 0,
+          "read-bytes-complete": true,
+          "write-bytes": 777876,
+          "write-bytes-complete": true,
+          "read-records": 0,
+          "read-records-complete": true,
+          "write-records": 37038,
+          "write-records-complete": true,
+          "accumulated-backpressured-time": 0,
+          "accumulated-idle-time": 15,
+          "accumulated-busy-time": 44100.0
+        }
+      },
+      {
+        "id": "239c254b5ff89532b198266322bc819f",
+        "slotSharingGroupId": "dca66618cfa100e4e8838bc2794a8e25",
+        "name": "sum -> sink: Writer -> sink: Committer",
+        "maxParallelism": 128,
+        "parallelism": 3,
+        "status": "FINISHED",
+        "start-time": 1797116949873,
+        "end-time": 1797116972120,
+        "duration": 22247,
+        "tasks": {
+          "CANCELING": 0,
+          "SCHEDULED": 0,
+          "FINISHED": 3,
+          "DEPLOYING": 0,
+          "CANCELED": 0,
+          "RECONCILING": 0,
+          "RUNNING": 0,
+          "CREATED": 0,
+          "INITIALIZING": 0,
+          "FAILED": 0
+        },
+        "metrics": {
+          "read-bytes": 779322,
+          "read-bytes-complete": true,
+          "write-bytes": 0,
+          "write-bytes-complete": true,
+          "read-records": 37038,
+          "read-records-complete": true,
+          "write-records": 37038,
+          "write-records-complete": true,
+          "accumulated-backpressured-time": 0,
+          "accumulated-idle-time": 57693,
+          "accumulated-busy-time": 8015.0
+        }
+      }
+    ],
+    "status-counts": {
+      "CANCELING": 0,
+      "SCHEDULED": 0,
+      "FINISHED": 2,
+      "DEPLOYING": 0,
+      "CANCELED": 0,
+      "RECONCILING": 0,
+      "RUNNING": 0,
+      "CREATED": 0,
+      "INITIALIZING": 0,
+      "FAILED": 0
+    },
+    "plan": {
+      "jid": "b2018671c4a62668dbebc46207846303",
+      "name": "recovery-spike",
+      "type": "STREAMING",
+      "nodes": [
+        {
+          "id": "239c254b5ff89532b198266322bc819f",
+          "operator": "",
+          "parallelism": 3,
+          "operator_strategy": "",
+          "description": "sum<br/>+- sink: Writer<br/>   +- sink: Committer<br/>",
+          "optimizer_properties": {},
+          "inputs": [
+            {
+              "id": "e5a72f353fc1e6bbf3bd96a41384998c",
+              "num": 0,
+              "exchange": "pipelined_bounded",
+              "ship_strategy": "HASH"
+            }
+          ]
+        },
+        {
+          "id": "e5a72f353fc1e6bbf3bd96a41384998c",
+          "operator": "",
+          "parallelism": 2,
+          "operator_strategy": "",
+          "description": "Source: source<br/>+- throttle<br/>",
+          "optimizer_properties": {}
+        }
+      ]
+    },
+    "pending-operators": 0
+  }
+}

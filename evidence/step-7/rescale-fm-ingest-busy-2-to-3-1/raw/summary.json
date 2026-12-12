@@ -1,0 +1,114 @@
+{
+  "version": "2.3.1",
+  "image": "flink:2.3.1-java17",
+  "scenario": "delayed-busy",
+  "fault": {
+    "version": "2.3.1",
+    "out": "evidence/step-7/rescale-fm-ingest-busy-2-to-3-1",
+    "mode": "restore",
+    "k": 3,
+    "subtask": 0,
+    "delay": 8000,
+    "kind": "busy",
+    "p_before": 2,
+    "p_after": 3,
+    "unaligned": false,
+    "sum_delay_us": 0,
+    "kill": null,
+    "features": "filemerge,ingest",
+    "claim": false,
+    "restores": 1,
+    "p_mid": null,
+    "interval": 1500,
+    "timeout": 3000
+  },
+  "mode": "control",
+  "manifest_sha256": "51312739f5ce2aceaacfe361380690f358199fb441dfe58ab9e0ea02d84168c0",
+  "image_digest": "flink@sha256:e8682efa4e1a27bc5ede22867656d7837c364b08d52fc89962ce92892c7b181a",
+  "jar_sha256": "d1d72eb585013c4dd52c832750efaad1234ec3d7fc5c12922f60ae3272cc2962",
+  "healed_checkpoint": null,
+  "P_checkpoint_attempts": [
+    [
+      3,
+      "COMPLETED"
+    ],
+    [
+      2,
+      "COMPLETED"
+    ],
+    [
+      1,
+      "COMPLETED"
+    ]
+  ],
+  "busy_fault": {
+    "selected_is_K": true,
+    "callback_logged": {
+      "0": false,
+      "1": true
+    },
+    "interrupted": true
+  },
+  "claim_mode": "no_claim (default)",
+  "C_completed_checkpoints": [
+    [
+      11,
+      1797117143115,
+      "CHECKPOINT"
+    ],
+    [
+      10,
+      1797117140907,
+      "CHECKPOINT"
+    ],
+    [
+      9,
+      1797117135907,
+      "CHECKPOINT"
+    ],
+    [
+      8,
+      1797117130906,
+      "CHECKPOINT"
+    ],
+    [
+      7,
+      1797117125906,
+      "CHECKPOINT"
+    ],
+    [
+      6,
+      1797117120906,
+      "CHECKPOINT"
+    ],
+    [
+      5,
+      1797117115906,
+      "CHECKPOINT"
+    ],
+    [
+      4,
+      1797117110906,
+      "CHECKPOINT"
+    ]
+  ],
+  "job_b": "a9c5b9b83b30bb8f9949c309f5513cae",
+  "B_checkpoint_id": 3,
+  "B_checkpoint": "file:/Users/lucas/flink-checkpoint-spike/evidence/step-7/rescale-fm-ingest-busy-2-to-3-1/data/checkpoints/a9c5b9b83b30bb8f9949c309f5513cae/chk-3",
+  "job_c": "92d6bcf631ef6d944d65e8ea676172e0",
+  "C_submit": "docker exec spike-231-1797117091-jm-2 /opt/flink/bin/flink run -d -s file:/Users/lucas/flink-checkpoint-spike/evidence/step-7/rescale-fm-ingest-busy-2-to-3-1/data/checkpoints/a9c5b9b83b30bb8f9949c309f5513cae/chk-3 -c spike.RecoveryJob /job/job.jar 60000 32 /Users/lucas/flink-checkpoint-spike/evidence/step-7/rescale-fm-ingest-busy-2-to-3-1/data 1000 /Users/lucas/flink-checkpoint-spike/evidence/step-7/rescale-fm-ingest-busy-2-to-3-1/data/manifest.jsonl 5000 600000 -1 -1 0 none 3 false 0 filemerge,ingest",
+  "steps": [
+    "17:11:35 cluster 1: spike-231-1797117091-jm-1 (REST :18081), spike-231-1797117091-tm-1",
+    "17:11:37 P a9c5b9b83b30bb8f9949c309f5513cae submitted with fault [1500, 3000, 3, 0, 8000, 'busy', 2, 'false', 0, 'filemerge,ingest']",
+    "17:11:41 fault observed: subtask 0 busy after snapshotting 3; JobManager completed 3",
+    "17:11:43 P canceled; latest completed (retained) checkpoint 3 at file:/Users/lucas/flink-checkpoint-spike/evidence/step-7/rescale-fm-ingest-busy-2-to-3-1/data/checkpoints/a9c5b9b83b30bb8f9949c309f5513cae/chk-3",
+    "17:11:44 busy fault: {'selected_is_K': True, 'callback_logged': {0: False, 1: True}, 'interrupted': True}",
+    "17:11:44 stopped spike-231-1797117091-jm-1, exit 143",
+    "17:11:44 stopped spike-231-1797117091-tm-1, exit 143",
+    "17:11:49 cluster 2: spike-231-1797117091-jm-2 (REST :18082), spike-231-1797117091-tm-2",
+    "17:11:50 C 92d6bcf631ef6d944d65e8ea676172e0 submitted on fresh cluster from file:/Users/lucas/flink-checkpoint-spike/evidence/step-7/rescale-fm-ingest-busy-2-to-3-1/data/checkpoints/a9c5b9b83b30bb8f9949c309f5513cae/chk-3",
+    "17:12:26 C FINISHED; completed checkpoints [(11, 1797117143115, 'CHECKPOINT'), (10, 1797117140907, 'CHECKPOINT'), (9, 1797117135907, 'CHECKPOINT'), (8, 1797117130906, 'CHECKPOINT'), (7, 1797117125906, 'CHECKPOINT'), (6, 1797117120906, 'CHECKPOINT'), (5, 1797117115906, 'CHECKPOINT'), (4, 1797117110906, 'CHECKPOINT')]",
+    "17:12:26 stopped spike-231-1797117091-jm-2, exit 143",
+    "17:12:26 stopped spike-231-1797117091-tm-2, exit 143"
+  ]
+}

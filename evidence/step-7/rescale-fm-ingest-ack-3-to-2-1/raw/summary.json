@@ -1,0 +1,125 @@
+{
+  "version": "2.3.1",
+  "image": "flink:2.3.1-java17",
+  "scenario": "delayed-ack",
+  "fault": {
+    "version": "2.3.1",
+    "out": "evidence/step-7/rescale-fm-ingest-ack-3-to-2-1",
+    "mode": "restore",
+    "k": 3,
+    "subtask": 0,
+    "delay": 8000,
+    "kind": "ack",
+    "p_before": 3,
+    "p_after": 2,
+    "unaligned": false,
+    "sum_delay_us": 0,
+    "kill": null,
+    "features": "filemerge,ingest",
+    "claim": false,
+    "restores": 1,
+    "p_mid": null,
+    "interval": 1500,
+    "timeout": 3000
+  },
+  "mode": "control",
+  "manifest_sha256": "51312739f5ce2aceaacfe361380690f358199fb441dfe58ab9e0ea02d84168c0",
+  "image_digest": "flink@sha256:e8682efa4e1a27bc5ede22867656d7837c364b08d52fc89962ce92892c7b181a",
+  "jar_sha256": "d1d72eb585013c4dd52c832750efaad1234ec3d7fc5c12922f60ae3272cc2962",
+  "healed_checkpoint": 10,
+  "P_checkpoint_attempts": [
+    [
+      10,
+      "COMPLETED"
+    ],
+    [
+      9,
+      "COMPLETED"
+    ],
+    [
+      8,
+      "COMPLETED"
+    ],
+    [
+      7,
+      "COMPLETED"
+    ],
+    [
+      6,
+      "COMPLETED"
+    ],
+    [
+      5,
+      "COMPLETED"
+    ],
+    [
+      4,
+      "FAILED"
+    ],
+    [
+      3,
+      "FAILED"
+    ],
+    [
+      2,
+      "COMPLETED"
+    ],
+    [
+      1,
+      "COMPLETED"
+    ]
+  ],
+  "claim_mode": "no_claim (default)",
+  "C_completed_checkpoints": [
+    [
+      16,
+      1797117483587,
+      "CHECKPOINT"
+    ],
+    [
+      15,
+      1797117482015,
+      "CHECKPOINT"
+    ],
+    [
+      14,
+      1797117477014,
+      "CHECKPOINT"
+    ],
+    [
+      13,
+      1797117472016,
+      "CHECKPOINT"
+    ],
+    [
+      12,
+      1797117467016,
+      "CHECKPOINT"
+    ],
+    [
+      11,
+      1797117462015,
+      "CHECKPOINT"
+    ]
+  ],
+  "job_b": "efd938b7da70acf5f8985cd3554f2a05",
+  "B_checkpoint_id": 10,
+  "B_checkpoint": "file:/Users/lucas/flink-checkpoint-spike/evidence/step-7/rescale-fm-ingest-ack-3-to-2-1/data/checkpoints/efd938b7da70acf5f8985cd3554f2a05/chk-10",
+  "job_c": "c48bea805f5b6aeecb4880407990ce42",
+  "C_submit": "docker exec spike-231-1797117431-jm-2 /opt/flink/bin/flink run -d -s file:/Users/lucas/flink-checkpoint-spike/evidence/step-7/rescale-fm-ingest-ack-3-to-2-1/data/checkpoints/efd938b7da70acf5f8985cd3554f2a05/chk-10 -c spike.RecoveryJob /job/job.jar 60000 32 /Users/lucas/flink-checkpoint-spike/evidence/step-7/rescale-fm-ingest-ack-3-to-2-1/data 1000 /Users/lucas/flink-checkpoint-spike/evidence/step-7/rescale-fm-ingest-ack-3-to-2-1/data/manifest.jsonl 5000 600000 -1 -1 0 none 2 false 0 filemerge,ingest",
+  "steps": [
+    "17:17:15 cluster 1: spike-231-1797117431-jm-1 (REST :18081), spike-231-1797117431-tm-1",
+    "17:17:17 P efd938b7da70acf5f8985cd3554f2a05 submitted with fault [1500, 3000, 3, 0, 8000, 'ack', 3, 'false', 0, 'filemerge,ingest']",
+    "17:17:28 fault observed: checkpoint 3 delayed on subtask 0 and expired",
+    "17:17:31 healed: checkpoint 10 completed after the delay ended",
+    "17:17:35 P canceled; latest completed (retained) checkpoint 10 at file:/Users/lucas/flink-checkpoint-spike/evidence/step-7/rescale-fm-ingest-ack-3-to-2-1/data/checkpoints/efd938b7da70acf5f8985cd3554f2a05/chk-10",
+    "17:17:35 stopped spike-231-1797117431-jm-1, exit 143",
+    "17:17:35 stopped spike-231-1797117431-tm-1, exit 143",
+    "17:17:40 cluster 2: spike-231-1797117431-jm-2 (REST :18082), spike-231-1797117431-tm-2",
+    "17:17:41 C c48bea805f5b6aeecb4880407990ce42 submitted on fresh cluster from file:/Users/lucas/flink-checkpoint-spike/evidence/step-7/rescale-fm-ingest-ack-3-to-2-1/data/checkpoints/efd938b7da70acf5f8985cd3554f2a05/chk-10",
+    "17:18:04 harness trigger not used: checkpoint failed: {'status': {'id': 'COMPLETED'}, 'operation': {'failureCause': {'class': 'java.util.concurrent.CompletionException', 'stack-trace': 'java.util.concurrent.CompletionException: org.apa",
+    "17:18:08 C FINISHED; completed checkpoints [(16, 1797117483587, 'CHECKPOINT'), (15, 1797117482015, 'CHECKPOINT'), (14, 1797117477014, 'CHECKPOINT'), (13, 1797117472016, 'CHECKPOINT'), (12, 1797117467016, 'CHECKPOINT'), (11, 1797117462015, 'CHECKPOINT')]",
+    "17:18:09 stopped spike-231-1797117431-jm-2, exit 143",
+    "17:18:09 stopped spike-231-1797117431-tm-2, exit 143"
+  ]
+}

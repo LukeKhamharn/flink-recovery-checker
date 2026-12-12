@@ -1,0 +1,26 @@
+rescale-fm-ingest-none-2-to-3-1 selected 6 moved 31 / 64 nonzero 56 | PASS
+rescale-fm-ingest-none-2-to-3-2 selected 6 moved 31 / 64 nonzero 57 | PASS
+rescale-fm-ingest-none-2-to-3-3 selected 6 moved 31 / 64 nonzero 58 | PASS
+rescale-fm-ingest-ack-2-to-3-1 selected 10 moved 31 / 64 nonzero 59 | PASS
+rescale-fm-ingest-ack-2-to-3-2 selected 10 moved 31 / 64 nonzero 57 | PASS
+rescale-fm-ingest-ack-2-to-3-3 selected 10 moved 31 / 64 nonzero 58 | PASS
+rescale-fm-ingest-busy-2-to-3-1 selected 3 moved 31 / 64 nonzero 59 | PASS
+rescale-fm-ingest-busy-2-to-3-2 selected 3 moved 31 / 64 nonzero 60 | PASS
+rescale-fm-ingest-busy-2-to-3-3 selected 3 moved 31 / 64 nonzero 58 | PASS
+rescale-fm-ingest-none-3-to-2-1 selected 6 moved 31 / 64 nonzero 58 | PASS
+rescale-fm-ingest-none-3-to-2-2 selected 6 moved 31 / 64 nonzero 59 | PASS
+rescale-fm-ingest-none-3-to-2-3 selected 6 moved 31 / 64 nonzero 57 | PASS
+rescale-fm-ingest-ack-3-to-2-1 selected 10 moved 31 / 64 nonzero 58 | PASS
+rescale-fm-ingest-ack-3-to-2-2 selected 10 moved 31 / 64 nonzero 59 | PASS
+rescale-fm-ingest-ack-3-to-2-3 selected 10 moved 31 / 64 nonzero 58 | PASS
+rescale-fm-ingest-claim-twice-none-2-to-3-1 selected 9 moved 31 / 64 nonzero 58 | PASS
+rescale-fm-ingest-claim-twice-none-2-to-3-2 selected 9 moved 31 / 64 nonzero 59 | PASS
+rescale-fm-ingest-claim-twice-none-2-to-3-3 selected 9 moved 31 / 64 nonzero 58 | PASS
+rescale-fm-ingest-claim-twice-ack-2-to-3-1 selected None moved None / None nonzero None | FAIL: missing or unreadable raw/moved-state.json: [Errno 2] No such file or directory: 'evidence/step-7/rescale-fm-ingest-claim-twice-ack-2-to-3-1/raw/moved-state.json'; oracle exit 2; missing or unreadable raw/rest/C-job-after-start.json: [Errno 2] No such file or directory: 'evidence/step-7/rescale-fm-ingest-claim-twice-ack-2-to-3-1/raw/rest/C-job-after-start.json'; C-job-after-start.json: source/throttle
+STOPPED at evidence/step-7/rescale-fm-ingest-claim-twice-ack-2-to-3-1 (gate exit 1); run kept for review
+# NOTE: rescale-fm-ingest-claim-twice-ack-2-to-3-1 stopped: job P's JobManager went silent at ~23:23:44.3
+#   right after completing checkpoint 10 (no more triggers or log lines for 60 s; REST unanswered). Its
+#   container was still running (not OOM-killed, exit 0); the TaskManager logged "Disassociated" ~1 s later.
+#   Same signature as the unexplained step-4f stop (rescale-claim-none-2-to-3-2). Host/VM clock skew ruled
+#   out. Cause UNKNOWN: no thread dump was captured. Harness now captures SIGQUIT thread dumps, process
+#   state, docker stats and REST reachability on any timeout, before teardown. Reproduction attempt follows.

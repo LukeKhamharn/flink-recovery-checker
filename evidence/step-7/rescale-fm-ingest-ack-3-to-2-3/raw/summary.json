@@ -1,0 +1,124 @@
+{
+  "version": "2.3.1",
+  "image": "flink:2.3.1-java17",
+  "scenario": "delayed-ack",
+  "fault": {
+    "version": "2.3.1",
+    "out": "evidence/step-7/rescale-fm-ingest-ack-3-to-2-3",
+    "mode": "restore",
+    "k": 3,
+    "subtask": 0,
+    "delay": 8000,
+    "kind": "ack",
+    "p_before": 3,
+    "p_after": 2,
+    "unaligned": false,
+    "sum_delay_us": 0,
+    "kill": null,
+    "features": "filemerge,ingest",
+    "claim": false,
+    "restores": 1,
+    "p_mid": null,
+    "interval": 1500,
+    "timeout": 3000
+  },
+  "mode": "control",
+  "manifest_sha256": "51312739f5ce2aceaacfe361380690f358199fb441dfe58ab9e0ea02d84168c0",
+  "image_digest": "flink@sha256:e8682efa4e1a27bc5ede22867656d7837c364b08d52fc89962ce92892c7b181a",
+  "jar_sha256": "d1d72eb585013c4dd52c832750efaad1234ec3d7fc5c12922f60ae3272cc2962",
+  "healed_checkpoint": 10,
+  "P_checkpoint_attempts": [
+    [
+      10,
+      "COMPLETED"
+    ],
+    [
+      9,
+      "COMPLETED"
+    ],
+    [
+      8,
+      "COMPLETED"
+    ],
+    [
+      7,
+      "COMPLETED"
+    ],
+    [
+      6,
+      "COMPLETED"
+    ],
+    [
+      5,
+      "COMPLETED"
+    ],
+    [
+      4,
+      "FAILED"
+    ],
+    [
+      3,
+      "FAILED"
+    ],
+    [
+      2,
+      "COMPLETED"
+    ],
+    [
+      1,
+      "COMPLETED"
+    ]
+  ],
+  "claim_mode": "no_claim (default)",
+  "C_completed_checkpoints": [
+    [
+      16,
+      1797117598103,
+      "CHECKPOINT"
+    ],
+    [
+      15,
+      1797117596522,
+      "CHECKPOINT"
+    ],
+    [
+      14,
+      1797117591518,
+      "CHECKPOINT"
+    ],
+    [
+      13,
+      1797117586517,
+      "CHECKPOINT"
+    ],
+    [
+      12,
+      1797117581519,
+      "CHECKPOINT"
+    ],
+    [
+      11,
+      1797117576517,
+      "CHECKPOINT"
+    ]
+  ],
+  "job_b": "bac099ced6cd33483b66b39bec389f23",
+  "B_checkpoint_id": 10,
+  "B_checkpoint": "file:/Users/lucas/flink-checkpoint-spike/evidence/step-7/rescale-fm-ingest-ack-3-to-2-3/data/checkpoints/bac099ced6cd33483b66b39bec389f23/chk-10",
+  "job_c": "ef7859e9fd76329dce9f7300420cd33b",
+  "C_submit": "docker exec spike-231-1797117546-jm-2 /opt/flink/bin/flink run -d -s file:/Users/lucas/flink-checkpoint-spike/evidence/step-7/rescale-fm-ingest-ack-3-to-2-3/data/checkpoints/bac099ced6cd33483b66b39bec389f23/chk-10 -c spike.RecoveryJob /job/job.jar 60000 32 /Users/lucas/flink-checkpoint-spike/evidence/step-7/rescale-fm-ingest-ack-3-to-2-3/data 1000 /Users/lucas/flink-checkpoint-spike/evidence/step-7/rescale-fm-ingest-ack-3-to-2-3/data/manifest.jsonl 5000 600000 -1 -1 0 none 2 false 0 filemerge,ingest",
+  "steps": [
+    "17:19:11 cluster 1: spike-231-1797117546-jm-1 (REST :18081), spike-231-1797117546-tm-1",
+    "17:19:12 P bac099ced6cd33483b66b39bec389f23 submitted with fault [1500, 3000, 3, 0, 8000, 'ack', 3, 'false', 0, 'filemerge,ingest']",
+    "17:19:24 fault observed: checkpoint 3 delayed on subtask 0 and expired",
+    "17:19:27 healed: checkpoint 10 completed after the delay ended",
+    "17:19:30 P canceled; latest completed (retained) checkpoint 10 at file:/Users/lucas/flink-checkpoint-spike/evidence/step-7/rescale-fm-ingest-ack-3-to-2-3/data/checkpoints/bac099ced6cd33483b66b39bec389f23/chk-10",
+    "17:19:30 stopped spike-231-1797117546-jm-1, exit 143",
+    "17:19:31 stopped spike-231-1797117546-tm-1, exit 143",
+    "17:19:34 cluster 2: spike-231-1797117546-jm-2 (REST :18082), spike-231-1797117546-tm-2",
+    "17:19:36 C ef7859e9fd76329dce9f7300420cd33b submitted on fresh cluster from file:/Users/lucas/flink-checkpoint-spike/evidence/step-7/rescale-fm-ingest-ack-3-to-2-3/data/checkpoints/bac099ced6cd33483b66b39bec389f23/chk-10",
+    "17:20:00 C FINISHED; completed checkpoints [(16, 1797117598103, 'CHECKPOINT'), (15, 1797117596522, 'CHECKPOINT'), (14, 1797117591518, 'CHECKPOINT'), (13, 1797117586517, 'CHECKPOINT'), (12, 1797117581519, 'CHECKPOINT'), (11, 1797117576517, 'CHECKPOINT')]",
+    "17:20:00 stopped spike-231-1797117546-jm-2, exit 143",
+    "17:20:00 stopped spike-231-1797117546-tm-2, exit 143"
+  ]
+}

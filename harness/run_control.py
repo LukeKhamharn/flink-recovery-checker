@@ -76,7 +76,30 @@ class Run:
             except Exception:
                 pass
             time.sleep(every)
+        self.diagnose(what)
         raise TimeoutError(what)
+
+    def diagnose(self, what):
+        """On a stall, capture what every live container of this run is doing BEFORE teardown:
+        Java thread dumps, process list, CPU/memory, container clock, and REST reachability."""
+        label = re.sub(r"\W+", "-", what)
+        names = self.sh("docker", "ps", "--filter", f"name={self.tag}", "--format", "{{.Names}}", check=False).stdout.split()
+        out = [f"# stall diagnostics for wait '{what}' at host {time.time():.3f}"]
+        out.append(self.sh("docker", "stats", "--no-stream", *names, check=False).stdout)
+        for c in names:
+            for cmd in (["date", "+%s.%N"], ["ps", "-eo", "pid,stat,pcpu,rss,etime,args"],
+                        ["sh", "-c", "cat /proc/loadavg; for p in $(pgrep java); do grep -E 'State|Threads|VmRSS' /proc/$p/status; kill -3 $p; done"]):
+                r = self.sh("docker", "exec", c, *cmd, check=False)
+                out.append(f"## {c}: {' '.join(cmd)} (exit {r.returncode})\n{r.stdout}{r.stderr}")
+        for port in (18081, 18082, 18083):
+            try: out.append(f"## REST :{port} /overview -> {json.dumps(self.rest(port, 'GET', '/overview'))[:500]}")
+            except Exception as e: out.append(f"## REST :{port} /overview -> {type(e).__name__}: {str(e)[:200]}")
+        time.sleep(2)  # SIGQUIT thread dumps land in each container's own log, saved at teardown
+        for c in names:
+            r = self.sh("docker", "logs", "--tail", "4000", c, check=False)
+            out.append(f"## {c}: log tail incl. thread dump\n{r.stdout[-400000:]}{r.stderr[-50000:]}")
+        self.save(f"diagnostics/stall-{label}.txt", "\n".join(out))
+        self.log(f"stall diagnostics saved for '{what}' ({len(names)} containers)")
 
     # ---------- cluster ----------
     def start_cluster(self, name, port):
