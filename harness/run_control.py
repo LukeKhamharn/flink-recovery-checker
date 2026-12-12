@@ -136,7 +136,7 @@ class Run:
         res = self.wait("checkpoint result", lambda: (lambda r: r if r["status"]["id"] == "COMPLETED" else None)(
             self.rest(port, "GET", f"/jobs/{job}/checkpoints/{t['request-id']}")), timeout=120)
         self.save(f"rest/{label}-trigger-result.json", res)
-        if "failure-cause" in res.get("operation", {}):
+        if {"failure-cause", "failureCause"} & set(res.get("operation", {})):
             raise RuntimeError(f"checkpoint failed: {res}")
         cid = res["operation"]["checkpointId"]
         det = self.wait("checkpoint details", lambda: self.rest(

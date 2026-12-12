@@ -135,7 +135,19 @@ def main():
                 s["verdict"] = f"FAIL: intermediate job I state {st}"
                 run.stop_cluster(jmi, tmi); return s
             time.sleep(4)
-            cid_i, det_i = run.trigger_checkpoint(18083, job_i, "I-chk")
+            # Flink may decline a checkpoint while tasks still recover (e.g. unaligned in-flight
+            # replay after a rescale): retry with backoff, recording every declined attempt.
+            declined = []
+            for attempt in range(12):
+                try:
+                    cid_i, det_i = run.trigger_checkpoint(18083, job_i, f"I-chk-attempt{attempt}")
+                    break
+                except Exception as e:
+                    declined.append(str(e)[:300]); time.sleep(5)
+            else:
+                s["verdict"] = f"INCONCLUSIVE: intermediate job I declined {len(declined)} checkpoint triggers"
+                run.stop_cluster(jmi, tmi); return s
+            s["I_declined_triggers"] = declined
             run.rest(18083, "PATCH", f"/jobs/{job_i}?mode=cancel", save_as="I-cancel")
             run.wait("I canceled", lambda: run.state(18083, job_i) == "CANCELED")
             hist_i = run.rest(18083, "GET", f"/jobs/{job_i}/checkpoints", save_as="I-checkpoints-after-cancel")

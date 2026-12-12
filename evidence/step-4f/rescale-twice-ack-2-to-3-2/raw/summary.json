@@ -1,0 +1,123 @@
+{
+  "version": "2.3.1",
+  "image": "flink:2.3.1-java17",
+  "scenario": "delayed-ack",
+  "fault": {
+    "version": "2.3.1",
+    "out": "evidence/step-4f/rescale-twice-ack-2-to-3-2",
+    "mode": "restore",
+    "k": 3,
+    "subtask": 0,
+    "delay": 8000,
+    "kind": "ack",
+    "p_before": 2,
+    "p_after": 3,
+    "unaligned": false,
+    "sum_delay_us": 0,
+    "claim": false,
+    "restores": 2,
+    "p_mid": null,
+    "interval": 1500,
+    "timeout": 3000
+  },
+  "mode": "control",
+  "manifest_sha256": "51312739f5ce2aceaacfe361380690f358199fb441dfe58ab9e0ea02d84168c0",
+  "image_digest": "flink@sha256:e8682efa4e1a27bc5ede22867656d7837c364b08d52fc89962ce92892c7b181a",
+  "jar_sha256": "b921691d41dc38a3b3c84afd6e5b655ecaf7bf710b789b5464c50b7ad03047eb",
+  "healed_checkpoint": 10,
+  "P_checkpoint_attempts": [
+    [
+      10,
+      "COMPLETED"
+    ],
+    [
+      9,
+      "COMPLETED"
+    ],
+    [
+      8,
+      "COMPLETED"
+    ],
+    [
+      7,
+      "COMPLETED"
+    ],
+    [
+      6,
+      "COMPLETED"
+    ],
+    [
+      5,
+      "COMPLETED"
+    ],
+    [
+      4,
+      "FAILED"
+    ],
+    [
+      3,
+      "FAILED"
+    ],
+    [
+      2,
+      "COMPLETED"
+    ],
+    [
+      1,
+      "COMPLETED"
+    ]
+  ],
+  "claim_mode": "no_claim (default)",
+  "first_restore": {
+    "job": "317296f19f0e9c694ee8006fcc2f5909",
+    "from": "file:/Users/lucas/flink-checkpoint-spike/evidence/step-4f/rescale-twice-ack-2-to-3-2/data/checkpoints/5823ce4f8266cfed1c48c43e3bbfa247/chk-10",
+    "from_id": 10,
+    "p": 3,
+    "attempts": [
+      [
+        12,
+        "COMPLETED"
+      ],
+      [
+        11,
+        "COMPLETED"
+      ]
+    ]
+  },
+  "C_completed_checkpoints": [
+    [
+      14,
+      1797077145139,
+      "CHECKPOINT"
+    ],
+    [
+      13,
+      1797077130188,
+      "CHECKPOINT"
+    ]
+  ],
+  "job_b": "317296f19f0e9c694ee8006fcc2f5909",
+  "B_checkpoint_id": 12,
+  "B_checkpoint": "file:/Users/lucas/flink-checkpoint-spike/evidence/step-4f/rescale-twice-ack-2-to-3-2/data/checkpoints/317296f19f0e9c694ee8006fcc2f5909/chk-12",
+  "job_c": "e349d00fc33a164cf30a3bf301c3e5bd",
+  "C_submit": "docker exec spike-231-1797077083-jm-2 /opt/flink/bin/flink run -d -s file:/Users/lucas/flink-checkpoint-spike/evidence/step-4f/rescale-twice-ack-2-to-3-2/data/checkpoints/317296f19f0e9c694ee8006fcc2f5909/chk-12 -c spike.RecoveryJob /job/job.jar 60000 32 /Users/lucas/flink-checkpoint-spike/evidence/step-4f/rescale-twice-ack-2-to-3-2/data 1000 /Users/lucas/flink-checkpoint-spike/evidence/step-4f/rescale-twice-ack-2-to-3-2/data/manifest.jsonl 21600000 600000 -1 -1 0 none 3 false 0",
+  "steps": [
+    "06:04:48 cluster 0: spike-231-1797077083-jm-0 (REST :18081), spike-231-1797077083-tm-0",
+    "06:04:49 P 5823ce4f8266cfed1c48c43e3bbfa247 submitted with fault [1500, 3000, 3, 0, 8000, 'ack', 2, 'false', 0]",
+    "06:05:01 fault observed: checkpoint 3 delayed on subtask 0 and expired",
+    "06:05:04 healed: checkpoint 10 completed after the delay ended",
+    "06:05:07 P canceled; latest completed (retained) checkpoint 10 at file:/Users/lucas/flink-checkpoint-spike/evidence/step-4f/rescale-twice-ack-2-to-3-2/data/checkpoints/5823ce4f8266cfed1c48c43e3bbfa247/chk-10",
+    "06:05:08 stopped spike-231-1797077083-jm-0, exit 143",
+    "06:05:08 stopped spike-231-1797077083-tm-0, exit 143",
+    "06:05:11 cluster 1: spike-231-1797077083-jm-1 (REST :18083), spike-231-1797077083-tm-1",
+    "06:05:13 I 317296f19f0e9c694ee8006fcc2f5909 (p=3) submitted on fresh cluster from file:/Users/lucas/flink-checkpoint-spike/evidence/step-4f/rescale-twice-ack-2-to-3-2/data/checkpoints/5823ce4f8266cfed1c48c43e3bbfa247/chk-10",
+    "06:05:24 I canceled; latest completed checkpoint 12 at file:/Users/lucas/flink-checkpoint-spike/evidence/step-4f/rescale-twice-ack-2-to-3-2/data/checkpoints/317296f19f0e9c694ee8006fcc2f5909/chk-12",
+    "06:05:24 stopped spike-231-1797077083-jm-1, exit 143",
+    "06:05:24 stopped spike-231-1797077083-tm-1, exit 143",
+    "06:05:28 cluster 2: spike-231-1797077083-jm-2 (REST :18082), spike-231-1797077083-tm-2",
+    "06:05:29 C e349d00fc33a164cf30a3bf301c3e5bd submitted on fresh cluster from file:/Users/lucas/flink-checkpoint-spike/evidence/step-4f/rescale-twice-ack-2-to-3-2/data/checkpoints/317296f19f0e9c694ee8006fcc2f5909/chk-12",
+    "06:05:47 C FINISHED; completed checkpoints [(14, 1797077145139, 'CHECKPOINT'), (13, 1797077130188, 'CHECKPOINT')]",
+    "06:05:48 stopped spike-231-1797077083-jm-2, exit 143",
+    "06:05:48 stopped spike-231-1797077083-tm-2, exit 143"
+  ]
+}
