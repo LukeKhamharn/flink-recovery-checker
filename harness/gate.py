@@ -42,7 +42,25 @@ if m and not baseline:
     if p_before == p_after and m.get("keys_moved"): problems.append(f"{m.get('keys_moved')} keys changed subtask at unchanged parallelism")
     if m.get("C_subtasks") != list(range(p_after)): problems.append(f"C subtasks {m.get('C_subtasks')} != 0..{p_after-1}")
     if len(m.get("C_rocksdb_restore_ranges", [])) != p_after: problems.append("RocksDB restore ranges missing")
-if cell == "ack":
+kill = s.get("kill")
+if kill:
+    # The crash must be real: every killed container exited by SIGKILL (137), and the selected
+    # checkpoint must predate the in-flight one (ack) or be K itself (busy).
+    for c in kill["containers"]:
+        try: st = json.load(open(f"{run}/raw/containers/{c}.final-state.json"))
+        except Exception: st = {}
+        if st.get("ExitCode") != 137: problems.append(f"{c} exit {st.get('ExitCode')}, not SIGKILL (137)")
+    want = s["fault"]["k"]
+    if cell == "ack" and not s.get("B_checkpoint_id", 99) < want: problems.append(f"selected {s.get('B_checkpoint_id')} not < in-flight {want}")
+    if cell == "busy" and s.get("B_checkpoint_id") != want: problems.append(f"selected {s.get('B_checkpoint_id')} != K={want}")
+    if cell == "busy":
+        try: sk = json.load(open(f"{run}/raw/skip-check.json"))
+        except Exception: sk = {}
+        if not sk.get("skip_established"): problems.append("busy: commit skip not established on the filesystem (INVALID attempt)")
+    tmf = "".join(open(f).read() for f in glob.glob(f"{run}/raw/logs/*tm-{'0' if s.get('first_restore') else '1'}.log"))
+    marker = f"FAULT_DELAY_ACK_BEGIN checkpoint={want}" if cell == "ack" else f"FAULT_BUSY_BEGIN after_checkpoint={want}"
+    if marker not in tmf: problems.append(f"fault marker '{marker}' missing")
+elif cell == "ack":
     fc = "0" if s.get("first_restore") else "1"  # faulted job P: cluster 0 when there is an intermediate restore
     tm = "".join(open(f).read() for f in glob.glob(f"{run}/raw/logs/*tm-{fc}.log"))
     jm = "".join(open(f).read() for f in glob.glob(f"{run}/raw/logs/*jm-{fc}.log"))

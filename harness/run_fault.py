@@ -22,6 +22,8 @@ def main():
     ap.add_argument("--kind", choices=["none", "ack", "notify", "busy"], default="ack")
     ap.add_argument("--p-before", type=int, default=2); ap.add_argument("--p-after", type=int, default=2)
     ap.add_argument("--unaligned", action="store_true"); ap.add_argument("--sum-delay-us", type=int, default=0)
+    ap.add_argument("--kill", choices=["tm", "all"], default=None,
+                    help="crash P with SIGKILL instead of cancelling: tm = TaskManager only; all = JobManager and TaskManager")
     ap.add_argument("--claim", action="store_true", help="restore with -cm claim")
     ap.add_argument("--restores", type=int, choices=[1, 2], default=1,
                     help="2 = P -> I -> C: an intermediate fresh restore I, checkpointed and cancelled, then C")
@@ -78,6 +80,11 @@ def main():
                          if h["status"] == "COMPLETED" and h["id"] >= 5), None), timeout=120, every=0.5)
             run.log(f"no fault; checkpoint {c['id']} completed")
             s["healed_checkpoint"] = None
+        elif a.kill:  # ack + kill: crash while subtask <s> is still inside snapshotState(K)
+            run.wait("snapshot in progress", lambda: f"FAULT_DELAY_ACK_BEGIN checkpoint={a.k} subtask={a.subtask}" in tmlog(), timeout=120, every=0.2)
+            time.sleep(0.5)
+            run.log(f"fault observed: subtask {a.subtask} inside snapshotState({a.k}); crashing now")
+            s["healed_checkpoint"] = None
         else:
             run.wait("fault end", lambda: f"FAULT_DELAY_ACK_END checkpoint={a.k}" in tmlog(), timeout=120, every=0.5)
             end_ms = int(time.time() * 1000)
@@ -92,13 +99,33 @@ def main():
             rc.finish_c(run, s, job, tm)
             run.stop_cluster(jm, tm)
             return s
-        run.rest(port, "PATCH", f"/jobs/{job}?mode=cancel", save_as="P-cancel")
-        run.wait("P canceled", lambda: run.state(port, job) == "CANCELED")
-        hist = run.rest(port, "GET", f"/jobs/{job}/checkpoints", save_as="P-checkpoints-after-cancel")
-        done = sorted(h["id"] for h in hist["history"] if h["status"] == "COMPLETED")
-        s["P_checkpoint_attempts"] = [(h["id"], h["status"]) for h in hist["history"]]
-        sel = hist["latest"]["completed"]
-        run.rest(port, "GET", f"/jobs/{job}/checkpoints/details/{sel['id']}", save_as="P-selected-details")
+        if a.kill == "all":
+            # Whole-cluster crash: no JobManager survives to ask, so pick the checkpoint the way an
+            # operator would: the highest chk-N directory under the job's checkpoint dir with _metadata.
+            for c in (tm, jm):
+                r = run.sh("docker", "kill", "--signal", "KILL", c, check=False)
+            s["kill"] = {"target": "all", "ts_ms": int(time.time() * 1000), "containers": [tm, jm]}
+            run.log(f"SIGKILL sent to {tm} and {jm}")
+            time.sleep(1)
+            cdir = run.data / "checkpoints" / job
+            run.listing(cdir, "P-checkpoint-dir-after-kill")
+            ids = sorted(int(d.name[4:]) for d in cdir.glob("chk-*") if (d / "_metadata").exists())
+            s["P_checkpoint_dirs_with_metadata"] = ids
+            sel = {"id": ids[-1], "external_path": f"file:{cdir / f'chk-{ids[-1]}'}"}
+        else:
+            if a.kill == "tm":
+                run.sh("docker", "kill", "--signal", "KILL", tm, check=False)
+                s["kill"] = {"target": "tm", "ts_ms": int(time.time() * 1000), "containers": [tm]}
+                run.log(f"SIGKILL sent to {tm}")
+                run.wait("P failed", lambda: run.state(port, job) == "FAILED", timeout=180, every=1)
+                run.rest(port, "GET", f"/jobs/{job}/exceptions", save_as="P-exceptions")
+            else:
+                run.rest(port, "PATCH", f"/jobs/{job}?mode=cancel", save_as="P-cancel")
+                run.wait("P canceled", lambda: run.state(port, job) == "CANCELED")
+            hist = run.rest(port, "GET", f"/jobs/{job}/checkpoints", save_as="P-checkpoints-after-cancel")
+            s["P_checkpoint_attempts"] = [(h["id"], h["status"]) for h in hist["history"]]
+            sel = hist["latest"]["completed"]
+            run.rest(port, "GET", f"/jobs/{job}/checkpoints/details/{sel['id']}", save_as="P-selected-details")
         run.log(f"P canceled; latest completed (retained) checkpoint {sel['id']} at {sel['external_path']}")
         run.listing(run.data / "sink", "sink-before-restore" if a.restores == 1 else "sink-before-first-restore")
         if a.kind == "busy":

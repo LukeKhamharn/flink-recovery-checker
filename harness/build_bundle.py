@@ -75,9 +75,18 @@ def main(run):
         h = first(jm1, rf"Completed checkpoint {cid_b} for job {job_b}")
         add({"event": "selected_checkpoint_completed", "job": job_b, "manager": m1, "checkpoint": cid_b,
              "path": to_path(s["B_checkpoint"]), "raw_path": s["B_checkpoint"]}, jm1, h)
-        h = first(jm1, rf"\({job_b}\) switched from state CANCELLING to CANCELED")
-        add({"event": "producer_terminated", "job": job_b, "manager": m1,
-             "container_exit": "see raw/summary.json steps"}, jm1, h)
+        kill = s.get("kill")
+        if kill and kill["target"] == "all":
+            # No JobManager survived to log the end of P: the harness's own SIGKILL record is the evidence.
+            ev.append({"event": "producer_terminated", "job": job_b, "manager": m1, "ts": kill["ts_ms"],
+                       "source": "raw/summary.json:kill", "basis": "harness sent SIGKILL to " + ", ".join(kill["containers"]),
+                       "container_exit": "see raw/containers/*.final-state.json"})
+        else:
+            pat = rf"\({job_b}\) switched from state (FAILING to FAILED|RUNNING to FAILED)" if kill else \
+                  rf"\({job_b}\) switched from state CANCELLING to CANCELED"
+            h = first(jm1, pat)
+            add({"event": "producer_terminated", "job": job_b, "manager": m1,
+                 "container_exit": "see raw/summary.json steps"}, jm1, h)
 
         h = first(jm2, rf"Received job submission .*{job_c}")
         submitted_path = re.search(r"-s (\S+)", s["C_submit"]).group(1)
