@@ -1,0 +1,24 @@
+$ docker exec spike-230-1797054583-jm-1 /opt/flink/bin/flink run -d /job/job.jar 60000 32 /Users/lucas/flink-checkpoint-spike/evidence/step-2/try-1-2.3.0/data 1000
+exit=1
+
+WARNING: Unknown module: jdk.compiler specified to --add-exports
+WARNING: Unknown module: jdk.compiler specified to --add-exports
+WARNING: Unknown module: jdk.compiler specified to --add-exports
+WARNING: Unknown module: jdk.compiler specified to --add-exports
+WARNING: Unknown module: jdk.compiler specified to --add-exports
+
+------------------------------------------------------------
+ The program finished with the following exception:
+
+org.apache.flink.client.program.ProgramInvocationException: Neither a 'Main-Class', nor a 'program-class' entry was found in the jar file.
+	at org.apache.flink.client.program.PackagedProgram.getEntryPointClassNameFromJar(PackagedProgram.java:441)
+	at org.apache.flink.client.program.PackagedProgram.<init>(PackagedProgram.java:162)
+	at org.apache.flink.client.program.PackagedProgram$Builder.build(PackagedProgram.java:700)
+	at org.apache.flink.client.cli.CliFrontend.buildProgram(CliFrontend.java:1056)
+	at org.apache.flink.client.cli.CliFrontend.getPackagedProgram(CliFrontend.java:270)
+	at org.apache.flink.client.cli.CliFrontend.run(CliFrontend.java:229)
+	at org.apache.flink.client.cli.CliFrontend.parseAndRun(CliFrontend.java:1261)
+	at org.apache.flink.client.cli.CliFrontend.lambda$mainInternal$11(CliFrontend.java:1355)
+	at org.apache.flink.runtime.security.contexts.NoOpSecurityContext.runSecured(NoOpSecurityContext.java:28)
+	at org.apache.flink.client.cli.CliFrontend.mainInternal(CliFrontend.java:1355)
+	at org.apache.flink.client.cli.CliFrontend.main(CliFrontend.java:1323)

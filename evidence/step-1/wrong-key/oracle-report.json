@@ -1,0 +1,120 @@
+{
+  "bundle": "/Users/lucas/flink-checkpoint-spike/evidence/step-1/wrong-key",
+  "file_reads": [
+    {
+      "path": "/Users/lucas/flink-checkpoint-spike/evidence/step-1/wrong-key/observations.jsonl",
+      "bytes_read": 1403,
+      "sha256": "823ce284bfdc003ecbed2333ac0026aa4741be8b6e229c1d89c1145b6bd9c2a2",
+      "raw_lines": [
+        "{\"event\": \"provenance\", \"source\": \"synthetic self-test; no Flink process\"}",
+        "{\"event\": \"selected_checkpoint_completed\", \"job\": \"B\", \"manager\": \"jm-B\", \"checkpoint\": 7, \"path\": \"fixture:///warehouse/B/chk-7/_metadata\"}",
+        "{\"event\": \"producer_terminated\", \"job\": \"B\", \"manager\": \"jm-B\"}",
+        "{\"event\": \"restore_submitted\", \"job\": \"C\", \"manager\": \"jm-C\", \"path\": \"fixture:///warehouse/B/chk-7/_metadata\", \"expected_tasks\": [\"source/0\", \"sum/0\", \"sink/0\"]}",
+        "{\"event\": \"restore_metadata_opened\", \"job\": \"C\", \"manager\": \"jm-C\", \"path\": \"fixture:///warehouse/B/chk-7/_metadata\"}",
+        "{\"event\": \"subtask_initialized\", \"job\": \"C\", \"manager\": \"jm-C\", \"task\": \"source/0\"}",
+        "{\"event\": \"subtask_initialized\", \"job\": \"C\", \"manager\": \"jm-C\", \"task\": \"sum/0\"}",
+        "{\"event\": \"subtask_initialized\", \"job\": \"C\", \"manager\": \"jm-C\", \"task\": \"sink/0\"}",
+        "{\"event\": \"post_restore_progress\", \"job\": \"C\", \"manager\": \"jm-C\", \"task\": \"sum/0\", \"marker\": \"probe-1\"}",
+        "{\"event\": \"split_drained\", \"job\": \"C\", \"manager\": \"jm-C\", \"split\": \"A\"}",
+        "{\"event\": \"split_drained\", \"job\": \"C\", \"manager\": \"jm-C\", \"split\": \"B\"}",
+        "{\"event\": \"final_checkpoint_triggered\", \"job\": \"C\", \"manager\": \"jm-C\", \"checkpoint\": 8}",
+        "{\"event\": \"final_checkpoint_completed\", \"job\": \"C\", \"manager\": \"jm-C\", \"checkpoint\": 8}",
+        "{\"event\": \"sink_commit_complete\", \"job\": \"C\", \"manager\": \"jm-C\", \"checkpoint\": 8}",
+        "{\"event\": \"reader_visibility_confirmed\", \"job\": \"C\", \"manager\": \"jm-C\", \"checkpoint\": 8}"
+      ]
+    },
+    {
+      "path": "/Users/lucas/flink-checkpoint-spike/evidence/step-1/wrong-key/manifest.jsonl",
+      "bytes_read": 148,
+      "sha256": "4c7e54ae5940733c8bebaee1f1f2e275475ca61a56a794f5f28f6737f9ac7661",
+      "raw_lines": [
+        "{\"split\": \"A\", \"seq\": 0, \"key\": \"x\", \"delta\": 3}",
+        "{\"split\": \"B\", \"seq\": 0, \"key\": \"y\", \"delta\": 7}",
+        "{\"split\": \"A\", \"seq\": 1, \"key\": \"x\", \"delta\": -2}"
+      ]
+    },
+    {
+      "path": "/Users/lucas/flink-checkpoint-spike/evidence/step-1/wrong-key/sink/early/part-writerA-0",
+      "bytes_read": 49,
+      "sha256": "2b3ed35ee721e159385096c532caab04e179c2719c525ceab185470892423cd5",
+      "raw_lines": [
+        "{\"split\": \"A\", \"seq\": 1, \"key\": \"z\", \"value\": 1}"
+      ]
+    },
+    {
+      "path": "/Users/lucas/flink-checkpoint-spike/evidence/step-1/wrong-key/sink/late/part-writerB-0",
+      "bytes_read": 98,
+      "sha256": "2963c511886c359848411d5ef8058cd94e03cb1e25a889dd0ff23ef495cf5f22",
+      "raw_lines": [
+        "{\"split\": \"B\", \"seq\": 0, \"key\": \"y\", \"value\": 7}",
+        "{\"split\": \"A\", \"seq\": 0, \"key\": \"x\", \"value\": 3}"
+      ]
+    }
+  ],
+  "sink_inventory": [
+    {
+      "path": "/Users/lucas/flink-checkpoint-spike/evidence/step-1/wrong-key/sink/early/part-writerA-0",
+      "state": "finished"
+    },
+    {
+      "path": "/Users/lucas/flink-checkpoint-spike/evidence/step-1/wrong-key/sink/late/part-writerB-0",
+      "state": "finished"
+    }
+  ],
+  "restore": {
+    "status": "pass",
+    "progress_event": {
+      "event": "post_restore_progress",
+      "job": "C",
+      "manager": "jm-C",
+      "task": "sum/0",
+      "marker": "probe-1"
+    },
+    "metadata_path": "fixture:///warehouse/B/chk-7/_metadata"
+  },
+  "output": {
+    "status": "fail",
+    "final_checkpoint": 8,
+    "diff": {
+      "missing": [],
+      "duplicates": [],
+      "unexpected": [],
+      "wrong": [
+        {
+          "expected": {
+            "split": "A",
+            "seq": 1,
+            "key": "x",
+            "value": 1
+          },
+          "observed": {
+            "split": "A",
+            "seq": 1,
+            "key": "z",
+            "value": 1
+          }
+        }
+      ]
+    }
+  },
+  "expected_rows": [
+    {
+      "split": "A",
+      "seq": 0,
+      "key": "x",
+      "value": 3
+    },
+    {
+      "split": "B",
+      "seq": 0,
+      "key": "y",
+      "value": 7
+    },
+    {
+      "split": "A",
+      "seq": 1,
+      "key": "x",
+      "value": 1
+    }
+  ]
+}

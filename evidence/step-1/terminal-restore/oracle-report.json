@@ -1,0 +1,32 @@
+{
+  "bundle": "/Users/lucas/flink-checkpoint-spike/evidence/step-1/terminal-restore",
+  "file_reads": [
+    {
+      "path": "/Users/lucas/flink-checkpoint-spike/evidence/step-1/terminal-restore/observations.jsonl",
+      "bytes_read": 674,
+      "sha256": "b4b51e7f35703c87d6cf10e3f962d42fb55bedc54e9c3e278908fb81301bc22a",
+      "raw_lines": [
+        "{\"event\": \"provenance\", \"source\": \"synthetic self-test; no Flink process\"}",
+        "{\"event\": \"selected_checkpoint_completed\", \"job\": \"B\", \"manager\": \"jm-B\", \"checkpoint\": 7, \"path\": \"fixture:///warehouse/B/chk-7/_metadata\"}",
+        "{\"event\": \"producer_terminated\", \"job\": \"B\", \"manager\": \"jm-B\"}",
+        "{\"event\": \"restore_submitted\", \"job\": \"C\", \"manager\": \"jm-C\", \"path\": \"fixture:///warehouse/B/chk-7/_metadata\", \"expected_tasks\": [\"source/0\", \"sum/0\", \"sink/0\"]}",
+        "{\"event\": \"restore_metadata_opened\", \"job\": \"C\", \"manager\": \"jm-C\", \"path\": \"fixture:///warehouse/B/chk-7/_metadata\"}",
+        "{\"event\": \"terminal_restore_error\", \"job\": \"C\", \"manager\": \"jm-C\", \"cause\": \"SyntheticStateInitializationError\"}"
+      ]
+    }
+  ],
+  "sink_inventory": [],
+  "restore": {
+    "status": "fail",
+    "terminal_event": {
+      "event": "terminal_restore_error",
+      "job": "C",
+      "manager": "jm-C",
+      "cause": "SyntheticStateInitializationError"
+    },
+    "metadata_path": "fixture:///warehouse/B/chk-7/_metadata"
+  },
+  "output": {
+    "status": "not_evaluated"
+  }
+}

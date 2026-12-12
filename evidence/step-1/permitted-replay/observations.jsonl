@@ -1,0 +1,17 @@
+{"event": "provenance", "source": "synthetic self-test; no Flink process"}
+{"event": "selected_checkpoint_completed", "job": "B", "manager": "jm-B", "checkpoint": 7, "path": "fixture:///warehouse/B/chk-7/_metadata"}
+{"event": "producer_terminated", "job": "B", "manager": "jm-B"}
+{"event": "restore_submitted", "job": "C", "manager": "jm-C", "path": "fixture:///warehouse/B/chk-7/_metadata", "expected_tasks": ["source/0", "sum/0", "sink/0"]}
+{"event": "restore_metadata_opened", "job": "C", "manager": "jm-C", "path": "fixture:///warehouse/B/chk-7/_metadata"}
+{"event": "subtask_initialized", "job": "C", "manager": "jm-C", "task": "source/0"}
+{"event": "subtask_initialized", "job": "C", "manager": "jm-C", "task": "sum/0"}
+{"event": "subtask_initialized", "job": "C", "manager": "jm-C", "task": "sink/0"}
+{"event": "post_restore_progress", "job": "C", "manager": "jm-C", "task": "sum/0", "marker": "probe-1"}
+{"event": "physical_execution", "job": "C", "manager": "jm-C", "id": ["A", 0], "attempt": 1, "transaction": "aborted"}
+{"event": "physical_execution", "job": "C", "manager": "jm-C", "id": ["A", 0], "attempt": 2, "transaction": "committed"}
+{"event": "split_drained", "job": "C", "manager": "jm-C", "split": "A"}
+{"event": "split_drained", "job": "C", "manager": "jm-C", "split": "B"}
+{"event": "final_checkpoint_triggered", "job": "C", "manager": "jm-C", "checkpoint": 8}
+{"event": "final_checkpoint_completed", "job": "C", "manager": "jm-C", "checkpoint": 8}
+{"event": "sink_commit_complete", "job": "C", "manager": "jm-C", "checkpoint": 8}
+{"event": "reader_visibility_confirmed", "job": "C", "manager": "jm-C", "checkpoint": 8}

@@ -1,0 +1,104 @@
+{
+  "bundle": "/Users/lucas/flink-checkpoint-spike/evidence/step-1/clean-start-baseline",
+  "file_reads": [
+    {
+      "path": "/Users/lucas/flink-checkpoint-spike/evidence/step-1/clean-start-baseline/observations.jsonl",
+      "bytes_read": 1029,
+      "sha256": "15308bb5d660688794f70905d3d0c7d3f189654ca94a4be720c21c171ac65284",
+      "raw_lines": [
+        "{\"event\": \"provenance\", \"source\": \"synthetic self-test; no Flink process\"}",
+        "{\"event\": \"clean_start_submitted\", \"job\": \"C\", \"manager\": \"jm-C\", \"expected_tasks\": [\"source/0\", \"sum/0\", \"sink/0\"]}",
+        "{\"event\": \"subtask_initialized\", \"job\": \"C\", \"manager\": \"jm-C\", \"task\": \"source/0\"}",
+        "{\"event\": \"subtask_initialized\", \"job\": \"C\", \"manager\": \"jm-C\", \"task\": \"sum/0\"}",
+        "{\"event\": \"subtask_initialized\", \"job\": \"C\", \"manager\": \"jm-C\", \"task\": \"sink/0\"}",
+        "{\"event\": \"startup_progress\", \"job\": \"C\", \"manager\": \"jm-C\", \"task\": \"sum/0\", \"marker\": \"probe-1\"}",
+        "{\"event\": \"split_drained\", \"job\": \"C\", \"manager\": \"jm-C\", \"split\": \"A\"}",
+        "{\"event\": \"split_drained\", \"job\": \"C\", \"manager\": \"jm-C\", \"split\": \"B\"}",
+        "{\"event\": \"final_checkpoint_triggered\", \"job\": \"C\", \"manager\": \"jm-C\", \"checkpoint\": 8}",
+        "{\"event\": \"final_checkpoint_completed\", \"job\": \"C\", \"manager\": \"jm-C\", \"checkpoint\": 8}",
+        "{\"event\": \"sink_commit_complete\", \"job\": \"C\", \"manager\": \"jm-C\", \"checkpoint\": 8}",
+        "{\"event\": \"reader_visibility_confirmed\", \"job\": \"C\", \"manager\": \"jm-C\", \"checkpoint\": 8}"
+      ]
+    },
+    {
+      "path": "/Users/lucas/flink-checkpoint-spike/evidence/step-1/clean-start-baseline/manifest.jsonl",
+      "bytes_read": 148,
+      "sha256": "4c7e54ae5940733c8bebaee1f1f2e275475ca61a56a794f5f28f6737f9ac7661",
+      "raw_lines": [
+        "{\"split\": \"A\", \"seq\": 0, \"key\": \"x\", \"delta\": 3}",
+        "{\"split\": \"B\", \"seq\": 0, \"key\": \"y\", \"delta\": 7}",
+        "{\"split\": \"A\", \"seq\": 1, \"key\": \"x\", \"delta\": -2}"
+      ]
+    },
+    {
+      "path": "/Users/lucas/flink-checkpoint-spike/evidence/step-1/clean-start-baseline/sink/early/part-writerA-0",
+      "bytes_read": 49,
+      "sha256": "686301608f5475c835c6c7d4d30ed5ea804001a03efedd31602df9769f504531",
+      "raw_lines": [
+        "{\"split\": \"A\", \"seq\": 1, \"key\": \"x\", \"value\": 1}"
+      ]
+    },
+    {
+      "path": "/Users/lucas/flink-checkpoint-spike/evidence/step-1/clean-start-baseline/sink/late/part-writerB-0",
+      "bytes_read": 98,
+      "sha256": "2963c511886c359848411d5ef8058cd94e03cb1e25a889dd0ff23ef495cf5f22",
+      "raw_lines": [
+        "{\"split\": \"B\", \"seq\": 0, \"key\": \"y\", \"value\": 7}",
+        "{\"split\": \"A\", \"seq\": 0, \"key\": \"x\", \"value\": 3}"
+      ]
+    }
+  ],
+  "sink_inventory": [
+    {
+      "path": "/Users/lucas/flink-checkpoint-spike/evidence/step-1/clean-start-baseline/sink/early/part-writerA-0",
+      "state": "finished"
+    },
+    {
+      "path": "/Users/lucas/flink-checkpoint-spike/evidence/step-1/clean-start-baseline/sink/late/part-writerB-0",
+      "state": "finished"
+    }
+  ],
+  "restore": {
+    "status": "not_applicable"
+  },
+  "output": {
+    "status": "pass",
+    "final_checkpoint": 8,
+    "diff": {
+      "missing": [],
+      "duplicates": [],
+      "unexpected": [],
+      "wrong": []
+    }
+  },
+  "startup": {
+    "status": "pass",
+    "progress_event": {
+      "event": "startup_progress",
+      "job": "C",
+      "manager": "jm-C",
+      "task": "sum/0",
+      "marker": "probe-1"
+    }
+  },
+  "expected_rows": [
+    {
+      "split": "A",
+      "seq": 0,
+      "key": "x",
+      "value": 3
+    },
+    {
+      "split": "B",
+      "seq": 0,
+      "key": "y",
+      "value": 7
+    },
+    {
+      "split": "A",
+      "seq": 1,
+      "key": "x",
+      "value": 1
+    }
+  ]
+}

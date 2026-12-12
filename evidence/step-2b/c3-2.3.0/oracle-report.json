@@ -1,0 +1,43 @@
+{
+  "bundle": "/Users/lucas/flink-checkpoint-spike/evidence/step-2b/c3-2.3.0",
+  "file_reads": [
+    {
+      "path": "/Users/lucas/flink-checkpoint-spike/evidence/step-2b/c3-2.3.0/observations.jsonl",
+      "bytes_read": 4428,
+      "sha256": "ae700d6a3c281244d16407072db121cc33d857b27e1e56f699e2bc4077106e13",
+      "raw_lines": [
+        "{\"event\": \"provenance\", \"ts\": 0, \"source\": \"raw/summary.json\", \"flink\": \"2.3.0\", \"image\": \"flink@sha256:43c18970cecde9a661b7bd12f6b75419684487425a7bda2379fdf471f2ce3529\", \"jar_sha256\": \"5a34ce030a3d371fa26ab0d4e6f2c182675f7eb6489958f9755f1637548e2f05\", \"note\": \"real Flink run in Docker; derived by harness/build_bundle.py\"}",
+        "{\"event\": \"selected_checkpoint_completed\", \"job\": \"264876642abcca31ee04c503f2628b55\", \"manager\": \"spike-230-1797056407-jm-1\", \"checkpoint\": 4, \"path\": \"/Users/lucas/flink-checkpoint-spike/evidence/step-2b/c3-2.3.0/data/checkpoints/264876642abcca31ee04c503f2628b55/chk-4/_metadata\", \"raw_path\": \"file:/Users/lucas/flink-checkpoint-spike/evidence/step-2b/c3-2.3.0/data/checkpoints/264876642abcca31ee04c503f2628b55/chk-4\", \"ts\": 1797056424960, \"source\": \"raw/logs/spike-230-1797056407-jm-1.log:387\"}",
+        "{\"event\": \"producer_terminated\", \"job\": \"264876642abcca31ee04c503f2628b55\", \"manager\": \"spike-230-1797056407-jm-1\", \"container_exit\": \"see raw/summary.json steps\", \"ts\": 1797056427873, \"source\": \"raw/logs/spike-230-1797056407-jm-1.log:399\"}",
+        "{\"event\": \"restore_submitted\", \"job\": \"62f51666b8316b13a7c20e535c3b87d6\", \"manager\": \"spike-230-1797056407-jm-2\", \"path\": \"/Users/lucas/flink-checkpoint-spike/evidence/step-2b/c3-2.3.0/data/checkpoints/264876642abcca31ee04c503f2628b55/chk-4/_metadata\", \"raw_path\": \"file:/Users/lucas/flink-checkpoint-spike/evidence/step-2b/c3-2.3.0/data/checkpoints/264876642abcca31ee04c503f2628b55/chk-4\", \"expected_tasks\": [\"Source: source -> throttle/0\", \"Source: source -> throttle/1\", \"sum -> sink: Writer -> sink: Committer/0\", \"sum -> sink: Writer -> sink: Committer/1\"], \"command\": \"docker exec spike-230-1797056407-jm-2 /opt/flink/bin/flink run -d -s file:/Users/lucas/flink-checkpoint-spike/evidence/step-2b/c3-2.3.0/data/checkpoints/264876642abcca31ee04c503f2628b55/chk-4 -c spike.RecoveryJob /job/job.jar 60000 32 /Users/lucas/flink-checkpoint-spike/evidence/step-2b/c3-2.3.0/data 1000 /Users/lucas/flink-checkpoint-spike/evidence/step-2b/c3-2.3.0/data/manifest.jsonl\", \"ts\": 1797056437432, \"source\": \"raw/logs/spike-230-1797056407-jm-2.log:208\"}",
+        "{\"event\": \"restore_metadata_opened\", \"job\": \"62f51666b8316b13a7c20e535c3b87d6\", \"manager\": \"spike-230-1797056407-jm-2\", \"path\": \"/Users/lucas/flink-checkpoint-spike/evidence/step-2b/c3-2.3.0/data/checkpoints/264876642abcca31ee04c503f2628b55/chk-4/_metadata\", \"raw_path\": \"file:/Users/lucas/flink-checkpoint-spike/evidence/step-2b/c3-2.3.0/data/checkpoints/264876642abcca31ee04c503f2628b55/chk-4.\", \"basis\": \"JobManager log reports the restored metadata location; not a syscall trace\", \"ts\": 1797056437581, \"source\": \"raw/logs/spike-230-1797056407-jm-2.log:226\"}",
+        "{\"event\": \"subtask_initialized\", \"job\": \"62f51666b8316b13a7c20e535c3b87d6\", \"manager\": \"spike-230-1797056407-jm-2\", \"task\": \"Source: source -> throttle/0\", \"ts\": 1797056437882, \"source\": \"raw/logs/spike-230-1797056407-tm-2.log:313\"}",
+        "{\"event\": \"subtask_initialized\", \"job\": \"62f51666b8316b13a7c20e535c3b87d6\", \"manager\": \"spike-230-1797056407-jm-2\", \"task\": \"Source: source -> throttle/1\", \"ts\": 1797056437884, \"source\": \"raw/logs/spike-230-1797056407-tm-2.log:314\"}",
+        "{\"event\": \"terminal_restore_error\", \"job\": \"62f51666b8316b13a7c20e535c3b87d6\", \"manager\": \"spike-230-1797056407-jm-2\", \"cause\": \"org.apache.flink.util.FlinkException: Could not restore keyed state backend for StreamMap_239c254b5ff89532b198266322bc819f_(1/2) from any of the 1 provided restore options.\", \"cause_chain\": [\"org.apache.flink.util.FlinkException: Could not restore keyed state backend for StreamMap_239c254b5ff89532b198266322bc819f_(2/2) from any of the 1 provided restore options.\", \"org.apache.flink.runtime.state.BackendBuildingException: Caught unexpected exception.\", \"java.io.IOException: java.io.FileNotFoundException: /Users/lucas/flink-checkpoint-spike/evidence/step-2b/c3-2.3.0/data/checkpoints/264876642abcca31ee04c503f2628b55/chk-4/c2ab8d28-1d46-4f30-b9eb-0cc35f85314f (No such file or directory)\", \"java.io.FileNotFoundException: /Users/lucas/flink-checkpoint-spike/evidence/step-2b/c3-2.3.0/data/checkpoints/264876642abcca31ee04c503f2628b55/chk-4/c2ab8d28-1d46-4f30-b9eb-0cc35f85314f (No such file or directory)\", \"org.apache.flink.util.FlinkException: Could not restore keyed state backend for StreamMap_239c254b5ff89532b198266322bc819f_(1/2) from any of the 1 provided restore options.\"], \"ts\": 1797056437983, \"source\": \"raw/logs/spike-230-1797056407-tm-2.log:485\"}"
+      ]
+    }
+  ],
+  "sink_inventory": [],
+  "restore": {
+    "status": "fail",
+    "terminal_event": {
+      "event": "terminal_restore_error",
+      "job": "62f51666b8316b13a7c20e535c3b87d6",
+      "manager": "spike-230-1797056407-jm-2",
+      "cause": "org.apache.flink.util.FlinkException: Could not restore keyed state backend for StreamMap_239c254b5ff89532b198266322bc819f_(1/2) from any of the 1 provided restore options.",
+      "cause_chain": [
+        "org.apache.flink.util.FlinkException: Could not restore keyed state backend for StreamMap_239c254b5ff89532b198266322bc819f_(2/2) from any of the 1 provided restore options.",
+        "org.apache.flink.runtime.state.BackendBuildingException: Caught unexpected exception.",
+        "java.io.IOException: java.io.FileNotFoundException: /Users/lucas/flink-checkpoint-spike/evidence/step-2b/c3-2.3.0/data/checkpoints/264876642abcca31ee04c503f2628b55/chk-4/c2ab8d28-1d46-4f30-b9eb-0cc35f85314f (No such file or directory)",
+        "java.io.FileNotFoundException: /Users/lucas/flink-checkpoint-spike/evidence/step-2b/c3-2.3.0/data/checkpoints/264876642abcca31ee04c503f2628b55/chk-4/c2ab8d28-1d46-4f30-b9eb-0cc35f85314f (No such file or directory)",
+        "org.apache.flink.util.FlinkException: Could not restore keyed state backend for StreamMap_239c254b5ff89532b198266322bc819f_(1/2) from any of the 1 provided restore options."
+      ],
+      "ts": 1797056437983,
+      "source": "raw/logs/spike-230-1797056407-tm-2.log:485"
+    },
+    "metadata_path": "/Users/lucas/flink-checkpoint-spike/evidence/step-2b/c3-2.3.0/data/checkpoints/264876642abcca31ee04c503f2628b55/chk-4/_metadata"
+  },
+  "output": {
+    "status": "not_evaluated"
+  }
+}

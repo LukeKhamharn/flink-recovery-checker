@@ -1,0 +1,125 @@
+package spike;
+
+import org.apache.flink.api.common.functions.MapFunction;
+import org.apache.flink.api.common.functions.RichMapFunction;
+import org.apache.flink.api.common.serialization.Encoder;
+import org.apache.flink.api.common.state.ValueState;
+import org.apache.flink.api.common.state.ValueStateDescriptor;
+import org.apache.flink.api.common.typeinfo.BasicTypeInfo;
+import org.apache.flink.configuration.CheckpointingOptions;
+import org.apache.flink.configuration.Configuration;
+import org.apache.flink.configuration.MemorySize;
+import org.apache.flink.configuration.RestartStrategyOptions;
+import org.apache.flink.configuration.StateBackendOptions;
+import org.apache.flink.configuration.StateChangelogOptions;
+import org.apache.flink.connector.file.sink.FileSink;
+import org.apache.flink.core.execution.CheckpointingMode;
+import org.apache.flink.core.fs.Path;
+import org.apache.flink.runtime.state.FunctionInitializationContext;
+import org.apache.flink.runtime.state.FunctionSnapshotContext;
+import org.apache.flink.state.rocksdb.RocksDBConfigurableOptions;
+import org.apache.flink.state.rocksdb.RocksDBOptions;
+import org.apache.flink.streaming.api.checkpoint.CheckpointedFunction;
+import org.apache.flink.streaming.api.environment.StreamExecutionEnvironment;
+import org.apache.flink.streaming.api.functions.sink.filesystem.bucketassigners.BasePathBucketAssigner;
+import org.apache.flink.streaming.api.functions.sink.filesystem.rollingpolicies.OnCheckpointRollingPolicy;
+import org.apache.flink.core.execution.CheckpointingMode;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+import java.io.PrintStream;
+import java.time.Duration;
+
+/**
+ * Event i in [0, N) is row i of the manifest.jsonl the harness writes and hashes before submission.
+ * The job reads split, seq, key and delta from that file; oracle.py recomputes expected sums from it.
+ */
+public class RecoveryJob {
+    static final Logger LOG = LoggerFactory.getLogger("spike.Evidence");
+
+    public static void main(String[] args) throws Exception {
+        long n = Long.parseLong(args[0]);
+        int keys = Integer.parseInt(args[1]);
+        String runDir = args[2];
+        long throttleMicros = Long.parseLong(args[3]);
+        final String manifest = args[4];
+
+        Configuration c = new Configuration();
+        c.set(StateBackendOptions.STATE_BACKEND, "rocksdb");
+        c.set(CheckpointingOptions.INCREMENTAL_CHECKPOINTS, true);
+        c.set(StateChangelogOptions.ENABLE_STATE_CHANGE_LOG, false);
+        c.set(CheckpointingOptions.FILE_MERGING_ENABLED, false);
+        c.set(RocksDBConfigurableOptions.USE_INGEST_DB_RESTORE_MODE, false);
+        c.set(RocksDBOptions.OPTIONS_FACTORY, DisableAutoCompaction.class.getName());
+        c.set(CheckpointingOptions.CHECKPOINTS_DIRECTORY, "file://" + runDir + "/checkpoints");
+        c.set(CheckpointingOptions.SAVEPOINT_DIRECTORY, "file://" + runDir + "/savepoints");
+        c.set(CheckpointingOptions.EXTERNALIZED_CHECKPOINT_RETENTION,
+                org.apache.flink.configuration.ExternalizedCheckpointRetention.RETAIN_ON_CANCELLATION);
+        c.set(CheckpointingOptions.FS_SMALL_FILE_THRESHOLD, MemorySize.ZERO);
+        c.set(RestartStrategyOptions.RESTART_STRATEGY, "none");
+        // Periodic checkpoints effectively off: the harness triggers every checkpoint itself.
+        c.set(CheckpointingOptions.CHECKPOINTING_INTERVAL, Duration.ofHours(6));
+        c.set(CheckpointingOptions.CHECKPOINTING_CONSISTENCY_MODE, CheckpointingMode.EXACTLY_ONCE);
+
+        StreamExecutionEnvironment env = StreamExecutionEnvironment.getExecutionEnvironment(c);
+        env.setParallelism(2);
+        env.setMaxParallelism(128);
+
+        FileSink<String> sink = FileSink.forRowFormat(new Path("file://" + runDir + "/sink"),
+                        (Encoder<String>) (row, out) -> { out.write(row.getBytes("UTF-8")); out.write('\n'); })
+                .withBucketAssigner(new BasePathBucketAssigner<>())
+                .withRollingPolicy(OnCheckpointRollingPolicy.build())
+                .build();
+
+        env.fromSequence(0, n - 1).uid("source").name("source")
+                .map(new Throttle(throttleMicros)).uid("throttle").name("throttle")
+                .keyBy(i -> Manifest.get(manifest, i).key)
+                .map(new Sum(manifest, n)).uid("sum").name("sum")
+                .sinkTo(sink).uid("sink").name("sink");
+        env.execute("recovery-spike");
+    }
+
+
+    static final class Throttle implements MapFunction<Long, Long> {
+        final long micros;
+        Throttle(long micros) { this.micros = micros; }
+        @Override public Long map(Long v) throws Exception {
+            if (micros > 0) Thread.sleep(micros / 1000, (int) (micros % 1000) * 1000);
+            return v;
+        }
+    }
+
+    static final class Sum extends RichMapFunction<Long, String> implements CheckpointedFunction {
+        final String manifest; final long n;
+        transient ValueState<Long> total;
+        transient boolean restored, probed;
+        Sum(String manifest, long n) { this.manifest = manifest; this.n = n; }
+
+        @Override public void initializeState(FunctionInitializationContext ctx) {
+            restored = ctx.isRestored();
+            LOG.info("EVIDENCE SUM_INITIALIZED subtask={} restored={}",
+                    getRuntimeContext().getTaskInfo().getIndexOfThisSubtask(), restored);
+        }
+        @Override public void snapshotState(FunctionSnapshotContext ctx) {}
+
+        @Override public void open(org.apache.flink.api.common.functions.OpenContext oc) {
+            total = getRuntimeContext().getState(new ValueStateDescriptor<>("total", BasicTypeInfo.LONG_TYPE_INFO));
+        }
+
+        @Override public String map(Long i) throws Exception {
+            Manifest.Row row = Manifest.get(manifest, i);
+            long next = (total.value() == null ? 0L : total.value()) + row.delta;
+            total.update(next);
+            String s = row.split; long q = row.seq;
+            int sub = getRuntimeContext().getTaskInfo().getIndexOfThisSubtask();
+            if (!probed) {
+                probed = true;
+                LOG.info("EVIDENCE PROGRESS subtask={} restored={} first_split={} first_seq={}", sub, restored, s, q);
+            }
+            if (i == n - 1 || !Manifest.get(manifest, i + 1).split.equals(s)) {
+                LOG.info("EVIDENCE SPLIT_LAST_SEEN subtask={} split={} seq={}", sub, s, q);
+            }
+            return "{\"split\":\"" + s + "\",\"seq\":" + q + ",\"key\":\"" + row.key + "\",\"value\":" + next + "}";
+        }
+    }
+}
