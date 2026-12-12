@@ -85,16 +85,15 @@ def main():
         run.rest(port, "GET", f"/jobs/{job}/checkpoints/details/{sel['id']}", save_as="P-selected-details")
         run.log(f"P canceled; latest completed (retained) checkpoint {sel['id']} at {sel['external_path']}")
         if a.kind == "busy":
-            # Block subtask <s>'s task thread right after it snapshots K, so K's completion
-            # notification queues behind it; cancel before it is processed. Proof that the sink did
-            # not commit K on that subtask comes from the sink listing, not from timing.
-            run.wait("busy", lambda: f"FAULT_BUSY_BEGIN after_checkpoint={a.k} subtask={a.subtask}" in tmlog(), timeout=120, every=0.2)
-            run.wait("K completed", lambda: re.search(rf"Completed checkpoint {a.k} for job {job}", jmlog()), timeout=30, every=0.2)
-            time.sleep(1.0)
-            run.listing(run.data / "sink", "sink-while-busy")
-            run.log(f"fault observed: subtask {a.subtask} busy after snapshotting {a.k}; JobManager completed {a.k}")
-            s["healed_checkpoint"] = None
-            a.mode = "restore"
+            # Post-cancel: separate listing (never overwrite sink-while-busy.json) and callback record.
+            run.listing(run.data / "sink", "sink-after-cancel")
+            t = rc.tm_text(run, tm)
+            s["busy_fault"] = {"selected_is_K": sel["id"] == a.k,
+                               "callback_logged": {i: f"NOTIFY_COMPLETE checkpoint={a.k} subtask={i}" in t for i in (0, 1)},
+                               "interrupted": f"FAULT_BUSY_INTERRUPTED after_checkpoint={a.k} subtask={a.subtask}" in t}
+            run.log(f"busy fault: {s['busy_fault']}")
+            if sel["id"] != a.k:
+                s["verdict"] = f"INVALID: latest completed is {sel['id']}, not K={a.k}"
         elif a.kind == "notify":
             t = rc.tm_text(run, tm)
             s["notify_fault"] = {"selected_is_K": sel["id"] == a.k,
