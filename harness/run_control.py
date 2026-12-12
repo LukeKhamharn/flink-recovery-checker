@@ -100,6 +100,8 @@ class Run:
         for c in containers:
             r = self.sh("docker", "logs", "-t", c, check=False)
             self.save(f"logs/{c}.log", r.stdout + r.stderr)
+            self.save(f"containers/{c}.state-before-stop.json",
+                      self.sh("docker", "inspect", c, "--format", "{{json .State}}", check=False).stdout.strip() or "{}")
             self.sh("docker", "stop", "-t", "20", c, check=False)
             code = self.sh("docker", "wait", c, check=False).stdout.strip()
             self.log(f"stopped {c}, exit {code}")
@@ -296,6 +298,9 @@ def main():
         return summary
     finally:
         for c in containers:
+            st = run.sh("docker", "inspect", c, "--format",
+                        "{{json .State}}", check=False).stdout.strip()
+            run.save(f"containers/{c}.final-state.json", st or "{}")  # OOMKilled, ExitCode, Error
             if not (run.raw / f"logs/{c}.log").exists():
                 r = run.sh("docker", "logs", "-t", c, check=False)
                 run.save(f"logs/{c}.log", r.stdout + r.stderr)
