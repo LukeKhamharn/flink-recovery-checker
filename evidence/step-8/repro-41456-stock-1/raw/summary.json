@@ -1,0 +1,167 @@
+{
+  "version": "2.3.1",
+  "image": "flink:2.3.1-java17",
+  "scenario": "FLINK-41456 chained exchange",
+  "args": {
+    "version": "2.3.1",
+    "out": "evidence/step-8/repro-41456-stock-1",
+    "n": 60000,
+    "sp_before": 3,
+    "sp_after": 2,
+    "mp": 2,
+    "delay_us": 1000,
+    "interval": 1000,
+    "patch": "None"
+  },
+  "patch_sha256": null,
+  "image_digest": "flink@sha256:e8682efa4e1a27bc5ede22867656d7837c364b08d52fc89962ce92892c7b181a",
+  "jar_sha256": "aec06c868c356538f5872d10cb451867e838fcc8e1a6dddf4fd1bbc28a122969",
+  "P_vertices": [
+    [
+      "Source: source",
+      3
+    ],
+    [
+      "map -> sink: Writer -> sink: Committer",
+      2
+    ]
+  ],
+  "selected": {
+    "id": 4,
+    "path": "file:/Users/lucas/flink-checkpoint-spike/evidence/step-8/repro-41456-stock-1/data/checkpoints/f52f86bd685466c05857918d47bd7e02/chk-4",
+    "type": "UNALIGNED_CHECKPOINT",
+    "map_persisted_data": 16131,
+    "total_persisted_data": 822189
+  },
+  "C_submit_exit": 0,
+  "C_vertices": [
+    [
+      "Source: source -> map -> sink: Writer -> sink: Committer",
+      2
+    ]
+  ],
+  "C_state": "FINISHED",
+  "output": {
+    "finished_files": 40,
+    "uncommitted_files": 2,
+    "distinct": 20855,
+    "missing": 39145,
+    "missing_sample": [
+      654,
+      656,
+      658,
+      660,
+      662,
+      664,
+      666,
+      668,
+      670,
+      672,
+      674,
+      676,
+      678,
+      680,
+      682,
+      684,
+      686,
+      688,
+      690,
+      692
+    ],
+    "missing_ranges": [
+      [
+        654,
+        654
+      ],
+      [
+        656,
+        656
+      ],
+      [
+        658,
+        658
+      ],
+      [
+        660,
+        660
+      ],
+      [
+        662,
+        662
+      ],
+      [
+        664,
+        664
+      ],
+      [
+        666,
+        666
+      ],
+      [
+        668,
+        668
+      ],
+      [
+        670,
+        670
+      ],
+      [
+        672,
+        672
+      ],
+      [
+        674,
+        674
+      ],
+      [
+        676,
+        676
+      ],
+      [
+        678,
+        678
+      ],
+      [
+        680,
+        680
+      ],
+      [
+        682,
+        682
+      ],
+      [
+        684,
+        684
+      ],
+      [
+        686,
+        686
+      ],
+      [
+        688,
+        688
+      ],
+      [
+        690,
+        690
+      ],
+      [
+        692,
+        692
+      ]
+    ],
+    "duplicates": 0,
+    "unexpected": 0
+  },
+  "verdict": "FAIL: DATA_LOSS=39145 DUPLICATES=0 UNEXPECTED=0 with C FINISHED and no error",
+  "steps": [
+    "17:48:24 cluster 1: spike-231-1797119299-jm-1 (REST :18081), spike-231-1797119299-tm-1",
+    "17:48:31 P canceled; selected checkpoint {'id': 4, 'path': 'file:/Users/lucas/flink-checkpoint-spike/evidence/step-8/repro-41456-stock-1/data/checkpoints/f52f86bd685466c05857918d47bd7e02/chk-4', 'type': 'UNALIGNED_CHECKPOINT', 'map_persisted_data': 16131, 'total_persisted_data': 822189}",
+    "17:48:32 stopped spike-231-1797119299-jm-1, exit 143",
+    "17:48:32 stopped spike-231-1797119299-tm-1, exit 143",
+    "17:48:35 cluster 2: spike-231-1797119299-jm-2 (REST :18082), spike-231-1797119299-tm-2",
+    "17:49:00 stopped spike-231-1797119299-jm-2, exit 143",
+    "17:49:00 stopped spike-231-1797119299-tm-2, exit 143",
+    "17:49:00 VERDICT FAIL: DATA_LOSS=39145 DUPLICATES=0 UNEXPECTED=0 with C FINISHED and no error"
+  ]
+}

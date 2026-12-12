@@ -1,0 +1,51 @@
+--- StateAssignmentOperation.java.orig	2026-12-12 17:51:05
++++ StateAssignmentOperation.java	2026-12-12 17:51:05
+@@ -389,16 +389,18 @@
+     }
+ 
+     public void reDistributeResultSubpartitionStates(TaskStateAssignment assignment) {
++        // FLINK-41456 (PR #29892): run before the short-circuit, which only looks at the
++        // input/output operator and would drop in-flight data of a chained operator silently.
++        checkForUnsupportedToplogyChanges(
++                assignment.oldState,
++                ChannelStateHelper::extractUnmergedOutputHandles,
++                assignment.outputOperatorID);
++
+         // FLINK-31963: We can skip this phase if there is no output state AND downstream has no
+         // input states
+         if (!assignment.hasOutputState() && !assignment.hasDownstreamInputStates()) {
+             return;
+         }
+-
+-        checkForUnsupportedToplogyChanges(
+-                assignment.oldState,
+-                ChannelStateHelper::extractUnmergedOutputHandles,
+-                assignment.outputOperatorID);
+ 
+         final OperatorState outputState = assignment.oldState.get(assignment.outputOperatorID);
+         final List<List<ResultSubpartitionStateHandle>> outputOperatorState =
+@@ -441,17 +443,19 @@
+     }
+ 
+     public void reDistributeInputChannelStates(TaskStateAssignment stateAssignment) {
++        // FLINK-41456 (PR #29892): run before the short-circuit, which only looks at the
++        // input/output operator and would drop in-flight data of a chained operator silently.
++        checkForUnsupportedToplogyChanges(
++                stateAssignment.oldState,
++                ChannelStateHelper::extractUnmergedInputHandles,
++                stateAssignment.inputOperatorID);
++
+         // FLINK-31963: We can skip this phase only if there is no input state AND upstream has no
+         // output states
+         if (!stateAssignment.hasInputState() && !stateAssignment.hasUpstreamOutputStates()) {
+             return;
+         }
+ 
+-        checkForUnsupportedToplogyChanges(
+-                stateAssignment.oldState,
+-                ChannelStateHelper::extractUnmergedInputHandles,
+-                stateAssignment.inputOperatorID);
+-
+         final ExecutionJobVertex executionJobVertex = stateAssignment.executionJobVertex;
+         final List<IntermediateResult> inputs = executionJobVertex.getInputs();
+ 
