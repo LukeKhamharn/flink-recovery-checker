@@ -1,0 +1,252 @@
+diff --git a/flink-runtime/src/main/java/org/apache/flink/runtime/executiongraph/ExecutionAttemptID.java b/flink-runtime/src/main/java/org/apache/flink/runtime/executiongraph/ExecutionAttemptID.java
+index d7198619..713b6d66 100644
+--- a/flink-runtime/src/main/java/org/apache/flink/runtime/executiongraph/ExecutionAttemptID.java
++++ b/flink-runtime/src/main/java/org/apache/flink/runtime/executiongraph/ExecutionAttemptID.java
+@@ -57,6 +57,10 @@ public class ExecutionAttemptID implements java.io.Serializable {
+         this.attemptNumber = attemptNumber;
+     }
+ 
++    public ExecutionGraphID getExecutionGraphId() {
++        return executionGraphId;
++    }
++
+     public ExecutionVertexID getExecutionVertexId() {
+         return executionVertexId;
+     }
+diff --git a/flink-runtime/src/main/java/org/apache/flink/runtime/taskexecutor/TaskExecutor.java b/flink-runtime/src/main/java/org/apache/flink/runtime/taskexecutor/TaskExecutor.java
+index 42b5d8ab..35b8f09f 100644
+--- a/flink-runtime/src/main/java/org/apache/flink/runtime/taskexecutor/TaskExecutor.java
++++ b/flink-runtime/src/main/java/org/apache/flink/runtime/taskexecutor/TaskExecutor.java
+@@ -886,7 +886,11 @@ public class TaskExecutor extends RpcEndpoint implements TaskExecutorGateway {
+                 return CompletableFuture.completedFuture(Acknowledge.get());
+             } else {
+                 final String message =
+-                        "TaskManager already contains a task for id " + task.getExecutionId() + '.';
++                        "TaskManager already contains a task for id "
++                                + task.getExecutionId()
++                                + ", or a not yet terminated attempt of subtask "
++                                + task.getExecutionId().getExecutionVertexId()
++                                + " from a previous execution graph (e.g. before a JobManager failover).";
+ 
+                 log.debug(message);
+                 throw new TaskSubmissionException(message);
+diff --git a/flink-runtime/src/main/java/org/apache/flink/runtime/taskexecutor/slot/TaskSlotTableImpl.java b/flink-runtime/src/main/java/org/apache/flink/runtime/taskexecutor/slot/TaskSlotTableImpl.java
+index 8bdc56f0..2ddd24d3 100644
+--- a/flink-runtime/src/main/java/org/apache/flink/runtime/taskexecutor/slot/TaskSlotTableImpl.java
++++ b/flink-runtime/src/main/java/org/apache/flink/runtime/taskexecutor/slot/TaskSlotTableImpl.java
+@@ -548,6 +548,12 @@ public class TaskSlotTableImpl<T extends TaskSlotPayload> implements TaskSlotTab
+ 
+         if (taskSlot != null) {
+             if (taskSlot.isActive(task.getJobID(), task.getAllocationId())) {
++                // An attempt from a previous execution graph (e.g. before a JobManager failover)
++                // may still be running, e.g. stuck in cancellation. Running the new attempt next
++                // to it lets both write to the same external resources (FLINK-39085).
++                if (hasAttemptOfSameSubtaskFromOtherExecutionGraph(task)) {
++                    return false;
++                }
+                 if (taskSlot.add(task)) {
+                     taskSlotMappings.put(
+                             task.getExecutionId(), new TaskSlotMapping<>(task, taskSlot));
+@@ -564,6 +570,19 @@ public class TaskSlotTableImpl<T extends TaskSlotPayload> implements TaskSlotTab
+         }
+     }
+ 
++    private boolean hasAttemptOfSameSubtaskFromOtherExecutionGraph(T task) {
++        final ExecutionAttemptID id = task.getExecutionId();
++        for (TaskSlotMapping<T> mapping : taskSlotMappings.values()) {
++            final ExecutionAttemptID other = mapping.getTask().getExecutionId();
++            if (mapping.getTask().getJobID().equals(task.getJobID())
++                    && other.getExecutionVertexId().equals(id.getExecutionVertexId())
++                    && !other.getExecutionGraphId().equals(id.getExecutionGraphId())) {
++                return true;
++            }
++        }
++        return false;
++    }
++
+     @Override
+     public T removeTask(ExecutionAttemptID executionAttemptID) {
+         checkStarted();
+diff --git a/flink-runtime/src/test/java/org/apache/flink/runtime/taskexecutor/TaskExecutorSubmissionTest.java b/flink-runtime/src/test/java/org/apache/flink/runtime/taskexecutor/TaskExecutorSubmissionTest.java
+index 65c37643..8443880a 100644
+--- a/flink-runtime/src/test/java/org/apache/flink/runtime/taskexecutor/TaskExecutorSubmissionTest.java
++++ b/flink-runtime/src/test/java/org/apache/flink/runtime/taskexecutor/TaskExecutorSubmissionTest.java
+@@ -51,6 +51,7 @@ import org.apache.flink.runtime.io.network.partition.ResultPartitionType;
+ import org.apache.flink.runtime.jobgraph.IntermediateDataSetID;
+ import org.apache.flink.runtime.jobgraph.IntermediateResultPartitionID;
+ import org.apache.flink.runtime.jobgraph.JobType;
++import org.apache.flink.runtime.jobgraph.JobVertexID;
+ import org.apache.flink.runtime.jobgraph.tasks.AbstractInvokable;
+ import org.apache.flink.runtime.jobmaster.JobMasterId;
+ import org.apache.flink.runtime.jobmaster.TestingAbstractInvokables;
+@@ -137,7 +138,7 @@ class TaskExecutorSubmissionTest {
+      */
+     @Test
+     void testTaskSubmission() throws Exception {
+-        final ExecutionAttemptID eid = createExecutionAttemptId();
++        final ExecutionAttemptID eid = createExecutionAttemptId(new JobVertexID());
+ 
+         final TaskDeploymentDescriptor tdd =
+                 createTestTaskDeploymentDescriptor(
+@@ -300,7 +301,7 @@ class TaskExecutorSubmissionTest {
+      */
+     @Test
+     void testSubmitTaskFailure() throws Exception {
+-        final ExecutionAttemptID eid = createExecutionAttemptId();
++        final ExecutionAttemptID eid = createExecutionAttemptId(new JobVertexID());
+ 
+         final TaskDeploymentDescriptor tdd =
+                 createTestTaskDeploymentDescriptor(
+@@ -327,8 +328,8 @@ class TaskExecutorSubmissionTest {
+     /** Tests that we can cancel the task of the TaskManager given that we've submitted it. */
+     @Test
+     void testTaskSubmissionAndCancelling() throws Exception {
+-        final ExecutionAttemptID eid1 = createExecutionAttemptId();
+-        final ExecutionAttemptID eid2 = createExecutionAttemptId();
++        final ExecutionAttemptID eid1 = createExecutionAttemptId(new JobVertexID());
++        final ExecutionAttemptID eid2 = createExecutionAttemptId(new JobVertexID());
+ 
+         final TaskDeploymentDescriptor tdd1 =
+                 createTestTaskDeploymentDescriptor("test task", eid1, BlockingNoOpInvokable.class);
+@@ -381,8 +382,8 @@ class TaskExecutorSubmissionTest {
+      */
+     @Test
+     void testGateChannelEdgeMismatch() throws Exception {
+-        final ExecutionAttemptID eid1 = createExecutionAttemptId();
+-        final ExecutionAttemptID eid2 = createExecutionAttemptId();
++        final ExecutionAttemptID eid1 = createExecutionAttemptId(new JobVertexID());
++        final ExecutionAttemptID eid2 = createExecutionAttemptId(new JobVertexID());
+ 
+         final TaskDeploymentDescriptor tdd1 =
+                 createTestTaskDeploymentDescriptor(
+@@ -692,7 +693,7 @@ class TaskExecutorSubmissionTest {
+     /** Tests that the TaskManager fails the task if the partition update fails. */
+     @Test
+     void testUpdateTaskInputPartitionsFailure() throws Exception {
+-        final ExecutionAttemptID eid = createExecutionAttemptId();
++        final ExecutionAttemptID eid = createExecutionAttemptId(new JobVertexID());
+ 
+         final TaskDeploymentDescriptor tdd =
+                 createTestTaskDeploymentDescriptor("test task", eid, BlockingNoOpInvokable.class);
+@@ -821,7 +822,7 @@ class TaskExecutorSubmissionTest {
+                         });
+         return createTestTaskDeploymentDescriptor(
+                 "Receiver",
+-                createExecutionAttemptId(),
++                createExecutionAttemptId(new JobVertexID()),
+                 TestingAbstractInvokables.Receiver.class,
+                 1,
+                 Collections.emptyList(),
+diff --git a/flink-runtime/src/test/java/org/apache/flink/runtime/taskexecutor/slot/TaskSlotTableImplTest.java b/flink-runtime/src/test/java/org/apache/flink/runtime/taskexecutor/slot/TaskSlotTableImplTest.java
+index 28f3aacf..d6b4fd0b 100644
+--- a/flink-runtime/src/test/java/org/apache/flink/runtime/taskexecutor/slot/TaskSlotTableImplTest.java
++++ b/flink-runtime/src/test/java/org/apache/flink/runtime/taskexecutor/slot/TaskSlotTableImplTest.java
+@@ -25,6 +25,9 @@ import org.apache.flink.runtime.clusterframework.types.ResourceProfile;
+ import org.apache.flink.runtime.clusterframework.types.SlotID;
+ import org.apache.flink.runtime.concurrent.ComponentMainThreadExecutorServiceAdapter;
+ import org.apache.flink.runtime.executiongraph.ExecutionAttemptID;
++import org.apache.flink.runtime.executiongraph.ExecutionGraphID;
++import org.apache.flink.runtime.jobgraph.JobVertexID;
++import org.apache.flink.runtime.scheduler.strategy.ExecutionVertexID;
+ import org.apache.flink.runtime.taskexecutor.SlotReport;
+ import org.apache.flink.runtime.taskexecutor.SlotStatus;
+ import org.apache.flink.runtime.taskexecutor.exceptions.SlotAllocationException;
+@@ -633,6 +636,98 @@ class TaskSlotTableImplTest {
+                 });
+     }
+ 
++    /**
++     * FLINK-39085: after a JobManager failover the job runs in a new execution graph. A replacement
++     * attempt must not be added while the attempt of the same subtask from the previous execution
++     * graph is still in the table (e.g. stuck in cancellation); it can be added once that attempt
++     * has been removed.
++     */
++    @Test
++    void testRejectsAttemptOfSameSubtaskFromPreviousExecutionGraph() throws Exception {
++        final JobID jobId = new JobID();
++        final AllocationID allocationId = new AllocationID();
++        final ExecutionVertexID subtask = new ExecutionVertexID(new JobVertexID(), 0);
++        final TaskSlotPayload stale =
++                new TestingTaskSlotPayload(
++                                jobId,
++                                new ExecutionAttemptID(new ExecutionGraphID(), subtask, 0),
++                                allocationId)
++                        .terminate();
++        final TaskSlotPayload replacement =
++                new TestingTaskSlotPayload(
++                                jobId,
++                                new ExecutionAttemptID(new ExecutionGraphID(), subtask, 0),
++                                allocationId)
++                        .terminate();
++
++        runInMainThread(
++                () -> createTaskSlotTableWithStartedTask(stale),
++                taskSlotTable -> {
++                    assertThat(taskSlotTable.addTask(replacement)).isFalse();
++
++                    taskSlotTable.removeTask(stale.getExecutionId());
++
++                    assertThat(taskSlotTable.addTask(replacement)).isTrue();
++                    assertThat(taskSlotTable.getTask(replacement.getExecutionId()))
++                            .isSameAs(replacement);
++                });
++    }
++
++    /** Concurrent attempts of one subtask within one execution graph (speculative execution). */
++    @Test
++    void testAllowsConcurrentAttemptsOfSameSubtaskInSameExecutionGraph() throws Exception {
++        final JobID jobId = new JobID();
++        final AllocationID allocationId = new AllocationID();
++        final ExecutionGraphID executionGraphId = new ExecutionGraphID();
++        final ExecutionVertexID subtask = new ExecutionVertexID(new JobVertexID(), 0);
++        final TaskSlotPayload first =
++                new TestingTaskSlotPayload(
++                                jobId,
++                                new ExecutionAttemptID(executionGraphId, subtask, 0),
++                                allocationId)
++                        .terminate();
++        final TaskSlotPayload speculative =
++                new TestingTaskSlotPayload(
++                                jobId,
++                                new ExecutionAttemptID(executionGraphId, subtask, 1),
++                                allocationId)
++                        .terminate();
++
++        runInMainThread(
++                () -> createTaskSlotTableWithStartedTask(first),
++                taskSlotTable -> assertThat(taskSlotTable.addTask(speculative)).isTrue());
++    }
++
++    /** Attempts of other subtasks from another execution graph are not affected. */
++    @Test
++    void testAllowsAttemptOfOtherSubtaskFromOtherExecutionGraph() throws Exception {
++        final JobID jobId = new JobID();
++        final AllocationID allocationId = new AllocationID();
++        final JobVertexID jobVertexId = new JobVertexID();
++        final TaskSlotPayload first =
++                new TestingTaskSlotPayload(
++                                jobId,
++                                new ExecutionAttemptID(
++                                        new ExecutionGraphID(),
++                                        new ExecutionVertexID(jobVertexId, 0),
++                                        0),
++                                allocationId)
++                        .terminate();
++        final TaskSlotPayload otherSubtask =
++                new TestingTaskSlotPayload(
++                                jobId,
++                                new ExecutionAttemptID(
++                                        new ExecutionGraphID(),
++                                        new ExecutionVertexID(jobVertexId, 1),
++                                        0),
++                                allocationId)
++                        .terminate();
++
++        runInMainThread(
++                () -> createTaskSlotTableWithStartedTask(first),
++                taskSlotTable -> assertThat(taskSlotTable.addTask(otherSubtask)).isTrue());
++    }
++
+     private static TaskSlotTableImpl<TaskSlotPayload> createTaskSlotTableWithStartedTask(
+             final TaskSlotPayload task) throws SlotNotFoundException, SlotNotActiveException {
+         return createTaskSlotTableWithStartedTask(task, new TestingSlotActionsBuilder().build());

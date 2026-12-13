@@ -108,5 +108,13 @@ only the valid runs. No other step-9 run overlapped a sleep.
   - a fix with tests, verified end to end.
 - The hang is simulated in user code, as in the original report. Real-world causes include blocking
   I/O, native calls, or client libraries that swallow interrupts.
-- Not yet built or tested against Flink `master` (the `addTask` code is identical there). A PR needs
-  a full `master` build and CI.
+- Ported to Flink `master` (commit in `patches/flink-39085/fix-39085-master.base`; the patch applies
+  cleanly). Results (`evidence/step-9-master/`):
+  - `taskexecutor` test package: 175/175 with the fix; stock 174/175, where the only failure is the
+    new regression test;
+  - `FileSinkSpeculativeITCase` passes. Its log shows the speculative attempt accepted on the same
+    TaskManager while the original was still running;
+  - with a v1-style check (no execution-graph condition), that test **fails**, which confirms the
+    v1 → v2 refinement was needed;
+  - `SpeculativeExecutionITCase`: 13/13.
+  The full `mvn clean verify` and Flink's CI have not been run; that happens on the PR.
