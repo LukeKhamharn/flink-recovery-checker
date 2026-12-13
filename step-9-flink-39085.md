@@ -1,0 +1,112 @@
+# Step 9: FLINK-39085 corrupts committed exactly-once FileSink output; a fix and its verification
+
+## Summary
+[FLINK-39085](https://issues.apache.org/jira/browse/FLINK-39085) (open since 2026-02-13, unassigned,
+no comments) reports that after a JobManager failover, a TaskManager can run a **new attempt of a
+subtask next to the old attempt of the same subtask**, if the old one is stuck in cancellation. The
+reason is that `TaskSlotTable.addTask` only compares `ExecutionAttemptID`s, which change with the
+new execution graph. The ticket asks whether this is acceptable, and shows the duplication only
+through metrics.
+
+**This step shows it is not acceptable. With Flink's default row-format rolling policy, the stale
+attempt writes into a part file after the replacement has resumed and committed it, so the
+committed exactly-once output of a job that finished normally is corrupted.** On stock 2.3.1:
+- the committed output was corrupted in **6 of 7** runs where the two attempts overlapped;
+- in the 7th, the stale write rewrote identical bytes (explained below);
+- all 9 controls stayed correct.
+
+A three-file fix makes the TaskManager reject the replacement while the stale attempt is still
+present. With it:
+- the overlap does not happen;
+- the job recovers correctly when it has a restart strategy, and fails loudly (never corrupts) when
+  it does not;
+- Flink's `taskexecutor` test package passes (169/169), including a new regression test that fails
+  without the fix.
+
+## How the corruption happens (traced by inode in every corrupted run)
+1. Sum subtask 0 (chained with the FileSink writer) hangs after checkpoint K=3 in user code that
+   ignores interrupts (45 s, like a blocking client call). It holds the in-progress part file open
+   at offset ~124 KB.
+2. The harness SIGKILLs the active JobManager. The standby wins leadership through ZooKeeper,
+   recovers the job, and restores checkpoint 3. The TaskManager survives and re-offers its slots.
+3. The TaskManager marks the old attempt FAILED, but its thread is still stuck. The replacement
+   attempt is deployed into **the same slot** (same allocation id): a different
+   `ExecutionAttemptID`, but the same `ExecutionVertexID`.
+4. The replacement **resumes the same in-progress file** (same inode; the recoverable writer
+   truncates to the checkpointed offset and appends). It writes ~800 KB more and, at end of input,
+   **commits** it (rename to `part-…-0`, same inode).
+5. The stale attempt wakes up (in the trial run: 134 ms after the JobManager reported the job FINISHED) and emits
+   the record it was holding. The chained sink writer writes that row at **its old offset**, inside
+   the already-committed file.
+
+If the replacement replayed the records after checkpoint 3 in exactly the same order, the same row
+sits at that offset, and the stale write rewrites identical bytes (stock-bug-restart-2). Otherwise
+it lands mid-line or over a row of different length. A line is garbled and its neighbors are lost,
+for example `{"spl{"split":"A","seq":2596,...}` followed by `lit":"A","seq":2614,...}`.
+
+## Results (`evidence/step-9-results.txt`, `step-9-fix-results.txt`, `step-9-fix-v2-results.txt`)
+
+| Cell | Runs | Two attempts overlapped | Committed output |
+|---|---|---|---|
+| **Stock: hang + default rolling + only the JobManager killed** (trial, bug-1..3) | 4 | 4/4 | **corrupted 4/4** (1–2 garbled lines, 1–2 rows lost, 1 duplicate in one run) |
+| **Stock, same + restart strategy** (stock-bug-restart-1..3) | 3 | 3/3 | **corrupted 2/3**; run 2 rewrote identical bytes |
+| Control: no hang (ctl-nohang) | 3 | no | correct 3/3 |
+| Control: hang, `OnCheckpointRollingPolicy` (no in-progress file survives a checkpoint) (ctl-onckpt) | 3 | **3/3** | correct 3/3. The overlap alone is not enough; the resumed file is the shared resource. |
+| Control: hang, JobManager **and** TaskManager killed, spare TaskManager (ctl-killall) | 3 | no stale attempt exists | correct 3/3 |
+| **Fix v1 + restart strategy** | 3 | **no** (17 rejected deployments each, then a clean restore) | correct 3/3 |
+| **Fix v1, no restart strategy** | 3 | no | job **FAILED** with the rejection message; 0 corrupt lines |
+| Fix v1, controls (no hang; JobManager + TaskManager killed) | 6 | no | correct 6/6 |
+| **Fix v2 (final) + restart strategy** | 3 | **no** (17 rejected deployments each, then a clean restore) | correct 3/3 |
+| **Fix v2, no restart strategy** | 3 | no | job **FAILED** with the rejection message (4 rejections); 0 corrupt lines |
+| Fix v2, controls (no hang; JobManager + TaskManager killed) | 6 | no | correct 6/6 |
+
+The trigger needs all of these:
+- ZooKeeper HA, with the TaskManager surviving a JobManager failover;
+- a task that does not react to cancellation for longer than the failover takes (and shorter than
+  `task.cancellation.timeout`, default 180 s, after which the watchdog kills the TaskManager);
+- FileSink row format with a rolling policy that keeps part files in progress across checkpoints
+  (`DefaultRollingPolicy` is the row-format default);
+- a filesystem whose recoverable writer resumes the same file. Tested: local filesystem, through a
+  Docker bind mount on macOS. Not tested: HDFS (also resumes by truncate + append), S3 (multipart
+  uploads, different mechanics).
+
+## The fix (`patches/flink-39085/fix-39085-v2-2.3.1.diff`, 31 changed lines)
+- `TaskSlotTableImpl.addTask` returns false if the TaskManager still holds a task of the **same
+  job** and **same `ExecutionVertexID`** from a **different `ExecutionGraphID`**. A stale attempt
+  leaves the table only when its thread has terminated, so an attempt stuck in cancellation is still
+  visible. Concurrent attempts within one execution graph (speculative execution) are unaffected.
+- `ExecutionAttemptID.getExecutionGraphId()` getter.
+- `TaskExecutor.submitTask` rejection message names this case.
+
+v1 (rejecting any attempt of the same subtask) was refined into v2 after noticing it would also
+block speculative execution. Both behave identically in the end-to-end scenario, since the stale
+attempt is from another execution graph.
+
+### Unit tests (`patches/flink-39085/unit-test-harness`, Flink 2.3.1's own compiled tests, JDK 21)
+- New in `TaskSlotTableImplTest`:
+  - `testRejectsAttemptOfSameSubtaskFromPreviousExecutionGraph` fails on stock and passes with the
+    fix;
+  - `testAllowsConcurrentAttemptsOfSameSubtaskInSameExecutionGraph` (speculative execution) and
+    `testAllowsAttemptOfOtherSubtaskFromOtherExecutionGraph` pass on both.
+- `TaskExecutorSubmissionTest`: 4 tests submitted two different tasks whose ids shared vertex
+  `0…0`, subtask 0, and differed only in a random execution graph id, a combination a real
+  JobManager cannot produce. Each now gets its own `JobVertexID` (8 call sites).
+- Whole `org.apache.flink.runtime.taskexecutor` package: **169/169 with the fix**. Stock: 168/169,
+  where the only failure is the new regression test.
+
+### Host sleep (4 v2 runs voided and rerun)
+`harness/sleep_check.py` compares each run's container-log span with the Mac's power log. Four v2
+runs overlapped an idle sleep, which suspends the Docker VM. One printed "pass" without testing
+anything: the hang ended before the replacement arrived. All four are kept in
+`evidence/step-9/invalid-host-sleep/` and were rerun under `caffeinate -i`. The v2 rows above count
+only the valid runs. No other step-9 run overlapped a sleep.
+
+## Honest scope
+- The duplication itself was reported by someone else. What is new here:
+  - the demonstration that it corrupts committed exactly-once output, the exact mechanism, and the
+    controls that isolate it;
+  - a fix with tests, verified end to end.
+- The hang is simulated in user code, as in the original report. Real-world causes include blocking
+  I/O, native calls, or client libraries that swallow interrupts.
+- Not yet built or tested against Flink `master` (the `addTask` code is identical there). A PR needs
+  a full `master` build and CI.

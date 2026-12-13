@@ -12,3 +12,6 @@ STOPPED at evidence/step-4f/rescale-claim-none-2-to-3-2 (gate exit 1); run kept 
 #   race with a just-finished subtask ("checkpoint request for unknown task"); the next periodic
 #   checkpoint was 6 h away (harness config), so C stayed RUNNING past the 300 s wait. Restored jobs
 #   now use a 5 s interval. -b none runs 1-3 passed under the old config and are kept.
+# RESOLVED 2026-12-12 (harness/sleep_check.py): the host Mac entered idle sleep at 05:50:10 local
+#   (pmset log, 192 s), and the run's container logs end at 05:50:13. The JobManager did not crash;
+#   the Docker VM was suspended. Not a Flink issue. Matrices now run under `caffeinate -i`.

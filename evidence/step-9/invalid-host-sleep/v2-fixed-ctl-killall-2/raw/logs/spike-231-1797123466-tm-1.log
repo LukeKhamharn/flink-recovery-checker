@@ -1,0 +1,829 @@
+2026-12-13T00:57:50.436842805Z Starting Task Manager
+2026-12-13T00:57:51.417323930Z Starting taskexecutor as a console application on host spike-231-1797123466-tm-1.
+2026-12-13T00:57:51.700477847Z 2026-12-13 00:57:51,699 INFO  org.apache.flink.runtime.taskexecutor.TaskManagerRunner      [] - --------------------------------------------------------------------------------
+2026-12-13T00:57:51.700534389Z 2026-12-13 00:57:51,700 INFO  org.apache.flink.runtime.taskexecutor.TaskManagerRunner      [] -  Preconfiguration: 
+2026-12-13T00:57:51.700803472Z 2026-12-13 00:57:51,700 INFO  org.apache.flink.runtime.taskexecutor.TaskManagerRunner      [] - 
+2026-12-13T00:57:51.700809097Z 
+2026-12-13T00:57:51.700809847Z 
+2026-12-13T00:57:51.700810514Z RESOURCE_PARAMS extraction logs:
+2026-12-13T00:57:51.700811680Z jvm_params: -Xmx536870902 -Xms536870902 -XX:MaxDirectMemorySize=268435458 -XX:MaxMetaspaceSize=268435456
+2026-12-13T00:57:51.700819430Z dynamic_configs: -D taskmanager.memory.network.min=134217730b -D taskmanager.cpu.cores=4.0 -D taskmanager.memory.task.off-heap.size=0b -D taskmanager.memory.jvm-metaspace.size=268435456b -D external-resources=none -D taskmanager.memory.jvm-overhead.min=201326592b -D taskmanager.memory.framework.off-heap.size=134217728b -D taskmanager.memory.network.max=134217730b -D taskmanager.memory.framework.heap.size=134217728b -D taskmanager.memory.managed.size=536870920b -D taskmanager.memory.task.heap.size=402653174b -D taskmanager.numberOfTaskSlots=4 -D taskmanager.memory.jvm-overhead.max=201326592b
+2026-12-13T00:57:51.700820555Z logs: INFO  [] - Using standard YAML parser to load flink configuration file from /opt/flink/conf/config.yaml.
+2026-12-13T00:57:51.700821222Z INFO  [] - Loading configuration property: blob.server.port, 6124
+2026-12-13T00:57:51.700822180Z INFO  [] - Loading configuration property: taskmanager.memory.process.size, 1728m
+2026-12-13T00:57:51.700822805Z INFO  [] - Loading configuration property: taskmanager.bind-host, 0.0.0.0
+2026-12-13T00:57:51.700823555Z INFO  [] - Loading configuration property: heartbeat.timeout, 10000
+2026-12-13T00:57:51.700824305Z INFO  [] - Loading configuration property: high-availability.type, zookeeper
+2026-12-13T00:57:51.700826430Z INFO  [] - Loading configuration property: high-availability.cluster-id, /spike
+2026-12-13T00:57:51.700827139Z INFO  [] - Loading configuration property: jobmanager.execution.failover-strategy, region
+2026-12-13T00:57:51.700827764Z INFO  [] - Loading configuration property: jobmanager.rpc.address, spike-231-1797123466-jm-1
+2026-12-13T00:57:51.700828430Z INFO  [] - Loading configuration property: high-availability.zookeeper.client.connection-timeout, 6000
+2026-12-13T00:57:51.700829097Z INFO  [] - Loading configuration property: jobmanager.memory.process.size, 1600m
+2026-12-13T00:57:51.700829722Z INFO  [] - Loading configuration property: heartbeat.interval, 2000
+2026-12-13T00:57:51.700830389Z INFO  [] - Loading configuration property: jobmanager.rpc.port, 6123
+2026-12-13T00:57:51.700831014Z INFO  [] - Loading configuration property: query.server.port, 6125
+2026-12-13T00:57:51.700831930Z INFO  [] - Loading configuration property: high-availability.zookeeper.client.session-timeout, 6000
+2026-12-13T00:57:51.700832555Z INFO  [] - Loading configuration property: rest.bind-address, 0.0.0.0
+2026-12-13T00:57:51.700833264Z INFO  [] - Loading configuration property: high-availability.storageDir, file:///Users/lucas/flink-checkpoint-spike/evidence/step-9/v2-fixed-ctl-killall-2/data/ha
+2026-12-13T00:57:51.700833972Z INFO  [] - Loading configuration property: jobmanager.bind-host, 0.0.0.0
+2026-12-13T00:57:51.700834639Z INFO  [] - Loading configuration property: high-availability.zookeeper.quorum, spike-231-1797123466-zk:2181
+2026-12-13T00:57:51.700842514Z INFO  [] - Loading configuration property: parallelism.default, 2
+2026-12-13T00:57:51.700843180Z INFO  [] - Loading configuration property: taskmanager.numberOfTaskSlots, 4
+2026-12-13T00:57:51.700843847Z INFO  [] - Loading configuration property: rest.address, localhost
+2026-12-13T00:57:51.700845430Z INFO  [] - Loading configuration property: env.java.opts.all, --add-exports=java.rmi/sun.rmi.registry=ALL-UNNAMED --add-exports=jdk.compiler/com.sun.tools.javac.api=ALL-UNNAMED --add-exports=jdk.compiler/com.sun.tools.javac.file=ALL-UNNAMED --add-exports=jdk.compiler/com.sun.tools.javac.parser=ALL-UNNAMED --add-exports=jdk.compiler/com.sun.tools.javac.tree=ALL-UNNAMED --add-exports=jdk.compiler/com.sun.tools.javac.util=ALL-UNNAMED --add-exports=java.security.jgss/sun.security.krb5=ALL-UNNAMED --add-opens=java.base/java.lang=ALL-UNNAMED --add-opens=java.base/java.net=ALL-UNNAMED --add-opens=java.base/java.io=ALL-UNNAMED --add-opens=java.base/java.nio=ALL-UNNAMED --add-opens=java.base/sun.nio.ch=ALL-UNNAMED --add-opens=java.base/java.lang.reflect=ALL-UNNAMED --add-opens=java.base/java.text=ALL-UNNAMED --add-opens=java.base/java.time=ALL-UNNAMED --add-opens=java.base/java.util=ALL-UNNAMED --add-opens=java.base/java.util.concurrent=ALL-UNNAMED --add-opens=java.base/java.util.concurrent.atomic=ALL-UNNAMED --add-opens=java.base/java.util.concurrent.locks=ALL-UNNAMED
+2026-12-13T00:57:51.700846972Z INFO  [] - The derived from fraction jvm overhead memory (172.800mb (181193935 bytes)) is less than its min value 192.000mb (201326592 bytes), min value will be used instead
+2026-12-13T00:57:51.700847639Z INFO  [] - Final TaskExecutor Memory configuration:
+2026-12-13T00:57:51.700848389Z INFO  [] -   Total Process Memory:          1.688gb (1811939328 bytes)
+2026-12-13T00:57:51.700849139Z INFO  [] -     Total Flink Memory:          1.250gb (1342177280 bytes)
+2026-12-13T00:57:51.700849805Z INFO  [] -       Total JVM Heap Memory:     512.000mb (536870902 bytes)
+2026-12-13T00:57:51.700850389Z INFO  [] -         Framework:               128.000mb (134217728 bytes)
+2026-12-13T00:57:51.700851014Z INFO  [] -         Task:                    384.000mb (402653174 bytes)
+2026-12-13T00:57:51.700851680Z INFO  [] -       Total Off-heap Memory:     768.000mb (805306378 bytes)
+2026-12-13T00:57:51.700852305Z INFO  [] -         Managed:                 512.000mb (536870920 bytes)
+2026-12-13T00:57:51.700852930Z INFO  [] -         Total JVM Direct Memory: 256.000mb (268435458 bytes)
+2026-12-13T00:57:51.700853555Z INFO  [] -           Framework:             128.000mb (134217728 bytes)
+2026-12-13T00:57:51.700854222Z INFO  [] -           Task:                  0 bytes
+2026-12-13T00:57:51.700854847Z INFO  [] -           Network:               128.000mb (134217730 bytes)
+2026-12-13T00:57:51.700855472Z INFO  [] -     JVM Metaspace:               256.000mb (268435456 bytes)
+2026-12-13T00:57:51.700856097Z INFO  [] -     JVM Overhead:                192.000mb (201326592 bytes)
+2026-12-13T00:57:51.700856722Z 
+2026-12-13T00:57:51.700961847Z 2026-12-13 00:57:51,700 INFO  org.apache.flink.runtime.taskexecutor.TaskManagerRunner      [] - --------------------------------------------------------------------------------
+2026-12-13T00:57:51.704073139Z 2026-12-13 00:57:51,703 INFO  org.apache.flink.runtime.taskexecutor.TaskManagerRunner      [] -  Starting TaskManager (Version: 2.3.1, Scala: 2.12, Rev:ae887b4, Date:2026-11-26T08:29:51+01:00)
+2026-12-13T00:57:51.704391472Z 2026-12-13 00:57:51,704 INFO  org.apache.flink.runtime.taskexecutor.TaskManagerRunner      [] -  OS current user: flink
+2026-12-13T00:57:51.704553472Z 2026-12-13 00:57:51,704 INFO  org.apache.flink.runtime.taskexecutor.TaskManagerRunner      [] -  Current Hadoop/Kerberos user: <no hadoop dependency found>
+2026-12-13T00:57:51.704680347Z 2026-12-13 00:57:51,704 INFO  org.apache.flink.runtime.taskexecutor.TaskManagerRunner      [] -  JVM: OpenJDK 64-Bit Server VM - Eclipse Adoptium - 17/17.0.21.1+2
+2026-12-13T00:57:51.704688389Z 2026-12-13 00:57:51,704 INFO  org.apache.flink.runtime.taskexecutor.TaskManagerRunner      [] -  Arch: aarch64
+2026-12-13T00:57:51.705749722Z 2026-12-13 00:57:51,705 INFO  org.apache.flink.runtime.taskexecutor.TaskManagerRunner      [] -  Maximum heap size: 512 MiBytes
+2026-12-13T00:57:51.705797847Z 2026-12-13 00:57:51,705 INFO  org.apache.flink.runtime.taskexecutor.TaskManagerRunner      [] -  JAVA_HOME: /opt/java/openjdk
+2026-12-13T00:57:51.705994347Z 2026-12-13 00:57:51,705 INFO  org.apache.flink.runtime.taskexecutor.TaskManagerRunner      [] -  No Hadoop Dependency available
+2026-12-13T00:57:51.706001305Z 2026-12-13 00:57:51,705 INFO  org.apache.flink.runtime.taskexecutor.TaskManagerRunner      [] -  JVM Options:
+2026-12-13T00:57:51.706186639Z 2026-12-13 00:57:51,706 INFO  org.apache.flink.runtime.taskexecutor.TaskManagerRunner      [] -     -Xmx536870902
+2026-12-13T00:57:51.706189597Z 2026-12-13 00:57:51,706 INFO  org.apache.flink.runtime.taskexecutor.TaskManagerRunner      [] -     -Xms536870902
+2026-12-13T00:57:51.706242722Z 2026-12-13 00:57:51,706 INFO  org.apache.flink.runtime.taskexecutor.TaskManagerRunner      [] -     -XX:MaxDirectMemorySize=268435458
+2026-12-13T00:57:51.706303389Z 2026-12-13 00:57:51,706 INFO  org.apache.flink.runtime.taskexecutor.TaskManagerRunner      [] -     -XX:MaxMetaspaceSize=268435456
+2026-12-13T00:57:51.706355430Z 2026-12-13 00:57:51,706 INFO  org.apache.flink.runtime.taskexecutor.TaskManagerRunner      [] -     -XX:+IgnoreUnrecognizedVMOptions
+2026-12-13T00:57:51.706410764Z 2026-12-13 00:57:51,706 INFO  org.apache.flink.runtime.taskexecutor.TaskManagerRunner      [] -     --add-exports=java.rmi/sun.rmi.registry=ALL-UNNAMED
+2026-12-13T00:57:51.706466639Z 2026-12-13 00:57:51,706 INFO  org.apache.flink.runtime.taskexecutor.TaskManagerRunner      [] -     --add-exports=jdk.compiler/com.sun.tools.javac.api=ALL-UNNAMED
+2026-12-13T00:57:51.706538972Z 2026-12-13 00:57:51,706 INFO  org.apache.flink.runtime.taskexecutor.TaskManagerRunner      [] -     --add-exports=jdk.compiler/com.sun.tools.javac.file=ALL-UNNAMED
+2026-12-13T00:57:51.706637514Z 2026-12-13 00:57:51,706 INFO  org.apache.flink.runtime.taskexecutor.TaskManagerRunner      [] -     --add-exports=jdk.compiler/com.sun.tools.javac.parser=ALL-UNNAMED
+2026-12-13T00:57:51.706641305Z 2026-12-13 00:57:51,706 INFO  org.apache.flink.runtime.taskexecutor.TaskManagerRunner      [] -     --add-exports=jdk.compiler/com.sun.tools.javac.tree=ALL-UNNAMED
+2026-12-13T00:57:51.706716055Z 2026-12-13 00:57:51,706 INFO  org.apache.flink.runtime.taskexecutor.TaskManagerRunner      [] -     --add-exports=jdk.compiler/com.sun.tools.javac.util=ALL-UNNAMED
+2026-12-13T00:57:51.706860430Z 2026-12-13 00:57:51,706 INFO  org.apache.flink.runtime.taskexecutor.TaskManagerRunner      [] -     --add-exports=java.security.jgss/sun.security.krb5=ALL-UNNAMED
+2026-12-13T00:57:51.706862847Z 2026-12-13 00:57:51,706 INFO  org.apache.flink.runtime.taskexecutor.TaskManagerRunner      [] -     --add-opens=java.base/java.lang=ALL-UNNAMED
+2026-12-13T00:57:51.706863764Z 2026-12-13 00:57:51,706 INFO  org.apache.flink.runtime.taskexecutor.TaskManagerRunner      [] -     --add-opens=java.base/java.net=ALL-UNNAMED
+2026-12-13T00:57:51.706982930Z 2026-12-13 00:57:51,706 INFO  org.apache.flink.runtime.taskexecutor.TaskManagerRunner      [] -     --add-opens=java.base/java.io=ALL-UNNAMED
+2026-12-13T00:57:51.706986930Z 2026-12-13 00:57:51,706 INFO  org.apache.flink.runtime.taskexecutor.TaskManagerRunner      [] -     --add-opens=java.base/java.nio=ALL-UNNAMED
+2026-12-13T00:57:51.707036180Z 2026-12-13 00:57:51,706 INFO  org.apache.flink.runtime.taskexecutor.TaskManagerRunner      [] -     --add-opens=java.base/sun.nio.ch=ALL-UNNAMED
+2026-12-13T00:57:51.707038639Z 2026-12-13 00:57:51,707 INFO  org.apache.flink.runtime.taskexecutor.TaskManagerRunner      [] -     --add-opens=java.base/java.lang.reflect=ALL-UNNAMED
+2026-12-13T00:57:51.707114180Z 2026-12-13 00:57:51,707 INFO  org.apache.flink.runtime.taskexecutor.TaskManagerRunner      [] -     --add-opens=java.base/java.text=ALL-UNNAMED
+2026-12-13T00:57:51.707205680Z 2026-12-13 00:57:51,707 INFO  org.apache.flink.runtime.taskexecutor.TaskManagerRunner      [] -     --add-opens=java.base/java.time=ALL-UNNAMED
+2026-12-13T00:57:51.707263597Z 2026-12-13 00:57:51,707 INFO  org.apache.flink.runtime.taskexecutor.TaskManagerRunner      [] -     --add-opens=java.base/java.util=ALL-UNNAMED
+2026-12-13T00:57:51.707330680Z 2026-12-13 00:57:51,707 INFO  org.apache.flink.runtime.taskexecutor.TaskManagerRunner      [] -     --add-opens=java.base/java.util.concurrent=ALL-UNNAMED
+2026-12-13T00:57:51.707332972Z 2026-12-13 00:57:51,707 INFO  org.apache.flink.runtime.taskexecutor.TaskManagerRunner      [] -     --add-opens=java.base/java.util.concurrent.atomic=ALL-UNNAMED
+2026-12-13T00:57:51.707449180Z 2026-12-13 00:57:51,707 INFO  org.apache.flink.runtime.taskexecutor.TaskManagerRunner      [] -     --add-opens=java.base/java.util.concurrent.locks=ALL-UNNAMED
+2026-12-13T00:57:51.707452347Z 2026-12-13 00:57:51,707 INFO  org.apache.flink.runtime.taskexecutor.TaskManagerRunner      [] -     -Dlog.file=/opt/flink/log/flink--taskexecutor-0-spike-231-1797123466-tm-1.log
+2026-12-13T00:57:51.707567930Z 2026-12-13 00:57:51,707 INFO  org.apache.flink.runtime.taskexecutor.TaskManagerRunner      [] -     -Dlog4j.configuration=file:/opt/flink/conf/log4j-console.properties
+2026-12-13T00:57:51.707578597Z 2026-12-13 00:57:51,707 INFO  org.apache.flink.runtime.taskexecutor.TaskManagerRunner      [] -     -Dlog4j.configurationFile=file:/opt/flink/conf/log4j-console.properties
+2026-12-13T00:57:51.707646555Z 2026-12-13 00:57:51,707 INFO  org.apache.flink.runtime.taskexecutor.TaskManagerRunner      [] -     -Dlogback.configurationFile=file:/opt/flink/conf/logback-console.xml
+2026-12-13T00:57:51.707723639Z 2026-12-13 00:57:51,707 INFO  org.apache.flink.runtime.taskexecutor.TaskManagerRunner      [] -  Program Arguments:
+2026-12-13T00:57:51.708530847Z 2026-12-13 00:57:51,708 INFO  org.apache.flink.runtime.taskexecutor.TaskManagerRunner      [] -     --configDir
+2026-12-13T00:57:51.708597555Z 2026-12-13 00:57:51,708 INFO  org.apache.flink.runtime.taskexecutor.TaskManagerRunner      [] -     /opt/flink/conf
+2026-12-13T00:57:51.708604680Z 2026-12-13 00:57:51,708 INFO  org.apache.flink.runtime.taskexecutor.TaskManagerRunner      [] -     -D
+2026-12-13T00:57:51.708741805Z 2026-12-13 00:57:51,708 INFO  org.apache.flink.runtime.taskexecutor.TaskManagerRunner      [] -     taskmanager.memory.network.min=134217730b
+2026-12-13T00:57:51.708744597Z 2026-12-13 00:57:51,708 INFO  org.apache.flink.runtime.taskexecutor.TaskManagerRunner      [] -     -D
+2026-12-13T00:57:51.708812889Z 2026-12-13 00:57:51,708 INFO  org.apache.flink.runtime.taskexecutor.TaskManagerRunner      [] -     taskmanager.cpu.cores=4.0
+2026-12-13T00:57:51.708816347Z 2026-12-13 00:57:51,708 INFO  org.apache.flink.runtime.taskexecutor.TaskManagerRunner      [] -     -D
+2026-12-13T00:57:51.708940555Z 2026-12-13 00:57:51,708 INFO  org.apache.flink.runtime.taskexecutor.TaskManagerRunner      [] -     taskmanager.memory.task.off-heap.size=0b
+2026-12-13T00:57:51.708943472Z 2026-12-13 00:57:51,708 INFO  org.apache.flink.runtime.taskexecutor.TaskManagerRunner      [] -     -D
+2026-12-13T00:57:51.709111555Z 2026-12-13 00:57:51,708 INFO  org.apache.flink.runtime.taskexecutor.TaskManagerRunner      [] -     taskmanager.memory.jvm-metaspace.size=268435456b
+2026-12-13T00:57:51.709113930Z 2026-12-13 00:57:51,709 INFO  org.apache.flink.runtime.taskexecutor.TaskManagerRunner      [] -     -D
+2026-12-13T00:57:51.709216264Z 2026-12-13 00:57:51,709 INFO  org.apache.flink.runtime.taskexecutor.TaskManagerRunner      [] -     external-resources=none
+2026-12-13T00:57:51.709299139Z 2026-12-13 00:57:51,709 INFO  org.apache.flink.runtime.taskexecutor.TaskManagerRunner      [] -     -D
+2026-12-13T00:57:51.709417222Z 2026-12-13 00:57:51,709 INFO  org.apache.flink.runtime.taskexecutor.TaskManagerRunner      [] -     taskmanager.memory.jvm-overhead.min=201326592b
+2026-12-13T00:57:51.709483764Z 2026-12-13 00:57:51,709 INFO  org.apache.flink.runtime.taskexecutor.TaskManagerRunner      [] -     -D
+2026-12-13T00:57:51.709487722Z 2026-12-13 00:57:51,709 INFO  org.apache.flink.runtime.taskexecutor.TaskManagerRunner      [] -     taskmanager.memory.framework.off-heap.size=134217728b
+2026-12-13T00:57:51.709578014Z 2026-12-13 00:57:51,709 INFO  org.apache.flink.runtime.taskexecutor.TaskManagerRunner      [] -     -D
+2026-12-13T00:57:51.709590555Z 2026-12-13 00:57:51,709 INFO  org.apache.flink.runtime.taskexecutor.TaskManagerRunner      [] -     taskmanager.memory.network.max=134217730b
+2026-12-13T00:57:51.709675597Z 2026-12-13 00:57:51,709 INFO  org.apache.flink.runtime.taskexecutor.TaskManagerRunner      [] -     -D
+2026-12-13T00:57:51.709718555Z 2026-12-13 00:57:51,709 INFO  org.apache.flink.runtime.taskexecutor.TaskManagerRunner      [] -     taskmanager.memory.framework.heap.size=134217728b
+2026-12-13T00:57:51.709770680Z 2026-12-13 00:57:51,709 INFO  org.apache.flink.runtime.taskexecutor.TaskManagerRunner      [] -     -D
+2026-12-13T00:57:51.709850972Z 2026-12-13 00:57:51,709 INFO  org.apache.flink.runtime.taskexecutor.TaskManagerRunner      [] -     taskmanager.memory.managed.size=536870920b
+2026-12-13T00:57:51.709890805Z 2026-12-13 00:57:51,709 INFO  org.apache.flink.runtime.taskexecutor.TaskManagerRunner      [] -     -D
+2026-12-13T00:57:51.709950639Z 2026-12-13 00:57:51,709 INFO  org.apache.flink.runtime.taskexecutor.TaskManagerRunner      [] -     taskmanager.memory.task.heap.size=402653174b
+2026-12-13T00:57:51.709952055Z 2026-12-13 00:57:51,709 INFO  org.apache.flink.runtime.taskexecutor.TaskManagerRunner      [] -     -D
+2026-12-13T00:57:51.710027264Z 2026-12-13 00:57:51,709 INFO  org.apache.flink.runtime.taskexecutor.TaskManagerRunner      [] -     taskmanager.numberOfTaskSlots=4
+2026-12-13T00:57:51.710092472Z 2026-12-13 00:57:51,709 INFO  org.apache.flink.runtime.taskexecutor.TaskManagerRunner      [] -     -D
+2026-12-13T00:57:51.710095430Z 2026-12-13 00:57:51,710 INFO  org.apache.flink.runtime.taskexecutor.TaskManagerRunner      [] -     taskmanager.memory.jvm-overhead.max=201326592b
+2026-12-13T00:57:51.710242805Z 2026-12-13 00:57:51,710 INFO  org.apache.flink.runtime.taskexecutor.TaskManagerRunner      [] -  Classpath: /opt/flink/lib/00-patch.jar:/opt/flink/lib/flink-cep-2.3.1.jar:/opt/flink/lib/flink-connector-files-2.3.1.jar:/opt/flink/lib/flink-csv-2.3.1.jar:/opt/flink/lib/flink-json-2.3.1.jar:/opt/flink/lib/flink-scala_2.12-2.3.1.jar:/opt/flink/lib/flink-table-api-java-uber-2.3.1.jar:/opt/flink/lib/flink-table-planner-loader-2.3.1.jar:/opt/flink/lib/flink-table-runtime-2.3.1.jar:/opt/flink/lib/log4j-1.2-api-2.25.3.jar:/opt/flink/lib/log4j-api-2.25.3.jar:/opt/flink/lib/log4j-core-2.25.3.jar:/opt/flink/lib/log4j-layout-template-json-2.25.3.jar:/opt/flink/lib/log4j-slf4j-impl-2.25.3.jar:/opt/flink/lib/flink-dist-2.3.1.jar::::
+2026-12-13T00:57:51.710246222Z 2026-12-13 00:57:51,710 INFO  org.apache.flink.runtime.taskexecutor.TaskManagerRunner      [] - --------------------------------------------------------------------------------
+2026-12-13T00:57:51.710807014Z 2026-12-13 00:57:51,710 INFO  org.apache.flink.runtime.taskexecutor.TaskManagerRunner      [] - Registered UNIX signal handlers for [TERM, HUP, INT]
+2026-12-13T00:57:51.716885430Z 2026-12-13 00:57:51,716 INFO  org.apache.flink.runtime.taskexecutor.TaskManagerRunner      [] - Maximum number of open file descriptors is 1048576.
+2026-12-13T00:57:51.720445097Z 2026-12-13 00:57:51,720 INFO  org.apache.flink.configuration.GlobalConfiguration           [] - Using standard YAML parser to load flink configuration file from /opt/flink/conf/config.yaml.
+2026-12-13T00:57:51.752700389Z 2026-12-13 00:57:51,752 INFO  org.apache.flink.configuration.GlobalConfiguration           [] - Loading configuration property: blob.server.port, 6124
+2026-12-13T00:57:51.752711472Z 2026-12-13 00:57:51,752 INFO  org.apache.flink.configuration.GlobalConfiguration           [] - Loading configuration property: taskmanager.memory.process.size, 1728m
+2026-12-13T00:57:51.752791014Z 2026-12-13 00:57:51,752 INFO  org.apache.flink.configuration.GlobalConfiguration           [] - Loading configuration property: taskmanager.bind-host, 0.0.0.0
+2026-12-13T00:57:51.752913389Z 2026-12-13 00:57:51,752 INFO  org.apache.flink.configuration.GlobalConfiguration           [] - Loading configuration property: heartbeat.timeout, 10000
+2026-12-13T00:57:51.752916389Z 2026-12-13 00:57:51,752 INFO  org.apache.flink.configuration.GlobalConfiguration           [] - Loading configuration property: high-availability.type, zookeeper
+2026-12-13T00:57:51.752922889Z 2026-12-13 00:57:51,752 INFO  org.apache.flink.configuration.GlobalConfiguration           [] - Loading configuration property: high-availability.cluster-id, /spike
+2026-12-13T00:57:51.752979180Z 2026-12-13 00:57:51,752 INFO  org.apache.flink.configuration.GlobalConfiguration           [] - Loading configuration property: jobmanager.execution.failover-strategy, region
+2026-12-13T00:57:51.753084555Z 2026-12-13 00:57:51,752 INFO  org.apache.flink.configuration.GlobalConfiguration           [] - Loading configuration property: jobmanager.rpc.address, spike-231-1797123466-jm-1
+2026-12-13T00:57:51.753087139Z 2026-12-13 00:57:51,753 INFO  org.apache.flink.configuration.GlobalConfiguration           [] - Loading configuration property: high-availability.zookeeper.client.connection-timeout, 6000
+2026-12-13T00:57:51.753154764Z 2026-12-13 00:57:51,753 INFO  org.apache.flink.configuration.GlobalConfiguration           [] - Loading configuration property: jobmanager.memory.process.size, 1600m
+2026-12-13T00:57:51.753295930Z 2026-12-13 00:57:51,753 INFO  org.apache.flink.configuration.GlobalConfiguration           [] - Loading configuration property: heartbeat.interval, 2000
+2026-12-13T00:57:51.753302180Z 2026-12-13 00:57:51,753 INFO  org.apache.flink.configuration.GlobalConfiguration           [] - Loading configuration property: jobmanager.rpc.port, 6123
+2026-12-13T00:57:51.753303014Z 2026-12-13 00:57:51,753 INFO  org.apache.flink.configuration.GlobalConfiguration           [] - Loading configuration property: query.server.port, 6125
+2026-12-13T00:57:51.753452555Z 2026-12-13 00:57:51,753 INFO  org.apache.flink.configuration.GlobalConfiguration           [] - Loading configuration property: high-availability.zookeeper.client.session-timeout, 6000
+2026-12-13T00:57:51.753455097Z 2026-12-13 00:57:51,753 INFO  org.apache.flink.configuration.GlobalConfiguration           [] - Loading configuration property: rest.bind-address, 0.0.0.0
+2026-12-13T00:57:51.753597722Z 2026-12-13 00:57:51,753 INFO  org.apache.flink.configuration.GlobalConfiguration           [] - Loading configuration property: high-availability.storageDir, file:///Users/lucas/flink-checkpoint-spike/evidence/step-9/v2-fixed-ctl-killall-2/data/ha
+2026-12-13T00:57:51.753602472Z 2026-12-13 00:57:51,753 INFO  org.apache.flink.configuration.GlobalConfiguration           [] - Loading configuration property: jobmanager.bind-host, 0.0.0.0
+2026-12-13T00:57:51.753704347Z 2026-12-13 00:57:51,753 INFO  org.apache.flink.configuration.GlobalConfiguration           [] - Loading configuration property: high-availability.zookeeper.quorum, spike-231-1797123466-zk:2181
+2026-12-13T00:57:51.753708930Z 2026-12-13 00:57:51,753 INFO  org.apache.flink.configuration.GlobalConfiguration           [] - Loading configuration property: parallelism.default, 2
+2026-12-13T00:57:51.753801139Z 2026-12-13 00:57:51,753 INFO  org.apache.flink.configuration.GlobalConfiguration           [] - Loading configuration property: taskmanager.numberOfTaskSlots, 4
+2026-12-13T00:57:51.753870264Z 2026-12-13 00:57:51,753 INFO  org.apache.flink.configuration.GlobalConfiguration           [] - Loading configuration property: rest.address, localhost
+2026-12-13T00:57:51.753984889Z 2026-12-13 00:57:51,753 INFO  org.apache.flink.configuration.GlobalConfiguration           [] - Loading configuration property: env.java.opts.all, --add-exports=java.rmi/sun.rmi.registry=ALL-UNNAMED --add-exports=jdk.compiler/com.sun.tools.javac.api=ALL-UNNAMED --add-exports=jdk.compiler/com.sun.tools.javac.file=ALL-UNNAMED --add-exports=jdk.compiler/com.sun.tools.javac.parser=ALL-UNNAMED --add-exports=jdk.compiler/com.sun.tools.javac.tree=ALL-UNNAMED --add-exports=jdk.compiler/com.sun.tools.javac.util=ALL-UNNAMED --add-exports=java.security.jgss/sun.security.krb5=ALL-UNNAMED --add-opens=java.base/java.lang=ALL-UNNAMED --add-opens=java.base/java.net=ALL-UNNAMED --add-opens=java.base/java.io=ALL-UNNAMED --add-opens=java.base/java.nio=ALL-UNNAMED --add-opens=java.base/sun.nio.ch=ALL-UNNAMED --add-opens=java.base/java.lang.reflect=ALL-UNNAMED --add-opens=java.base/java.text=ALL-UNNAMED --add-opens=java.base/java.time=ALL-UNNAMED --add-opens=java.base/java.util=ALL-UNNAMED --add-opens=java.base/java.util.concurrent=ALL-UNNAMED --add-opens=java.base/java.util.concurrent.atomic=ALL-UNNAMED --add-opens=java.base/java.util.concurrent.locks=ALL-UNNAMED
+2026-12-13T00:57:51.754059680Z 2026-12-13 00:57:51,753 INFO  org.apache.flink.configuration.GlobalConfiguration           [] - Loading dynamic configuration property: taskmanager.memory.network.min, 134217730b
+2026-12-13T00:57:51.754061722Z 2026-12-13 00:57:51,754 INFO  org.apache.flink.configuration.GlobalConfiguration           [] - Loading dynamic configuration property: taskmanager.memory.jvm-metaspace.size, 268435456b
+2026-12-13T00:57:51.754207597Z 2026-12-13 00:57:51,754 INFO  org.apache.flink.configuration.GlobalConfiguration           [] - Loading dynamic configuration property: taskmanager.memory.task.off-heap.size, 0b
+2026-12-13T00:57:51.754210639Z 2026-12-13 00:57:51,754 INFO  org.apache.flink.configuration.GlobalConfiguration           [] - Loading dynamic configuration property: taskmanager.cpu.cores, 4.0
+2026-12-13T00:57:51.754276889Z 2026-12-13 00:57:51,754 INFO  org.apache.flink.configuration.GlobalConfiguration           [] - Loading dynamic configuration property: external-resources, none
+2026-12-13T00:57:51.754279639Z 2026-12-13 00:57:51,754 INFO  org.apache.flink.configuration.GlobalConfiguration           [] - Loading dynamic configuration property: taskmanager.memory.jvm-overhead.min, 201326592b
+2026-12-13T00:57:51.754356347Z 2026-12-13 00:57:51,754 INFO  org.apache.flink.configuration.GlobalConfiguration           [] - Loading dynamic configuration property: taskmanager.memory.framework.off-heap.size, 134217728b
+2026-12-13T00:57:51.754359555Z 2026-12-13 00:57:51,754 INFO  org.apache.flink.configuration.GlobalConfiguration           [] - Loading dynamic configuration property: taskmanager.memory.network.max, 134217730b
+2026-12-13T00:57:51.754479055Z 2026-12-13 00:57:51,754 INFO  org.apache.flink.configuration.GlobalConfiguration           [] - Loading dynamic configuration property: taskmanager.memory.framework.heap.size, 134217728b
+2026-12-13T00:57:51.754481347Z 2026-12-13 00:57:51,754 INFO  org.apache.flink.configuration.GlobalConfiguration           [] - Loading dynamic configuration property: taskmanager.memory.managed.size, 536870920b
+2026-12-13T00:57:51.754521722Z 2026-12-13 00:57:51,754 INFO  org.apache.flink.configuration.GlobalConfiguration           [] - Loading dynamic configuration property: taskmanager.memory.task.heap.size, 402653174b
+2026-12-13T00:57:51.757231722Z 2026-12-13 00:57:51,754 INFO  org.apache.flink.configuration.GlobalConfiguration           [] - Loading dynamic configuration property: taskmanager.numberOfTaskSlots, 4
+2026-12-13T00:57:51.757298014Z 2026-12-13 00:57:51,757 INFO  org.apache.flink.configuration.GlobalConfiguration           [] - Loading dynamic configuration property: taskmanager.memory.jvm-overhead.max, 201326592b
+2026-12-13T00:57:51.785756972Z 2026-12-13 00:57:51,785 INFO  org.apache.flink.core.fs.FileSystem                          [] - Hadoop is not in the classpath/dependencies. The extended set of supported File Systems via Hadoop is not available.
+2026-12-13T00:57:51.790842139Z 2026-12-13 00:57:51,790 INFO  org.apache.flink.core.plugin.DefaultPluginManager            [] - Plugin loader with ID not found, creating it: metrics-jmx
+2026-12-13T00:57:51.792912764Z 2026-12-13 00:57:51,792 INFO  org.apache.flink.core.plugin.DefaultPluginManager            [] - Plugin loader with ID not found, creating it: metrics-datadog
+2026-12-13T00:57:51.793025264Z 2026-12-13 00:57:51,792 INFO  org.apache.flink.core.plugin.DefaultPluginManager            [] - Plugin loader with ID not found, creating it: metrics-slf4j
+2026-12-13T00:57:51.793143305Z 2026-12-13 00:57:51,793 INFO  org.apache.flink.core.plugin.DefaultPluginManager            [] - Plugin loader with ID not found, creating it: metrics-influx
+2026-12-13T00:57:51.793202305Z 2026-12-13 00:57:51,793 INFO  org.apache.flink.core.plugin.DefaultPluginManager            [] - Plugin loader with ID not found, creating it: metrics-statsd
+2026-12-13T00:57:51.793845680Z 2026-12-13 00:57:51,793 INFO  org.apache.flink.core.plugin.DefaultPluginManager            [] - Plugin loader with ID not found, creating it: metrics-prometheus
+2026-12-13T00:57:51.796347805Z 2026-12-13 00:57:51,795 INFO  org.apache.flink.core.plugin.DefaultPluginManager            [] - Plugin loader with ID not found, creating it: external-resource-gpu
+2026-12-13T00:57:51.796460930Z 2026-12-13 00:57:51,796 INFO  org.apache.flink.core.plugin.DefaultPluginManager            [] - Plugin loader with ID not found, creating it: metrics-otel
+2026-12-13T00:57:51.796534014Z 2026-12-13 00:57:51,796 INFO  org.apache.flink.core.plugin.DefaultPluginManager            [] - Plugin loader with ID not found, creating it: metrics-graphite
+2026-12-13T00:57:51.804708764Z 2026-12-13 00:57:51,804 INFO  org.apache.flink.core.fs.FileSystem                          [] - Registering filesystem factory org.apache.flink.core.fs.local.LocalFileSystemFactory for scheme 'file' with priority 0 (highest registered priority: -2147483648)
+2026-12-13T00:57:51.810486347Z 2026-12-13 00:57:51,810 INFO  org.apache.flink.runtime.state.changelog.StateChangelogStorageLoader [] - StateChangelogStorageLoader initialized with shortcut names {memory,filesystem}.
+2026-12-13T00:57:51.810496264Z 2026-12-13 00:57:51,810 INFO  org.apache.flink.core.plugin.DefaultPluginManager            [] - Plugin loader with ID found, reusing it: metrics-jmx
+2026-12-13T00:57:51.810656722Z 2026-12-13 00:57:51,810 INFO  org.apache.flink.core.plugin.DefaultPluginManager            [] - Plugin loader with ID found, reusing it: metrics-datadog
+2026-12-13T00:57:51.810744639Z 2026-12-13 00:57:51,810 INFO  org.apache.flink.core.plugin.DefaultPluginManager            [] - Plugin loader with ID found, reusing it: metrics-slf4j
+2026-12-13T00:57:51.811218805Z 2026-12-13 00:57:51,811 INFO  org.apache.flink.core.plugin.DefaultPluginManager            [] - Plugin loader with ID found, reusing it: metrics-influx
+2026-12-13T00:57:51.811374180Z 2026-12-13 00:57:51,811 INFO  org.apache.flink.core.plugin.DefaultPluginManager            [] - Plugin loader with ID found, reusing it: metrics-statsd
+2026-12-13T00:57:51.811759722Z 2026-12-13 00:57:51,811 INFO  org.apache.flink.core.plugin.DefaultPluginManager            [] - Plugin loader with ID found, reusing it: metrics-prometheus
+2026-12-13T00:57:51.812828972Z 2026-12-13 00:57:51,812 INFO  org.apache.flink.core.plugin.DefaultPluginManager            [] - Plugin loader with ID found, reusing it: external-resource-gpu
+2026-12-13T00:57:51.812840889Z 2026-12-13 00:57:51,812 INFO  org.apache.flink.core.plugin.DefaultPluginManager            [] - Plugin loader with ID found, reusing it: metrics-otel
+2026-12-13T00:57:51.812900347Z 2026-12-13 00:57:51,812 INFO  org.apache.flink.core.plugin.DefaultPluginManager            [] - Plugin loader with ID found, reusing it: metrics-graphite
+2026-12-13T00:57:51.813657347Z 2026-12-13 00:57:51,813 INFO  org.apache.flink.runtime.state.changelog.StateChangelogStorageLoader [] - StateChangelogStorageLoader initialized with shortcut names {memory,filesystem}.
+2026-12-13T00:57:51.826704930Z 2026-12-13 00:57:51,826 INFO  org.apache.flink.runtime.security.modules.HadoopModuleFactory [] - Cannot create Hadoop Security Module because Hadoop cannot be found in the Classpath.
+2026-12-13T00:57:51.838754389Z 2026-12-13 00:57:51,838 INFO  org.apache.flink.runtime.security.modules.JaasModule         [] - Jaas file will be created as /tmp/jaas-18244289790922934012.conf.
+2026-12-13T00:57:51.842043264Z 2026-12-13 00:57:51,841 INFO  org.apache.flink.runtime.security.contexts.HadoopSecurityContextFactory [] - Cannot install HadoopSecurityContext because Hadoop cannot be found in the Classpath.
+2026-12-13T00:57:51.996975180Z 2026-12-13 00:57:51,995 INFO  org.apache.flink.runtime.util.ZooKeeperUtils                 [] - Enforcing default ACL for ZK connections
+2026-12-13T00:57:51.996988222Z 2026-12-13 00:57:51,996 INFO  org.apache.flink.runtime.util.ZooKeeperUtils                 [] - Using '/flink/spike' as Zookeeper namespace.
+2026-12-13T00:57:52.034539389Z 2026-12-13 00:57:52,034 INFO  org.apache.flink.shaded.curator5.org.apache.curator.framework.imps.CuratorFrameworkImpl [] - Starting
+2026-12-13T00:57:52.036866889Z 2026-12-13 00:57:52,036 INFO  org.apache.flink.shaded.zookeeper3.org.apache.zookeeper.ZooKeeper [] - Client environment:zookeeper.version=3.7.2-c06c7c8a3e95779d4becb1938b378596e3b420d0, built on 2023-10-06 09:51 UTC
+2026-12-13T00:57:52.036881222Z 2026-12-13 00:57:52,036 INFO  org.apache.flink.shaded.zookeeper3.org.apache.zookeeper.ZooKeeper [] - Client environment:host.name=spike-231-1797123466-tm-1
+2026-12-13T00:57:52.036882722Z 2026-12-13 00:57:52,036 INFO  org.apache.flink.shaded.zookeeper3.org.apache.zookeeper.ZooKeeper [] - Client environment:java.version=17.0.21.1
+2026-12-13T00:57:52.036883847Z 2026-12-13 00:57:52,036 INFO  org.apache.flink.shaded.zookeeper3.org.apache.zookeeper.ZooKeeper [] - Client environment:java.vendor=Eclipse Adoptium
+2026-12-13T00:57:52.036884680Z 2026-12-13 00:57:52,036 INFO  org.apache.flink.shaded.zookeeper3.org.apache.zookeeper.ZooKeeper [] - Client environment:java.home=/opt/java/openjdk
+2026-12-13T00:57:52.037054930Z 2026-12-13 00:57:52,036 INFO  org.apache.flink.shaded.zookeeper3.org.apache.zookeeper.ZooKeeper [] - Client environment:java.class.path=/opt/flink/lib/00-patch.jar:/opt/flink/lib/flink-cep-2.3.1.jar:/opt/flink/lib/flink-connector-files-2.3.1.jar:/opt/flink/lib/flink-csv-2.3.1.jar:/opt/flink/lib/flink-json-2.3.1.jar:/opt/flink/lib/flink-scala_2.12-2.3.1.jar:/opt/flink/lib/flink-table-api-java-uber-2.3.1.jar:/opt/flink/lib/flink-table-planner-loader-2.3.1.jar:/opt/flink/lib/flink-table-runtime-2.3.1.jar:/opt/flink/lib/log4j-1.2-api-2.25.3.jar:/opt/flink/lib/log4j-api-2.25.3.jar:/opt/flink/lib/log4j-core-2.25.3.jar:/opt/flink/lib/log4j-layout-template-json-2.25.3.jar:/opt/flink/lib/log4j-slf4j-impl-2.25.3.jar:/opt/flink/lib/flink-dist-2.3.1.jar::::
+2026-12-13T00:57:52.037058264Z 2026-12-13 00:57:52,036 INFO  org.apache.flink.shaded.zookeeper3.org.apache.zookeeper.ZooKeeper [] - Client environment:java.library.path=/usr/java/packages/lib:/usr/lib64:/lib64:/lib:/usr/lib
+2026-12-13T00:57:52.037059680Z 2026-12-13 00:57:52,036 INFO  org.apache.flink.shaded.zookeeper3.org.apache.zookeeper.ZooKeeper [] - Client environment:java.io.tmpdir=/tmp
+2026-12-13T00:57:52.037060889Z 2026-12-13 00:57:52,036 INFO  org.apache.flink.shaded.zookeeper3.org.apache.zookeeper.ZooKeeper [] - Client environment:java.compiler=<NA>
+2026-12-13T00:57:52.037061680Z 2026-12-13 00:57:52,036 INFO  org.apache.flink.shaded.zookeeper3.org.apache.zookeeper.ZooKeeper [] - Client environment:os.name=Linux
+2026-12-13T00:57:52.037062347Z 2026-12-13 00:57:52,036 INFO  org.apache.flink.shaded.zookeeper3.org.apache.zookeeper.ZooKeeper [] - Client environment:os.arch=aarch64
+2026-12-13T00:57:52.037063014Z 2026-12-13 00:57:52,037 INFO  org.apache.flink.shaded.zookeeper3.org.apache.zookeeper.ZooKeeper [] - Client environment:os.version=7.0.14-linuxkit
+2026-12-13T00:57:52.037172889Z 2026-12-13 00:57:52,037 INFO  org.apache.flink.shaded.zookeeper3.org.apache.zookeeper.ZooKeeper [] - Client environment:user.name=flink
+2026-12-13T00:57:52.037178347Z 2026-12-13 00:57:52,037 INFO  org.apache.flink.shaded.zookeeper3.org.apache.zookeeper.ZooKeeper [] - Client environment:user.home=/opt/flink
+2026-12-13T00:57:52.037179139Z 2026-12-13 00:57:52,037 INFO  org.apache.flink.shaded.zookeeper3.org.apache.zookeeper.ZooKeeper [] - Client environment:user.dir=/opt/flink
+2026-12-13T00:57:52.037179930Z 2026-12-13 00:57:52,037 INFO  org.apache.flink.shaded.zookeeper3.org.apache.zookeeper.ZooKeeper [] - Client environment:os.memory.free=484MB
+2026-12-13T00:57:52.037303180Z 2026-12-13 00:57:52,037 INFO  org.apache.flink.shaded.zookeeper3.org.apache.zookeeper.ZooKeeper [] - Client environment:os.memory.max=512MB
+2026-12-13T00:57:52.037350264Z 2026-12-13 00:57:52,037 INFO  org.apache.flink.shaded.zookeeper3.org.apache.zookeeper.ZooKeeper [] - Client environment:os.memory.total=512MB
+2026-12-13T00:57:52.038939472Z 2026-12-13 00:57:52,038 INFO  org.apache.flink.shaded.zookeeper3.org.apache.zookeeper.ZooKeeper [] - Initiating client connection, connectString=spike-231-1797123466-zk:2181 sessionTimeout=6000 watcher=org.apache.flink.shaded.curator5.org.apache.curator.ConnectionState@544820b7
+2026-12-13T00:57:52.040893222Z 2026-12-13 00:57:52,040 INFO  org.apache.flink.shaded.zookeeper3.org.apache.zookeeper.common.X509Util [] - Setting -D jdk.tls.rejectClientInitiatedRenegotiation=true to disable client-initiated TLS renegotiation
+2026-12-13T00:57:52.043290472Z 2026-12-13 00:57:52,043 INFO  org.apache.flink.shaded.zookeeper3.org.apache.zookeeper.ClientCnxnSocket [] - jute.maxbuffer value is 1048575 Bytes
+2026-12-13T00:57:52.047319722Z 2026-12-13 00:57:52,047 INFO  org.apache.flink.shaded.zookeeper3.org.apache.zookeeper.ClientCnxn [] - zookeeper.request.timeout value is 0. feature enabled=false
+2026-12-13T00:57:52.052096139Z 2026-12-13 00:57:52,051 INFO  org.apache.flink.shaded.curator5.org.apache.curator.framework.imps.CuratorFrameworkImpl [] - Default schema
+2026-12-13T00:57:52.052545597Z 2026-12-13 00:57:52,051 WARN  org.apache.flink.shaded.zookeeper3.org.apache.zookeeper.ClientCnxn [] - SASL configuration failed. Will continue connection to Zookeeper server without SASL authentication, if Zookeeper server allows it.
+2026-12-13T00:57:52.052553639Z javax.security.auth.login.LoginException: No JAAS configuration section named 'Client' was found in specified JAAS configuration file: '/tmp/jaas-18244289790922934012.conf'.
+2026-12-13T00:57:52.052555097Z 	at org.apache.flink.shaded.zookeeper3.org.apache.zookeeper.client.ZooKeeperSaslClient.<init>(ZooKeeperSaslClient.java:189)
+2026-12-13T00:57:52.052556264Z 	at org.apache.flink.shaded.zookeeper3.org.apache.zookeeper.ClientCnxn$SendThread.startConnect(ClientCnxn.java:1157)
+2026-12-13T00:57:52.052571597Z 	at org.apache.flink.shaded.zookeeper3.org.apache.zookeeper.ClientCnxn$SendThread.run(ClientCnxn.java:1207)
+2026-12-13T00:57:52.055280305Z 2026-12-13 00:57:52,055 INFO  org.apache.flink.shaded.zookeeper3.org.apache.zookeeper.ClientCnxn [] - Opening socket connection to server spike-231-1797123466-zk/172.20.0.2:2181.
+2026-12-13T00:57:52.055379889Z 2026-12-13 00:57:52,055 ERROR org.apache.flink.shaded.curator5.org.apache.curator.ConnectionState [] - Authentication failed
+2026-12-13T00:57:52.060125972Z 2026-12-13 00:57:52,059 INFO  org.apache.flink.shaded.zookeeper3.org.apache.zookeeper.ClientCnxn [] - Socket connection established, initiating session, client: /172.20.0.4:36292, server: spike-231-1797123466-zk/172.20.0.2:2181
+2026-12-13T00:57:52.073051180Z 2026-12-13 00:57:52,072 INFO  org.apache.flink.shaded.zookeeper3.org.apache.zookeeper.ClientCnxn [] - Session establishment complete on server spike-231-1797123466-zk/172.20.0.2:2181, session id = 0x1005e33c6df0000, negotiated timeout = 6000
+2026-12-13T00:57:52.074007972Z 2026-12-13 00:57:52,073 INFO  org.apache.flink.shaded.curator5.org.apache.curator.framework.state.ConnectionStateManager [] - State change: CONNECTED
+2026-12-13T00:57:52.080377805Z 2026-12-13 00:57:52,080 INFO  org.apache.flink.shaded.curator5.org.apache.curator.framework.imps.EnsembleTracker [] - New config event received: {}
+2026-12-13T00:57:52.080440305Z 2026-12-13 00:57:52,080 INFO  org.apache.flink.shaded.curator5.org.apache.curator.framework.imps.EnsembleTracker [] - New config event received: {}
+2026-12-13T00:57:52.199296666Z 2026-12-13 00:57:52,198 INFO  org.apache.flink.runtime.leaderretrieval.DefaultLeaderRetrievalService [] - Starting DefaultLeaderRetrievalService with ZookeeperLeaderRetrievalDriver{connectionInformationPath='/leader/resource_manager/connection_info'}.
+2026-12-13T00:57:52.199479958Z 2026-12-13 00:57:52,199 INFO  org.apache.flink.runtime.util.LeaderRetrievalUtils           [] - Trying to select the network interface and address to use by connecting to the leading JobManager.
+2026-12-13T00:57:52.199483291Z 2026-12-13 00:57:52,199 INFO  org.apache.flink.runtime.util.LeaderRetrievalUtils           [] - TaskManager will try to connect for PT10S before falling back to heuristics
+2026-12-13T00:57:53.388491375Z 2026-12-13 00:57:53,388 INFO  org.apache.flink.runtime.net.ConnectionUtils                 [] - Trying to connect to address spike-231-1797123466-jm-1/172.20.0.3:43631
+2026-12-13T00:57:53.390599875Z 2026-12-13 00:57:53,390 INFO  org.apache.flink.runtime.leaderretrieval.DefaultLeaderRetrievalService [] - Stopping DefaultLeaderRetrievalService.
+2026-12-13T00:57:53.390618167Z 2026-12-13 00:57:53,390 INFO  org.apache.flink.runtime.leaderretrieval.ZooKeeperLeaderRetrievalDriver [] - Closing ZookeeperLeaderRetrievalDriver{connectionInformationPath='/leader/resource_manager/connection_info'}.
+2026-12-13T00:57:53.392172792Z 2026-12-13 00:57:53,392 INFO  org.apache.flink.runtime.taskexecutor.TaskManagerRunner      [] - TaskManager will use hostname/address 'spike-231-1797123466-tm-1' (172.20.0.4) for communication.
+2026-12-13T00:57:53.416914208Z 2026-12-13 00:57:53,416 INFO  org.apache.flink.runtime.rpc.pekko.PekkoRpcServiceUtils      [] - Trying to start actor system, external address 172.20.0.4:0, bind address 0.0.0.0:0.
+2026-12-13T00:57:53.606810334Z 2026-12-13 00:57:53,606 INFO  org.apache.pekko.event.slf4j.Slf4jLogger                     [] - Slf4jLogger started
+2026-12-13T00:57:53.619905167Z 2026-12-13 00:57:53,619 INFO  org.apache.pekko.remote.RemoteActorRefProvider               [] - Pekko Cluster not in use - enabling unsafe features anyway because `pekko.remote.use-unsafe-remote-features-outside-cluster` has been enabled.
+2026-12-13T00:57:53.620046959Z 2026-12-13 00:57:53,619 INFO  org.apache.pekko.remote.Remoting                             [] - Starting remoting
+2026-12-13T00:57:53.732538292Z 2026-12-13 00:57:53,732 INFO  org.apache.pekko.remote.Remoting                             [] - Remoting started; listening on addresses :[pekko.tcp://flink@172.20.0.4:39291]
+2026-12-13T00:57:53.788901084Z 2026-12-13 00:57:53,788 INFO  org.apache.flink.runtime.rpc.pekko.PekkoRpcServiceUtils      [] - Actor system started at pekko.tcp://flink@172.20.0.4:39291
+2026-12-13T00:57:53.799134375Z 2026-12-13 00:57:53,798 INFO  org.apache.flink.runtime.taskexecutor.TaskManagerRunner      [] - Using working directory: WorkingDirectory(/tmp/tm_172.20.0.4:39291-2d98eb)
+2026-12-13T00:57:53.806631792Z 2026-12-13 00:57:53,806 INFO  org.apache.flink.runtime.metrics.MetricRegistryImpl          [] - No metrics reporter configured, no metrics will be exposed/reported.
+2026-12-13T00:57:53.806651084Z 2026-12-13 00:57:53,806 INFO  org.apache.flink.runtime.metrics.MetricRegistryImpl          [] - No trace reporter configured, no traces will be exposed/reported.
+2026-12-13T00:57:53.806712500Z 2026-12-13 00:57:53,806 INFO  org.apache.flink.runtime.metrics.MetricRegistryImpl          [] - No event reporter configured, no events will be exposed/reported.
+2026-12-13T00:57:53.809096417Z 2026-12-13 00:57:53,808 INFO  org.apache.flink.runtime.rpc.pekko.PekkoRpcServiceUtils      [] - Trying to start actor system, external address 172.20.0.4:0, bind address 0.0.0.0:0.
+2026-12-13T00:57:53.818042584Z 2026-12-13 00:57:53,817 INFO  org.apache.pekko.event.slf4j.Slf4jLogger                     [] - Slf4jLogger started
+2026-12-13T00:57:53.819564959Z 2026-12-13 00:57:53,819 INFO  org.apache.pekko.remote.RemoteActorRefProvider               [] - Pekko Cluster not in use - enabling unsafe features anyway because `pekko.remote.use-unsafe-remote-features-outside-cluster` has been enabled.
+2026-12-13T00:57:53.819680834Z 2026-12-13 00:57:53,819 INFO  org.apache.pekko.remote.Remoting                             [] - Starting remoting
+2026-12-13T00:57:53.824347625Z 2026-12-13 00:57:53,824 INFO  org.apache.pekko.remote.Remoting                             [] - Remoting started; listening on addresses :[pekko.tcp://flink-metrics@172.20.0.4:42189]
+2026-12-13T00:57:53.828156667Z 2026-12-13 00:57:53,827 INFO  org.apache.flink.runtime.rpc.pekko.PekkoRpcServiceUtils      [] - Actor system started at pekko.tcp://flink-metrics@172.20.0.4:42189
+2026-12-13T00:57:53.835809167Z 2026-12-13 00:57:53,835 INFO  org.apache.flink.runtime.rpc.pekko.PekkoRpcService           [] - Starting RPC endpoint for org.apache.flink.runtime.metrics.dump.MetricQueryService at pekko://flink-metrics/user/rpc/MetricQueryService_172.20.0.4:39291-2d98eb .
+2026-12-13T00:57:53.842637417Z 2026-12-13 00:57:53,842 INFO  org.apache.flink.runtime.blob.PermanentBlobCache             [] - Created BLOB cache storage directory /tmp/tm_172.20.0.4:39291-2d98eb/blobStorage
+2026-12-13T00:57:53.844846292Z 2026-12-13 00:57:53,844 INFO  org.apache.flink.runtime.blob.TransientBlobCache             [] - Created BLOB cache storage directory /tmp/tm_172.20.0.4:39291-2d98eb/blobStorage
+2026-12-13T00:57:53.846381584Z 2026-12-13 00:57:53,846 INFO  org.apache.flink.runtime.externalresource.ExternalResourceUtils [] - Enabled external resources: []
+2026-12-13T00:57:53.846583167Z 2026-12-13 00:57:53,846 INFO  org.apache.flink.runtime.security.token.DelegationTokenReceiverRepository [] - Loading delegation token receivers
+2026-12-13T00:57:53.848297500Z 2026-12-13 00:57:53,848 INFO  org.apache.flink.runtime.security.token.DelegationTokenReceiverRepository [] - Delegation token receiver hadoopfs loaded and initialized
+2026-12-13T00:57:53.848518709Z 2026-12-13 00:57:53,848 INFO  org.apache.flink.runtime.security.token.DelegationTokenReceiverRepository [] - Delegation token receiver hbase loaded and initialized
+2026-12-13T00:57:53.848586792Z 2026-12-13 00:57:53,848 INFO  org.apache.flink.core.plugin.DefaultPluginManager            [] - Plugin loader with ID found, reusing it: metrics-jmx
+2026-12-13T00:57:53.848593292Z 2026-12-13 00:57:53,848 INFO  org.apache.flink.core.plugin.DefaultPluginManager            [] - Plugin loader with ID found, reusing it: metrics-datadog
+2026-12-13T00:57:53.848660917Z 2026-12-13 00:57:53,848 INFO  org.apache.flink.core.plugin.DefaultPluginManager            [] - Plugin loader with ID found, reusing it: metrics-slf4j
+2026-12-13T00:57:53.848663209Z 2026-12-13 00:57:53,848 INFO  org.apache.flink.core.plugin.DefaultPluginManager            [] - Plugin loader with ID found, reusing it: metrics-influx
+2026-12-13T00:57:53.848670959Z 2026-12-13 00:57:53,848 INFO  org.apache.flink.core.plugin.DefaultPluginManager            [] - Plugin loader with ID found, reusing it: metrics-statsd
+2026-12-13T00:57:53.848724042Z 2026-12-13 00:57:53,848 INFO  org.apache.flink.core.plugin.DefaultPluginManager            [] - Plugin loader with ID found, reusing it: metrics-prometheus
+2026-12-13T00:57:53.848787209Z 2026-12-13 00:57:53,848 INFO  org.apache.flink.core.plugin.DefaultPluginManager            [] - Plugin loader with ID found, reusing it: external-resource-gpu
+2026-12-13T00:57:53.848789417Z 2026-12-13 00:57:53,848 INFO  org.apache.flink.core.plugin.DefaultPluginManager            [] - Plugin loader with ID found, reusing it: metrics-otel
+2026-12-13T00:57:53.848845500Z 2026-12-13 00:57:53,848 INFO  org.apache.flink.core.plugin.DefaultPluginManager            [] - Plugin loader with ID found, reusing it: metrics-graphite
+2026-12-13T00:57:53.849312750Z 2026-12-13 00:57:53,849 INFO  org.apache.flink.runtime.security.token.DelegationTokenReceiverRepository [] - Delegation token receivers loaded successfully
+2026-12-13T00:57:53.849380917Z 2026-12-13 00:57:53,849 INFO  org.apache.flink.runtime.taskexecutor.TaskManagerRunner      [] - Starting TaskManager with ResourceID: 172.20.0.4:39291-2d98eb
+2026-12-13T00:57:53.910002542Z 2026-12-13 00:57:53,909 INFO  org.apache.flink.runtime.taskexecutor.TaskManagerServices    [] - Temporary file directory '/tmp': total 910 GB, usable 854 GB (93.85% usable)
+2026-12-13T00:57:53.911912584Z 2026-12-13 00:57:53,911 INFO  org.apache.flink.runtime.io.disk.iomanager.IOManager         [] - Created a new FileChannelManager for spilling of task related data to disk (joins, sorting, ...). Used directories:
+2026-12-13T00:57:53.911954834Z 	/tmp/flink-io-16e47995-1a4e-4c09-b7cd-0a735cb177c6
+2026-12-13T00:57:53.916231917Z 2026-12-13 00:57:53,915 INFO  org.apache.flink.runtime.io.network.netty.NettyConfig        [] - NettyConfig [server address: /0.0.0.0, server port range: 0, ssl enabled: false, memory segment size (bytes): 32768, number of server threads: 4 (manual), number of client threads: 4 (manual), server connect backlog: 0 (use Netty's default), client connect timeout (sec): 120, send/receive buffer size (bytes): 0 (use Netty's default)]
+2026-12-13T00:57:53.937921917Z 2026-12-13 00:57:53,937 INFO  org.apache.flink.runtime.io.network.NettyShuffleServiceFactory [] - Created a new FileChannelManager for storing result partitions of BLOCKING shuffles. Used directories:
+2026-12-13T00:57:53.937938500Z 	/tmp/flink-netty-shuffle-5822529c-813c-4be3-aa98-70d6222dc59c
+2026-12-13T00:57:53.982685542Z 2026-12-13 00:57:53,982 INFO  org.apache.flink.runtime.io.network.buffer.NetworkBufferPool [] - Allocated 128 MB for network buffer pool (number of memory segments: 4096, bytes per segment: 32768).
+2026-12-13T00:57:53.988648834Z 2026-12-13 00:57:53,988 INFO  org.apache.flink.runtime.io.network.NettyShuffleEnvironment  [] - Starting the network environment and its components.
+2026-12-13T00:57:54.033374167Z 2026-12-13 00:57:54,032 INFO  org.apache.flink.runtime.io.network.netty.NettyClient        [] - Transport type 'auto': using EPOLL.
+2026-12-13T00:57:54.036903125Z 2026-12-13 00:57:54,036 INFO  org.apache.flink.runtime.io.network.netty.NettyClient        [] - Successful initialization (took 47 ms).
+2026-12-13T00:57:54.042492459Z 2026-12-13 00:57:54,042 INFO  org.apache.flink.runtime.io.network.netty.NettyServer        [] - Transport type 'auto': using EPOLL.
+2026-12-13T00:57:54.069613250Z 2026-12-13 00:57:54,069 INFO  org.apache.flink.runtime.io.network.netty.NettyServer        [] - Successful initialization (took 31 ms). Listening on SocketAddress /[0:0:0:0:0:0:0:0]:42091.
+2026-12-13T00:57:54.069633125Z 2026-12-13 00:57:54,069 INFO  org.apache.flink.runtime.taskexecutor.TaskManagerServices    [] - TaskManager data connection initialized successfully; listening internally on port: 42091
+2026-12-13T00:57:54.070611084Z 2026-12-13 00:57:54,070 INFO  org.apache.flink.runtime.taskexecutor.KvStateService         [] - Starting the kvState service and its components.
+2026-12-13T00:57:54.093148875Z 2026-12-13 00:57:54,092 INFO  org.apache.flink.runtime.rpc.pekko.PekkoRpcService           [] - Starting RPC endpoint for org.apache.flink.runtime.taskexecutor.TaskExecutor at pekko://flink/user/rpc/taskmanager_0 .
+2026-12-13T00:57:54.103931417Z 2026-12-13 00:57:54,103 INFO  org.apache.flink.runtime.leaderretrieval.DefaultLeaderRetrievalService [] - Starting DefaultLeaderRetrievalService with ZookeeperLeaderRetrievalDriver{connectionInformationPath='/leader/resource_manager/connection_info'}.
+2026-12-13T00:57:54.104337959Z 2026-12-13 00:57:54,104 INFO  org.apache.flink.runtime.taskexecutor.DefaultJobLeaderService [] - Start job leader service.
+2026-12-13T00:57:54.105294084Z 2026-12-13 00:57:54,105 INFO  org.apache.flink.runtime.filecache.FileCache                 [] - User file cache uses directory /tmp/flink-dist-cache-b1332e1e-6b37-4b8f-917c-a204298417db
+2026-12-13T00:57:54.106545500Z 2026-12-13 00:57:54,106 INFO  org.apache.flink.runtime.taskexecutor.TaskExecutor           [] - Connecting to ResourceManager pekko.tcp://flink@spike-231-1797123466-jm-1:43631/user/rpc/resourcemanager_0(90e892d4178c837df627e4d2eb814283).
+2026-12-13T00:57:54.261633667Z 2026-12-13 00:57:54,261 INFO  org.apache.flink.runtime.taskexecutor.TaskExecutor           [] - Resolved ResourceManager address, beginning registration
+2026-12-13T00:57:54.310371334Z 2026-12-13 00:57:54,310 INFO  org.apache.flink.runtime.taskexecutor.TaskExecutor           [] - Successful registration at resource manager pekko.tcp://flink@spike-231-1797123466-jm-1:43631/user/rpc/resourcemanager_0 under registration id 87c9c6f80a56b4a7b2439c8202443746.
+2026-12-13T00:57:55.365789584Z 2026-12-13 00:57:55
+2026-12-13T00:57:55.365806834Z Full thread dump OpenJDK 64-Bit Server VM (17.0.21.1+2 mixed mode, sharing):
+2026-12-13T00:57:55.365808001Z 
+2026-12-13T00:57:55.365808668Z Threads class SMR info:
+2026-12-13T00:57:55.365809376Z _java_thread_list=0x0000ffff77893140, length=48, elements={
+2026-12-13T00:57:55.365810293Z 0x0000ffffa01a0600, 0x0000ffffa01a2400, 0x0000ffffa01a2a00, 0x0000ffffa01a3c00,
+2026-12-13T00:57:55.365810959Z 0x0000ffffa01a4200, 0x0000ffffa01a4800, 0x0000ffffa01a4e00, 0x0000ffffa01a5400,
+2026-12-13T00:57:55.365811584Z 0x0000ffffa01a5a00, 0x0000ffffa01a6000, 0x0000ffffa01a6600, 0x0000ffffa01a7e00,
+2026-12-13T00:57:55.365820209Z 0x0000ffffa01a8400, 0x0000ffffa01a8a00, 0x0000ffffa01a9000, 0x0000ffffa01a9600,
+2026-12-13T00:57:55.365820876Z 0x0000ffffa01a9c00, 0x0000ffffa01af600, 0x0000ffffa01b5000, 0x0000ffff69191800,
+2026-12-13T00:57:55.365821668Z 0x0000ffff69191e00, 0x0000ffff69192400, 0x0000ffff69192a00, 0x0000ffffa01c0400,
+2026-12-13T00:57:55.365822376Z 0x0000ffffa01c0a00, 0x0000ffff683c0600, 0x0000ffffa01b8c00, 0x0000ffffa01b9200,
+2026-12-13T00:57:55.365823001Z 0x0000ffff842b0000, 0x0000ffff6c150000, 0x0000ffff842b0600, 0x0000ffff842b0c00,
+2026-12-13T00:57:55.365823626Z 0x0000ffff842b1200, 0x0000ffff7d130000, 0x0000ffff842b1800, 0x0000ffff842b1e00,
+2026-12-13T00:57:55.365824293Z 0x0000ffff783fd800, 0x0000ffffa01b9800, 0x0000ffffa01b9e00, 0x0000ffffa01ba400,
+2026-12-13T00:57:55.365824959Z 0x0000ffffa01baa00, 0x0000ffffa01bb000, 0x0000ffffa01bbc00, 0x0000ffffa01c1000,
+2026-12-13T00:57:55.365825584Z 0x0000ffffa01bc800, 0x0000ffffa19a5e00, 0x0000ffff67950000, 0x0000ffff55930000
+2026-12-13T00:57:55.365826209Z }
+2026-12-13T00:57:55.365826918Z 
+2026-12-13T00:57:55.365827751Z "main" #1 prio=5 os_prio=0 cpu=1285.34ms elapsed=3.94s tid=0x0000ffffa01a0600 nid=0x296 waiting on condition  [0x0000ffffa064d000]
+2026-12-13T00:57:55.365828709Z    java.lang.Thread.State: WAITING (parking)
+2026-12-13T00:57:55.365829918Z 	at jdk.internal.misc.Unsafe.park(java.base@17.0.21.1/Native Method)
+2026-12-13T00:57:55.365830668Z 	- parking to wait for  <0x00000000fdc4f728> (a java.util.concurrent.CompletableFuture$Signaller)
+2026-12-13T00:57:55.365833418Z 	at java.util.concurrent.locks.LockSupport.park(java.base@17.0.21.1/Unknown Source)
+2026-12-13T00:57:55.365834459Z 	at java.util.concurrent.CompletableFuture$Signaller.block(java.base@17.0.21.1/Unknown Source)
+2026-12-13T00:57:55.365838668Z 	at java.util.concurrent.ForkJoinPool.unmanagedBlock(java.base@17.0.21.1/Unknown Source)
+2026-12-13T00:57:55.365839334Z 	at java.util.concurrent.ForkJoinPool.managedBlock(java.base@17.0.21.1/Unknown Source)
+2026-12-13T00:57:55.365840126Z 	at java.util.concurrent.CompletableFuture.waitingGet(java.base@17.0.21.1/Unknown Source)
+2026-12-13T00:57:55.365841793Z 	at java.util.concurrent.CompletableFuture.get(java.base@17.0.21.1/Unknown Source)
+2026-12-13T00:57:55.365842459Z 	at org.apache.flink.runtime.taskexecutor.TaskManagerRunner.runTaskManager(TaskManagerRunner.java:508)
+2026-12-13T00:57:55.365843251Z 	at org.apache.flink.runtime.taskexecutor.TaskManagerRunner.lambda$runTaskManagerProcessSecurely$5(TaskManagerRunner.java:546)
+2026-12-13T00:57:55.365844251Z 	at org.apache.flink.runtime.taskexecutor.TaskManagerRunner$$Lambda$190/0x00000003011508b0.call(Unknown Source)
+2026-12-13T00:57:55.365845043Z 	at org.apache.flink.runtime.security.contexts.NoOpSecurityContext.runSecured(NoOpSecurityContext.java:28)
+2026-12-13T00:57:55.365845709Z 	at org.apache.flink.runtime.taskexecutor.TaskManagerRunner.runTaskManagerProcessSecurely(TaskManagerRunner.java:546)
+2026-12-13T00:57:55.365846501Z 	at org.apache.flink.runtime.taskexecutor.TaskManagerRunner.runTaskManagerProcessSecurely(TaskManagerRunner.java:526)
+2026-12-13T00:57:55.365847126Z 	at org.apache.flink.runtime.taskexecutor.TaskManagerRunner.main(TaskManagerRunner.java:484)
+2026-12-13T00:57:55.365847834Z 
+2026-12-13T00:57:55.365848584Z "Reference Handler" #2 daemon prio=10 os_prio=0 cpu=0.62ms elapsed=3.93s tid=0x0000ffffa01a2400 nid=0x29d waiting on condition  [0x0000ffff7f7fd000]
+2026-12-13T00:57:55.365849751Z    java.lang.Thread.State: RUNNABLE
+2026-12-13T00:57:55.365850418Z 	at java.lang.ref.Reference.waitForReferencePendingList(java.base@17.0.21.1/Native Method)
+2026-12-13T00:57:55.365851168Z 	at java.lang.ref.Reference.processPendingReferences(java.base@17.0.21.1/Unknown Source)
+2026-12-13T00:57:55.365851834Z 	at java.lang.ref.Reference$ReferenceHandler.run(java.base@17.0.21.1/Unknown Source)
+2026-12-13T00:57:55.365852459Z 
+2026-12-13T00:57:55.365853084Z "Finalizer" #3 daemon prio=8 os_prio=0 cpu=0.20ms elapsed=3.93s tid=0x0000ffffa01a2a00 nid=0x29e in Object.wait()  [0x0000ffff7effd000]
+2026-12-13T00:57:55.365853834Z    java.lang.Thread.State: WAITING (on object monitor)
+2026-12-13T00:57:55.365856209Z 	at java.lang.Object.wait(java.base@17.0.21.1/Native Method)
+2026-12-13T00:57:55.365858376Z 	- waiting on <0x00000000e0703d08> (a java.lang.ref.ReferenceQueue$Lock)
+2026-12-13T00:57:55.365873793Z 	at java.lang.ref.ReferenceQueue.remove(java.base@17.0.21.1/Unknown Source)
+2026-12-13T00:57:55.365876334Z 	- locked <0x00000000e0703d08> (a java.lang.ref.ReferenceQueue$Lock)
+2026-12-13T00:57:55.365877126Z 	at java.lang.ref.ReferenceQueue.remove(java.base@17.0.21.1/Unknown Source)
+2026-12-13T00:57:55.365877751Z 	at java.lang.ref.Finalizer$FinalizerThread.run(java.base@17.0.21.1/Unknown Source)
+2026-12-13T00:57:55.365878376Z 
+2026-12-13T00:57:55.365879126Z "Signal Dispatcher" #4 daemon prio=9 os_prio=0 cpu=0.20ms elapsed=3.93s tid=0x0000ffffa01a3c00 nid=0x29f waiting on condition  [0x0000000000000000]
+2026-12-13T00:57:55.365879793Z    java.lang.Thread.State: RUNNABLE
+2026-12-13T00:57:55.365880543Z 
+2026-12-13T00:57:55.365881168Z "Service Thread" #5 daemon prio=9 os_prio=0 cpu=0.24ms elapsed=3.93s tid=0x0000ffffa01a4200 nid=0x2a0 runnable  [0x0000000000000000]
+2026-12-13T00:57:55.365881834Z    java.lang.Thread.State: RUNNABLE
+2026-12-13T00:57:55.365882418Z 
+2026-12-13T00:57:55.365940626Z "Monitor Deflation Thread" #6 daemon prio=9 os_prio=0 cpu=0.63ms elapsed=3.93s tid=0x0000ffffa01a4800 nid=0x2a1 runnable  [0x0000000000000000]
+2026-12-13T00:57:55.365948084Z    java.lang.Thread.State: RUNNABLE
+2026-12-13T00:57:55.365949251Z 
+2026-12-13T00:57:55.365950043Z "C2 CompilerThread0" #7 daemon prio=9 os_prio=0 cpu=560.69ms elapsed=3.93s tid=0x0000ffffa01a4e00 nid=0x2a2 waiting on condition  [0x0000000000000000]
+2026-12-13T00:57:55.365951084Z    java.lang.Thread.State: RUNNABLE
+2026-12-13T00:57:55.365951959Z    No compile task
+2026-12-13T00:57:55.365953001Z 
+2026-12-13T00:57:55.365953751Z "C1 CompilerThread0" #10 daemon prio=9 os_prio=0 cpu=455.05ms elapsed=3.93s tid=0x0000ffffa01a5400 nid=0x2a3 waiting on condition  [0x0000000000000000]
+2026-12-13T00:57:55.365954543Z    java.lang.Thread.State: RUNNABLE
+2026-12-13T00:57:55.365955168Z    No compile task
+2026-12-13T00:57:55.365955834Z 
+2026-12-13T00:57:55.365956584Z "Sweeper thread" #11 daemon prio=9 os_prio=0 cpu=3.02ms elapsed=3.93s tid=0x0000ffffa01a5a00 nid=0x2a4 runnable  [0x0000000000000000]
+2026-12-13T00:57:55.365957251Z    java.lang.Thread.State: RUNNABLE
+2026-12-13T00:57:55.365957876Z 
+2026-12-13T00:57:55.365966626Z "Common-Cleaner" #12 daemon prio=8 os_prio=0 cpu=0.78ms elapsed=3.92s tid=0x0000ffffa01a6000 nid=0x2a5 in Object.wait()  [0x0000ffff7ad7d000]
+2026-12-13T00:57:55.365970834Z    java.lang.Thread.State: TIMED_WAITING (on object monitor)
+2026-12-13T00:57:55.365971918Z 	at java.lang.Object.wait(java.base@17.0.21.1/Native Method)
+2026-12-13T00:57:55.365972751Z 	- waiting on <0x00000000e07036c8> (a java.lang.ref.ReferenceQueue$Lock)
+2026-12-13T00:57:55.365973584Z 	at java.lang.ref.ReferenceQueue.remove(java.base@17.0.21.1/Unknown Source)
+2026-12-13T00:57:55.365974418Z 	- locked <0x00000000e07036c8> (a java.lang.ref.ReferenceQueue$Lock)
+2026-12-13T00:57:55.365975168Z 	at jdk.internal.ref.CleanerImpl.run(java.base@17.0.21.1/Unknown Source)
+2026-12-13T00:57:55.365975793Z 	at java.lang.Thread.run(java.base@17.0.21.1/Unknown Source)
+2026-12-13T00:57:55.365976501Z 	at jdk.internal.misc.InnocuousThread.run(java.base@17.0.21.1/Unknown Source)
+2026-12-13T00:57:55.365985126Z 
+2026-12-13T00:57:55.365985876Z "Notification Thread" #13 daemon prio=9 os_prio=0 cpu=0.15ms elapsed=3.92s tid=0x0000ffffa01a6600 nid=0x2a6 runnable  [0x0000000000000000]
+2026-12-13T00:57:55.365986709Z    java.lang.Thread.State: RUNNABLE
+2026-12-13T00:57:55.365990376Z 
+2026-12-13T00:57:55.365998459Z "Log4j2-TF-3-Scheduled-1" #15 daemon prio=5 os_prio=0 cpu=0.29ms elapsed=3.68s tid=0x0000ffffa01a7e00 nid=0x2a9 waiting on condition  [0x0000ffff767fd000]
+2026-12-13T00:57:55.365999459Z    java.lang.Thread.State: TIMED_WAITING (parking)
+2026-12-13T00:57:55.366001626Z 	at jdk.internal.misc.Unsafe.park(java.base@17.0.21.1/Native Method)
+2026-12-13T00:57:55.366002501Z 	- parking to wait for  <0x00000000e0703890> (a java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject)
+2026-12-13T00:57:55.366007209Z 	at java.util.concurrent.locks.LockSupport.parkNanos(java.base@17.0.21.1/Unknown Source)
+2026-12-13T00:57:55.366008376Z 	at java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject.awaitNanos(java.base@17.0.21.1/Unknown Source)
+2026-12-13T00:57:55.366086918Z 	at java.util.concurrent.ScheduledThreadPoolExecutor$DelayedWorkQueue.take(java.base@17.0.21.1/Unknown Source)
+2026-12-13T00:57:55.366090709Z 	at java.util.concurrent.ScheduledThreadPoolExecutor$DelayedWorkQueue.take(java.base@17.0.21.1/Unknown Source)
+2026-12-13T00:57:55.366091543Z 	at java.util.concurrent.ThreadPoolExecutor.getTask(java.base@17.0.21.1/Unknown Source)
+2026-12-13T00:57:55.366092293Z 	at java.util.concurrent.ThreadPoolExecutor.runWorker(java.base@17.0.21.1/Unknown Source)
+2026-12-13T00:57:55.366092959Z 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(java.base@17.0.21.1/Unknown Source)
+2026-12-13T00:57:55.366093626Z 	at java.lang.Thread.run(java.base@17.0.21.1/Unknown Source)
+2026-12-13T00:57:55.366094293Z 
+2026-12-13T00:57:55.366095043Z "Curator-ConnectionStateManager-0" #20 daemon prio=5 os_prio=0 cpu=1.18ms elapsed=3.33s tid=0x0000ffffa01a8400 nid=0x2b2 waiting on condition  [0x0000ffff719fd000]
+2026-12-13T00:57:55.366095918Z    java.lang.Thread.State: TIMED_WAITING (parking)
+2026-12-13T00:57:55.366096584Z 	at jdk.internal.misc.Unsafe.park(java.base@17.0.21.1/Native Method)
+2026-12-13T00:57:55.366097334Z 	- parking to wait for  <0x00000000fc40d158> (a java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject)
+2026-12-13T00:57:55.366098043Z 	at java.util.concurrent.locks.LockSupport.parkNanos(java.base@17.0.21.1/Unknown Source)
+2026-12-13T00:57:55.366098709Z 	at java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject.awaitNanos(java.base@17.0.21.1/Unknown Source)
+2026-12-13T00:57:55.366099334Z 	at java.util.concurrent.ArrayBlockingQueue.poll(java.base@17.0.21.1/Unknown Source)
+2026-12-13T00:57:55.366100001Z 	at org.apache.flink.shaded.curator5.org.apache.curator.framework.state.ConnectionStateManager.processEvents(ConnectionStateManager.java:246)
+2026-12-13T00:57:55.366100793Z 	at org.apache.flink.shaded.curator5.org.apache.curator.framework.state.ConnectionStateManager.lambda$start$0(ConnectionStateManager.java:127)
+2026-12-13T00:57:55.366101459Z 	at org.apache.flink.shaded.curator5.org.apache.curator.framework.state.ConnectionStateManager$$Lambda$220/0x00000003011a6440.call(Unknown Source)
+2026-12-13T00:57:55.366102209Z 	at java.util.concurrent.FutureTask.run(java.base@17.0.21.1/Unknown Source)
+2026-12-13T00:57:55.366102876Z 	at java.util.concurrent.ThreadPoolExecutor.runWorker(java.base@17.0.21.1/Unknown Source)
+2026-12-13T00:57:55.366103501Z 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(java.base@17.0.21.1/Unknown Source)
+2026-12-13T00:57:55.366104168Z 	at java.lang.Thread.run(java.base@17.0.21.1/Unknown Source)
+2026-12-13T00:57:55.366104793Z 
+2026-12-13T00:57:55.366105709Z "main-SendThread(spike-231-1797123466-zk:2181)" #21 daemon prio=5 os_prio=0 cpu=18.28ms elapsed=3.32s tid=0x0000ffffa01a8a00 nid=0x2b3 runnable  [0x0000ffff711fd000]
+2026-12-13T00:57:55.366106334Z    java.lang.Thread.State: RUNNABLE
+2026-12-13T00:57:55.366107168Z 	at sun.nio.ch.EPoll.wait(java.base@17.0.21.1/Native Method)
+2026-12-13T00:57:55.366107834Z 	at sun.nio.ch.EPollSelectorImpl.doSelect(java.base@17.0.21.1/Unknown Source)
+2026-12-13T00:57:55.366108459Z 	at sun.nio.ch.SelectorImpl.lockAndDoSelect(java.base@17.0.21.1/Unknown Source)
+2026-12-13T00:57:55.366109126Z 	- locked <0x00000000fc41a348> (a sun.nio.ch.Util$2)
+2026-12-13T00:57:55.366109751Z 	- locked <0x00000000fc41a2f8> (a sun.nio.ch.EPollSelectorImpl)
+2026-12-13T00:57:55.366110376Z 	at sun.nio.ch.SelectorImpl.select(java.base@17.0.21.1/Unknown Source)
+2026-12-13T00:57:55.366122376Z 	at org.apache.flink.shaded.zookeeper3.org.apache.zookeeper.ClientCnxnSocketNIO.doTransport(ClientCnxnSocketNIO.java:332)
+2026-12-13T00:57:55.366123418Z 	at org.apache.flink.shaded.zookeeper3.org.apache.zookeeper.ClientCnxn$SendThread.run(ClientCnxn.java:1289)
+2026-12-13T00:57:55.366124126Z 
+2026-12-13T00:57:55.366124751Z "main-EventThread" #22 daemon prio=5 os_prio=0 cpu=14.56ms elapsed=3.32s tid=0x0000ffffa01a9000 nid=0x2b4 waiting on condition  [0x0000ffff709fd000]
+2026-12-13T00:57:55.366125418Z    java.lang.Thread.State: WAITING (parking)
+2026-12-13T00:57:55.366126168Z 	at jdk.internal.misc.Unsafe.park(java.base@17.0.21.1/Native Method)
+2026-12-13T00:57:55.366130668Z 	- parking to wait for  <0x00000000fc4271e0> (a java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject)
+2026-12-13T00:57:55.366131334Z 	at java.util.concurrent.locks.LockSupport.park(java.base@17.0.21.1/Unknown Source)
+2026-12-13T00:57:55.366154793Z 	at java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionNode.block(java.base@17.0.21.1/Unknown Source)
+2026-12-13T00:57:55.366159209Z 	at java.util.concurrent.ForkJoinPool.unmanagedBlock(java.base@17.0.21.1/Unknown Source)
+2026-12-13T00:57:55.366160376Z 	at java.util.concurrent.ForkJoinPool.managedBlock(java.base@17.0.21.1/Unknown Source)
+2026-12-13T00:57:55.366161376Z 	at java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject.await(java.base@17.0.21.1/Unknown Source)
+2026-12-13T00:57:55.366162209Z 	at java.util.concurrent.LinkedBlockingQueue.take(java.base@17.0.21.1/Unknown Source)
+2026-12-13T00:57:55.366162876Z 	at org.apache.flink.shaded.zookeeper3.org.apache.zookeeper.ClientCnxn$EventThread.run(ClientCnxn.java:549)
+2026-12-13T00:57:55.366163751Z 
+2026-12-13T00:57:55.366164501Z "Curator-Framework-0" #23 daemon prio=5 os_prio=0 cpu=1.42ms elapsed=3.31s tid=0x0000ffffa01a9600 nid=0x2b5 waiting on condition  [0x0000ffff6fc7d000]
+2026-12-13T00:57:55.366165668Z    java.lang.Thread.State: WAITING (parking)
+2026-12-13T00:57:55.366166709Z 	at jdk.internal.misc.Unsafe.park(java.base@17.0.21.1/Native Method)
+2026-12-13T00:57:55.366167793Z 	- parking to wait for  <0x00000000fc434130> (a java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject)
+2026-12-13T00:57:55.366168459Z 	at java.util.concurrent.locks.LockSupport.park(java.base@17.0.21.1/Unknown Source)
+2026-12-13T00:57:55.366169126Z 	at java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionNode.block(java.base@17.0.21.1/Unknown Source)
+2026-12-13T00:57:55.366174834Z 	at java.util.concurrent.ForkJoinPool.unmanagedBlock(java.base@17.0.21.1/Unknown Source)
+2026-12-13T00:57:55.366179001Z 	at java.util.concurrent.ForkJoinPool.managedBlock(java.base@17.0.21.1/Unknown Source)
+2026-12-13T00:57:55.366179876Z 	at java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject.await(java.base@17.0.21.1/Unknown Source)
+2026-12-13T00:57:55.366180584Z 	at java.util.concurrent.DelayQueue.take(java.base@17.0.21.1/Unknown Source)
+2026-12-13T00:57:55.366181418Z 	at java.util.concurrent.DelayQueue.take(java.base@17.0.21.1/Unknown Source)
+2026-12-13T00:57:55.366182084Z 	at org.apache.flink.shaded.curator5.org.apache.curator.framework.imps.CuratorFrameworkImpl.backgroundOperationsLoop(CuratorFrameworkImpl.java:796)
+2026-12-13T00:57:55.366183084Z 	at org.apache.flink.shaded.curator5.org.apache.curator.framework.imps.CuratorFrameworkImpl.access$300(CuratorFrameworkImpl.java:77)
+2026-12-13T00:57:55.366186918Z 	at org.apache.flink.shaded.curator5.org.apache.curator.framework.imps.CuratorFrameworkImpl$4.call(CuratorFrameworkImpl.java:320)
+2026-12-13T00:57:55.366187793Z 	at java.util.concurrent.FutureTask.run(java.base@17.0.21.1/Unknown Source)
+2026-12-13T00:57:55.366188709Z 	at java.util.concurrent.ScheduledThreadPoolExecutor$ScheduledFutureTask.run(java.base@17.0.21.1/Unknown Source)
+2026-12-13T00:57:55.366189543Z 	at java.util.concurrent.ThreadPoolExecutor.runWorker(java.base@17.0.21.1/Unknown Source)
+2026-12-13T00:57:55.366190168Z 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(java.base@17.0.21.1/Unknown Source)
+2026-12-13T00:57:55.366193876Z 	at java.lang.Thread.run(java.base@17.0.21.1/Unknown Source)
+2026-12-13T00:57:55.366194876Z 
+2026-12-13T00:57:55.366199501Z "Log4j2-TF-5-Scheduled-2" #24 daemon prio=5 os_prio=0 cpu=0.22ms elapsed=2.06s tid=0x0000ffffa01a9c00 nid=0x2b6 waiting on condition  [0x0000ffff6d67d000]
+2026-12-13T00:57:55.366200334Z    java.lang.Thread.State: TIMED_WAITING (parking)
+2026-12-13T00:57:55.366203168Z 	at jdk.internal.misc.Unsafe.park(java.base@17.0.21.1/Native Method)
+2026-12-13T00:57:55.366203959Z 	- parking to wait for  <0x00000000fc4410f8> (a java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject)
+2026-12-13T00:57:55.366204626Z 	at java.util.concurrent.locks.LockSupport.parkNanos(java.base@17.0.21.1/Unknown Source)
+2026-12-13T00:57:55.366211418Z 	at java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject.awaitNanos(java.base@17.0.21.1/Unknown Source)
+2026-12-13T00:57:55.366212209Z 	at java.util.concurrent.ScheduledThreadPoolExecutor$DelayedWorkQueue.take(java.base@17.0.21.1/Unknown Source)
+2026-12-13T00:57:55.366213084Z 	at java.util.concurrent.ScheduledThreadPoolExecutor$DelayedWorkQueue.take(java.base@17.0.21.1/Unknown Source)
+2026-12-13T00:57:55.366213751Z 	at java.util.concurrent.ThreadPoolExecutor.getTask(java.base@17.0.21.1/Unknown Source)
+2026-12-13T00:57:55.366214418Z 	at java.util.concurrent.ThreadPoolExecutor.runWorker(java.base@17.0.21.1/Unknown Source)
+2026-12-13T00:57:55.366218126Z 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(java.base@17.0.21.1/Unknown Source)
+2026-12-13T00:57:55.366218918Z 	at java.lang.Thread.run(java.base@17.0.21.1/Unknown Source)
+2026-12-13T00:57:55.366219543Z 
+2026-12-13T00:57:55.366225918Z "flink-scheduler-1" #25 prio=5 os_prio=0 cpu=9.13ms elapsed=1.84s tid=0x0000ffffa01af600 nid=0x2b9 waiting on condition  [0x0000ffff6af7d000]
+2026-12-13T00:57:55.366229626Z    java.lang.Thread.State: TIMED_WAITING (sleeping)
+2026-12-13T00:57:55.366230376Z 	at java.lang.Thread.sleep(java.base@17.0.21.1/Native Method)
+2026-12-13T00:57:55.366390209Z 	at org.apache.pekko.actor.LightArrayRevolverScheduler.waitNanos(LightArrayRevolverScheduler.scala:121)
+2026-12-13T00:57:55.366392626Z 	at org.apache.pekko.actor.LightArrayRevolverScheduler$$anon$3.nextTick(LightArrayRevolverScheduler.scala:319)
+2026-12-13T00:57:55.366393334Z 	at org.apache.pekko.actor.LightArrayRevolverScheduler$$anon$3.run(LightArrayRevolverScheduler.scala:289)
+2026-12-13T00:57:55.366394001Z 	at java.lang.Thread.run(java.base@17.0.21.1/Unknown Source)
+2026-12-13T00:57:55.366394793Z 
+2026-12-13T00:57:55.366395501Z "flink-pekko.actor.internal-dispatcher-2" #26 prio=5 os_prio=0 cpu=14.43ms elapsed=1.77s tid=0x0000ffffa01b5000 nid=0x2ba waiting on condition  [0x0000ffff69dfd000]
+2026-12-13T00:57:55.366396543Z    java.lang.Thread.State: WAITING (parking)
+2026-12-13T00:57:55.366397376Z 	at jdk.internal.misc.Unsafe.park(java.base@17.0.21.1/Native Method)
+2026-12-13T00:57:55.366398376Z 	- parking to wait for  <0x00000000fc40d5a0> (a org.apache.pekko.dispatch.PekkoJdk9ForkJoinPool)
+2026-12-13T00:57:55.366399626Z 	at java.util.concurrent.locks.LockSupport.park(java.base@17.0.21.1/Unknown Source)
+2026-12-13T00:57:55.366400543Z 	at java.util.concurrent.ForkJoinPool.awaitWork(java.base@17.0.21.1/Unknown Source)
+2026-12-13T00:57:55.366401168Z 	at java.util.concurrent.ForkJoinPool.runWorker(java.base@17.0.21.1/Unknown Source)
+2026-12-13T00:57:55.366401793Z 	at java.util.concurrent.ForkJoinWorkerThread.run(java.base@17.0.21.1/Unknown Source)
+2026-12-13T00:57:55.366402418Z 
+2026-12-13T00:57:55.366403084Z "flink-pekko.actor.internal-dispatcher-3" #27 prio=5 os_prio=0 cpu=10.74ms elapsed=1.77s tid=0x0000ffff69191800 nid=0x2bb waiting on condition  [0x0000ffff6907d000]
+2026-12-13T00:57:55.366403709Z    java.lang.Thread.State: TIMED_WAITING (parking)
+2026-12-13T00:57:55.366404501Z 	at jdk.internal.misc.Unsafe.park(java.base@17.0.21.1/Native Method)
+2026-12-13T00:57:55.366405126Z 	- parking to wait for  <0x00000000fc40d5a0> (a org.apache.pekko.dispatch.PekkoJdk9ForkJoinPool)
+2026-12-13T00:57:55.366405751Z 	at java.util.concurrent.locks.LockSupport.parkUntil(java.base@17.0.21.1/Unknown Source)
+2026-12-13T00:57:55.366406418Z 	at java.util.concurrent.ForkJoinPool.awaitWork(java.base@17.0.21.1/Unknown Source)
+2026-12-13T00:57:55.366407043Z 	at java.util.concurrent.ForkJoinPool.runWorker(java.base@17.0.21.1/Unknown Source)
+2026-12-13T00:57:55.366407668Z 	at java.util.concurrent.ForkJoinWorkerThread.run(java.base@17.0.21.1/Unknown Source)
+2026-12-13T00:57:55.366408293Z 
+2026-12-13T00:57:55.366408959Z "flink-pekko.actor.default-dispatcher-4" #28 prio=5 os_prio=0 cpu=23.78ms elapsed=1.76s tid=0x0000ffff69191e00 nid=0x2bc waiting on condition  [0x0000ffff680fd000]
+2026-12-13T00:57:55.366409584Z    java.lang.Thread.State: TIMED_WAITING (parking)
+2026-12-13T00:57:55.366410418Z 	at jdk.internal.misc.Unsafe.park(java.base@17.0.21.1/Native Method)
+2026-12-13T00:57:55.366414501Z 	- parking to wait for  <0x00000000fc4274b0> (a org.apache.pekko.dispatch.PekkoJdk9ForkJoinPool)
+2026-12-13T00:57:55.366415251Z 	at java.util.concurrent.locks.LockSupport.parkUntil(java.base@17.0.21.1/Unknown Source)
+2026-12-13T00:57:55.366415918Z 	at java.util.concurrent.ForkJoinPool.awaitWork(java.base@17.0.21.1/Unknown Source)
+2026-12-13T00:57:55.366416543Z 	at java.util.concurrent.ForkJoinPool.runWorker(java.base@17.0.21.1/Unknown Source)
+2026-12-13T00:57:55.366417168Z 	at java.util.concurrent.ForkJoinWorkerThread.run(java.base@17.0.21.1/Unknown Source)
+2026-12-13T00:57:55.366417793Z 
+2026-12-13T00:57:55.366418459Z "flink-pekko.remote.default-remote-dispatcher-5" #29 prio=5 os_prio=0 cpu=20.04ms elapsed=1.75s tid=0x0000ffff69192400 nid=0x2bd waiting on condition  [0x0000ffff6747d000]
+2026-12-13T00:57:55.366419209Z    java.lang.Thread.State: WAITING (parking)
+2026-12-13T00:57:55.366419834Z 	at jdk.internal.misc.Unsafe.park(java.base@17.0.21.1/Native Method)
+2026-12-13T00:57:55.366420459Z 	- parking to wait for  <0x00000000fc4413d0> (a org.apache.pekko.dispatch.PekkoJdk9ForkJoinPool)
+2026-12-13T00:57:55.366422084Z 	at java.util.concurrent.locks.LockSupport.park(java.base@17.0.21.1/Unknown Source)
+2026-12-13T00:57:55.366422709Z 	at java.util.concurrent.ForkJoinPool.awaitWork(java.base@17.0.21.1/Unknown Source)
+2026-12-13T00:57:55.366423376Z 	at java.util.concurrent.ForkJoinPool.runWorker(java.base@17.0.21.1/Unknown Source)
+2026-12-13T00:57:55.366424001Z 	at java.util.concurrent.ForkJoinWorkerThread.run(java.base@17.0.21.1/Unknown Source)
+2026-12-13T00:57:55.366424626Z 
+2026-12-13T00:57:55.366425293Z "flink-pekko.remote.default-remote-dispatcher-6" #30 prio=5 os_prio=0 cpu=129.50ms elapsed=1.75s tid=0x0000ffff69192a00 nid=0x2be waiting on condition  [0x0000ffff66eed000]
+2026-12-13T00:57:55.366425959Z    java.lang.Thread.State: WAITING (parking)
+2026-12-13T00:57:55.366426626Z 	at jdk.internal.misc.Unsafe.park(java.base@17.0.21.1/Native Method)
+2026-12-13T00:57:55.366427251Z 	- parking to wait for  <0x00000000fc4413d0> (a org.apache.pekko.dispatch.PekkoJdk9ForkJoinPool)
+2026-12-13T00:57:55.366813918Z 	at java.util.concurrent.locks.LockSupport.park(java.base@17.0.21.1/Unknown Source)
+2026-12-13T00:57:55.366816793Z 	at java.util.concurrent.ForkJoinPool.awaitWork(java.base@17.0.21.1/Unknown Source)
+2026-12-13T00:57:55.366817543Z 	at java.util.concurrent.ForkJoinPool.runWorker(java.base@17.0.21.1/Unknown Source)
+2026-12-13T00:57:55.366818209Z 	at java.util.concurrent.ForkJoinWorkerThread.run(java.base@17.0.21.1/Unknown Source)
+2026-12-13T00:57:55.366818834Z 
+2026-12-13T00:57:55.366819501Z "flink-7" #31 prio=5 os_prio=0 cpu=2.17ms elapsed=1.65s tid=0x0000ffffa01c0400 nid=0x2bf runnable  [0x0000ffff65ffd000]
+2026-12-13T00:57:55.366820293Z    java.lang.Thread.State: RUNNABLE
+2026-12-13T00:57:55.366821043Z 	at sun.nio.ch.EPoll.wait(java.base@17.0.21.1/Native Method)
+2026-12-13T00:57:55.366821876Z 	at sun.nio.ch.EPollSelectorImpl.doSelect(java.base@17.0.21.1/Unknown Source)
+2026-12-13T00:57:55.366822834Z 	at sun.nio.ch.SelectorImpl.lockAndDoSelect(java.base@17.0.21.1/Unknown Source)
+2026-12-13T00:57:55.366823501Z 	- locked <0x00000000fc44e3f0> (a org.apache.flink.shaded.netty4.io.netty.channel.nio.SelectedSelectionKeySet)
+2026-12-13T00:57:55.366824209Z 	- locked <0x00000000fc44e3a0> (a sun.nio.ch.EPollSelectorImpl)
+2026-12-13T00:57:55.366825001Z 	at sun.nio.ch.SelectorImpl.select(java.base@17.0.21.1/Unknown Source)
+2026-12-13T00:57:55.366825668Z 	at org.apache.flink.shaded.netty4.io.netty.channel.nio.SelectedSelectionKeySetSelector.select(SelectedSelectionKeySetSelector.java:62)
+2026-12-13T00:57:55.366826501Z 	at org.apache.flink.shaded.netty4.io.netty.channel.nio.NioIoHandler.select(NioIoHandler.java:648)
+2026-12-13T00:57:55.366829084Z 	at org.apache.flink.shaded.netty4.io.netty.channel.nio.NioIoHandler.run(NioIoHandler.java:425)
+2026-12-13T00:57:55.366829876Z 	at org.apache.flink.shaded.netty4.io.netty.channel.SingleThreadIoEventLoop.runIo(SingleThreadIoEventLoop.java:225)
+2026-12-13T00:57:55.366830501Z 	at org.apache.flink.shaded.netty4.io.netty.channel.SingleThreadIoEventLoop.run(SingleThreadIoEventLoop.java:196)
+2026-12-13T00:57:55.366831209Z 	at org.apache.flink.shaded.netty4.io.netty.util.concurrent.SingleThreadEventExecutor$5.run(SingleThreadEventExecutor.java:1193)
+2026-12-13T00:57:55.366834834Z 	at org.apache.flink.shaded.netty4.io.netty.util.internal.ThreadExecutorMap$2.run(ThreadExecutorMap.java:74)
+2026-12-13T00:57:55.366835543Z 	at java.lang.Thread.run(java.base@17.0.21.1/Unknown Source)
+2026-12-13T00:57:55.366836418Z 
+2026-12-13T00:57:55.366837084Z "flink-pekko.remote.default-remote-dispatcher-8" #32 prio=5 os_prio=0 cpu=54.22ms elapsed=1.64s tid=0x0000ffffa01c0a00 nid=0x2c0 waiting on condition  [0x0000ffff6586d000]
+2026-12-13T00:57:55.366838001Z    java.lang.Thread.State: TIMED_WAITING (parking)
+2026-12-13T00:57:55.366839001Z 	at jdk.internal.misc.Unsafe.park(java.base@17.0.21.1/Native Method)
+2026-12-13T00:57:55.366839751Z 	- parking to wait for  <0x00000000fc4413d0> (a org.apache.pekko.dispatch.PekkoJdk9ForkJoinPool)
+2026-12-13T00:57:55.366840418Z 	at java.util.concurrent.locks.LockSupport.parkUntil(java.base@17.0.21.1/Unknown Source)
+2026-12-13T00:57:55.366841084Z 	at java.util.concurrent.ForkJoinPool.awaitWork(java.base@17.0.21.1/Unknown Source)
+2026-12-13T00:57:55.366841751Z 	at java.util.concurrent.ForkJoinPool.runWorker(java.base@17.0.21.1/Unknown Source)
+2026-12-13T00:57:55.366842543Z 	at java.util.concurrent.ForkJoinWorkerThread.run(java.base@17.0.21.1/Unknown Source)
+2026-12-13T00:57:55.366843168Z 
+2026-12-13T00:57:55.366843834Z "flink-pekko.actor.supervisor-dispatcher-9" #33 prio=5 os_prio=0 cpu=1.62ms elapsed=1.57s tid=0x0000ffff683c0600 nid=0x2c1 waiting on condition  [0x0000ffff652dd000]
+2026-12-13T00:57:55.366844626Z    java.lang.Thread.State: TIMED_WAITING (parking)
+2026-12-13T00:57:55.366845334Z 	at jdk.internal.misc.Unsafe.park(java.base@17.0.21.1/Native Method)
+2026-12-13T00:57:55.366846001Z 	- parking to wait for  <0x00000000fff4c1b0> (a java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject)
+2026-12-13T00:57:55.366846668Z 	at java.util.concurrent.locks.LockSupport.parkNanos(java.base@17.0.21.1/Unknown Source)
+2026-12-13T00:57:55.366847293Z 	at java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject.awaitNanos(java.base@17.0.21.1/Unknown Source)
+2026-12-13T00:57:55.366847959Z 	at java.util.concurrent.LinkedBlockingQueue.poll(java.base@17.0.21.1/Unknown Source)
+2026-12-13T00:57:55.366848584Z 	at java.util.concurrent.ThreadPoolExecutor.getTask(java.base@17.0.21.1/Unknown Source)
+2026-12-13T00:57:55.366849334Z 	at java.util.concurrent.ThreadPoolExecutor.runWorker(java.base@17.0.21.1/Unknown Source)
+2026-12-13T00:57:55.366850043Z 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(java.base@17.0.21.1/Unknown Source)
+2026-12-13T00:57:55.366850751Z 	at java.lang.Thread.run(java.base@17.0.21.1/Unknown Source)
+2026-12-13T00:57:55.366851418Z 
+2026-12-13T00:57:55.366852126Z "flink-metrics-scheduler-1" #34 prio=5 os_prio=0 cpu=5.63ms elapsed=1.55s tid=0x0000ffffa01b8c00 nid=0x2c2 waiting on condition  [0x0000ffff64e4d000]
+2026-12-13T00:57:55.366853126Z    java.lang.Thread.State: TIMED_WAITING (sleeping)
+2026-12-13T00:57:55.366853751Z 	at java.lang.Thread.sleep(java.base@17.0.21.1/Native Method)
+2026-12-13T00:57:55.366854418Z 	at org.apache.pekko.actor.LightArrayRevolverScheduler.waitNanos(LightArrayRevolverScheduler.scala:121)
+2026-12-13T00:57:55.366855168Z 	at org.apache.pekko.actor.LightArrayRevolverScheduler$$anon$3.nextTick(LightArrayRevolverScheduler.scala:319)
+2026-12-13T00:57:55.366855959Z 	at org.apache.pekko.actor.LightArrayRevolverScheduler$$anon$3.run(LightArrayRevolverScheduler.scala:289)
+2026-12-13T00:57:55.366856626Z 	at java.lang.Thread.run(java.base@17.0.21.1/Unknown Source)
+2026-12-13T00:57:55.366857251Z 
+2026-12-13T00:57:55.366857918Z "flink-metrics-pekko.actor.internal-dispatcher-2" #35 prio=5 os_prio=0 cpu=3.52ms elapsed=1.55s tid=0x0000ffffa01b9200 nid=0x2c3 waiting on condition  [0x0000ffff64c3f000]
+2026-12-13T00:57:55.366869918Z    java.lang.Thread.State: TIMED_WAITING (parking)
+2026-12-13T00:57:55.366870751Z 	at jdk.internal.misc.Unsafe.park(java.base@17.0.21.1/Native Method)
+2026-12-13T00:57:55.366871501Z 	- parking to wait for  <0x00000000ff8194e8> (a org.apache.pekko.dispatch.PekkoJdk9ForkJoinPool)
+2026-12-13T00:57:55.366872293Z 	at java.util.concurrent.locks.LockSupport.parkUntil(java.base@17.0.21.1/Unknown Source)
+2026-12-13T00:57:55.366874834Z 	at java.util.concurrent.ForkJoinPool.awaitWork(java.base@17.0.21.1/Unknown Source)
+2026-12-13T00:57:55.366875501Z 	at java.util.concurrent.ForkJoinPool.runWorker(java.base@17.0.21.1/Unknown Source)
+2026-12-13T00:57:55.366876126Z 	at java.util.concurrent.ForkJoinWorkerThread.run(java.base@17.0.21.1/Unknown Source)
+2026-12-13T00:57:55.366876751Z 
+2026-12-13T00:57:55.366877418Z "flink-metrics-pekko.actor.internal-dispatcher-3" #36 prio=5 os_prio=0 cpu=0.30ms elapsed=1.55s tid=0x0000ffff842b0000 nid=0x2c4 waiting on condition  [0x0000ffff647ad000]
+2026-12-13T00:57:55.366878251Z    java.lang.Thread.State: WAITING (parking)
+2026-12-13T00:57:55.366878876Z 	at jdk.internal.misc.Unsafe.park(java.base@17.0.21.1/Native Method)
+2026-12-13T00:57:55.366879543Z 	- parking to wait for  <0x00000000ff8194e8> (a org.apache.pekko.dispatch.PekkoJdk9ForkJoinPool)
+2026-12-13T00:57:55.366880209Z 	at java.util.concurrent.locks.LockSupport.park(java.base@17.0.21.1/Unknown Source)
+2026-12-13T00:57:55.366880834Z 	at java.util.concurrent.ForkJoinPool.awaitWork(java.base@17.0.21.1/Unknown Source)
+2026-12-13T00:57:55.366881418Z 	at java.util.concurrent.ForkJoinPool.runWorker(java.base@17.0.21.1/Unknown Source)
+2026-12-13T00:57:55.366882043Z 	at java.util.concurrent.ForkJoinWorkerThread.run(java.base@17.0.21.1/Unknown Source)
+2026-12-13T00:57:55.366882668Z 
+2026-12-13T00:57:55.366883334Z "flink-metrics-pekko.actor.internal-dispatcher-4" #37 prio=5 os_prio=0 cpu=0.29ms elapsed=1.55s tid=0x0000ffff6c150000 nid=0x2c5 waiting on condition  [0x0000ffff6459f000]
+2026-12-13T00:57:55.366884001Z    java.lang.Thread.State: WAITING (parking)
+2026-12-13T00:57:55.366884668Z 	at jdk.internal.misc.Unsafe.park(java.base@17.0.21.1/Native Method)
+2026-12-13T00:57:55.366885293Z 	- parking to wait for  <0x00000000ff8194e8> (a org.apache.pekko.dispatch.PekkoJdk9ForkJoinPool)
+2026-12-13T00:57:55.366886918Z 	at java.util.concurrent.locks.LockSupport.park(java.base@17.0.21.1/Unknown Source)
+2026-12-13T00:57:55.366887668Z 	at java.util.concurrent.ForkJoinPool.awaitWork(java.base@17.0.21.1/Unknown Source)
+2026-12-13T00:57:55.366888334Z 	at java.util.concurrent.ForkJoinPool.runWorker(java.base@17.0.21.1/Unknown Source)
+2026-12-13T00:57:55.366888959Z 	at java.util.concurrent.ForkJoinWorkerThread.run(java.base@17.0.21.1/Unknown Source)
+2026-12-13T00:57:55.366889584Z 
+2026-12-13T00:57:55.366890251Z "flink-metrics-5" #38 prio=1 os_prio=0 cpu=10.05ms elapsed=1.55s tid=0x0000ffff842b0600 nid=0x2c6 waiting on condition  [0x0000ffff64391000]
+2026-12-13T00:57:55.366890876Z    java.lang.Thread.State: TIMED_WAITING (parking)
+2026-12-13T00:57:55.366891543Z 	at jdk.internal.misc.Unsafe.park(java.base@17.0.21.1/Native Method)
+2026-12-13T00:57:55.366892209Z 	- parking to wait for  <0x00000000ff8813d0> (a java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject)
+2026-12-13T00:57:55.366892834Z 	at java.util.concurrent.locks.LockSupport.parkNanos(java.base@17.0.21.1/Unknown Source)
+2026-12-13T00:57:55.366893501Z 	at java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject.awaitNanos(java.base@17.0.21.1/Unknown Source)
+2026-12-13T00:57:55.366894168Z 	at java.util.concurrent.LinkedBlockingQueue.poll(java.base@17.0.21.1/Unknown Source)
+2026-12-13T00:57:55.366894793Z 	at java.util.concurrent.ThreadPoolExecutor.getTask(java.base@17.0.21.1/Unknown Source)
+2026-12-13T00:57:55.366895584Z 	at java.util.concurrent.ThreadPoolExecutor.runWorker(java.base@17.0.21.1/Unknown Source)
+2026-12-13T00:57:55.366896209Z 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(java.base@17.0.21.1/Unknown Source)
+2026-12-13T00:57:55.366896876Z 	at java.lang.Thread.run(java.base@17.0.21.1/Unknown Source)
+2026-12-13T00:57:55.366897501Z 
+2026-12-13T00:57:55.366898168Z "flink-metrics-pekko.remote.default-remote-dispatcher-6" #39 prio=5 os_prio=0 cpu=1.38ms elapsed=1.55s tid=0x0000ffff842b0c00 nid=0x2c7 waiting on condition  [0x0000ffff64183000]
+2026-12-13T00:57:55.366899251Z    java.lang.Thread.State: TIMED_WAITING (parking)
+2026-12-13T00:57:55.366899876Z 	at jdk.internal.misc.Unsafe.park(java.base@17.0.21.1/Native Method)
+2026-12-13T00:57:55.366900501Z 	- parking to wait for  <0x00000000ff881c48> (a org.apache.pekko.dispatch.PekkoJdk9ForkJoinPool)
+2026-12-13T00:57:55.366902793Z 	at java.util.concurrent.locks.LockSupport.parkUntil(java.base@17.0.21.1/Unknown Source)
+2026-12-13T00:57:55.366903459Z 	at java.util.concurrent.ForkJoinPool.awaitWork(java.base@17.0.21.1/Unknown Source)
+2026-12-13T00:57:55.366904084Z 	at java.util.concurrent.ForkJoinPool.runWorker(java.base@17.0.21.1/Unknown Source)
+2026-12-13T00:57:55.366904751Z 	at java.util.concurrent.ForkJoinWorkerThread.run(java.base@17.0.21.1/Unknown Source)
+2026-12-13T00:57:55.366905376Z 
+2026-12-13T00:57:55.366906126Z "flink-metrics-pekko.remote.default-remote-dispatcher-7" #40 prio=5 os_prio=0 cpu=3.64ms elapsed=1.55s tid=0x0000ffff842b1200 nid=0x2c8 waiting on condition  [0x0000ffff63f75000]
+2026-12-13T00:57:55.366906793Z    java.lang.Thread.State: WAITING (parking)
+2026-12-13T00:57:55.366907584Z 	at jdk.internal.misc.Unsafe.park(java.base@17.0.21.1/Native Method)
+2026-12-13T00:57:55.366908251Z 	- parking to wait for  <0x00000000ff881c48> (a org.apache.pekko.dispatch.PekkoJdk9ForkJoinPool)
+2026-12-13T00:57:55.366908918Z 	at java.util.concurrent.locks.LockSupport.park(java.base@17.0.21.1/Unknown Source)
+2026-12-13T00:57:55.366909543Z 	at java.util.concurrent.ForkJoinPool.awaitWork(java.base@17.0.21.1/Unknown Source)
+2026-12-13T00:57:55.366910168Z 	at java.util.concurrent.ForkJoinPool.runWorker(java.base@17.0.21.1/Unknown Source)
+2026-12-13T00:57:55.366910834Z 	at java.util.concurrent.ForkJoinWorkerThread.run(java.base@17.0.21.1/Unknown Source)
+2026-12-13T00:57:55.366911501Z 
+2026-12-13T00:57:55.366912584Z "flink-metrics-8" #41 prio=5 os_prio=0 cpu=0.52ms elapsed=1.54s tid=0x0000ffff7d130000 nid=0x2c9 runnable  [0x0000ffff63add000]
+2026-12-13T00:57:55.366913251Z    java.lang.Thread.State: RUNNABLE
+2026-12-13T00:57:55.366913876Z 	at sun.nio.ch.EPoll.wait(java.base@17.0.21.1/Native Method)
+2026-12-13T00:57:55.366914543Z 	at sun.nio.ch.EPollSelectorImpl.doSelect(java.base@17.0.21.1/Unknown Source)
+2026-12-13T00:57:55.366915209Z 	at sun.nio.ch.SelectorImpl.lockAndDoSelect(java.base@17.0.21.1/Unknown Source)
+2026-12-13T00:57:55.366915876Z 	- locked <0x00000000ff525150> (a org.apache.flink.shaded.netty4.io.netty.channel.nio.SelectedSelectionKeySet)
+2026-12-13T00:57:55.366916668Z 	- locked <0x00000000ff524ed0> (a sun.nio.ch.EPollSelectorImpl)
+2026-12-13T00:57:55.366917293Z 	at sun.nio.ch.SelectorImpl.select(java.base@17.0.21.1/Unknown Source)
+2026-12-13T00:57:55.366917959Z 	at org.apache.flink.shaded.netty4.io.netty.channel.nio.SelectedSelectionKeySetSelector.select(SelectedSelectionKeySetSelector.java:62)
+2026-12-13T00:57:55.366918626Z 	at org.apache.flink.shaded.netty4.io.netty.channel.nio.NioIoHandler.select(NioIoHandler.java:648)
+2026-12-13T00:57:55.366919293Z 	at org.apache.flink.shaded.netty4.io.netty.channel.nio.NioIoHandler.run(NioIoHandler.java:425)
+2026-12-13T00:57:55.366919959Z 	at org.apache.flink.shaded.netty4.io.netty.channel.SingleThreadIoEventLoop.runIo(SingleThreadIoEventLoop.java:225)
+2026-12-13T00:57:55.366920584Z 	at org.apache.flink.shaded.netty4.io.netty.channel.SingleThreadIoEventLoop.run(SingleThreadIoEventLoop.java:196)
+2026-12-13T00:57:55.366921251Z 	at org.apache.flink.shaded.netty4.io.netty.util.concurrent.SingleThreadEventExecutor$5.run(SingleThreadEventExecutor.java:1193)
+2026-12-13T00:57:55.366922126Z 	at org.apache.flink.shaded.netty4.io.netty.util.internal.ThreadExecutorMap$2.run(ThreadExecutorMap.java:74)
+2026-12-13T00:57:55.366922793Z 	at java.lang.Thread.run(java.base@17.0.21.1/Unknown Source)
+2026-12-13T00:57:55.366923501Z 
+2026-12-13T00:57:55.366924168Z "flink-metrics-pekko.remote.default-remote-dispatcher-9" #42 prio=5 os_prio=0 cpu=0.52ms elapsed=1.54s tid=0x0000ffff842b1800 nid=0x2ca waiting on condition  [0x0000ffff638cf000]
+2026-12-13T00:57:55.366924834Z    java.lang.Thread.State: WAITING (parking)
+2026-12-13T00:57:55.366925501Z 	at jdk.internal.misc.Unsafe.park(java.base@17.0.21.1/Native Method)
+2026-12-13T00:57:55.366926168Z 	- parking to wait for  <0x00000000ff881c48> (a org.apache.pekko.dispatch.PekkoJdk9ForkJoinPool)
+2026-12-13T00:57:55.366926793Z 	at java.util.concurrent.locks.LockSupport.park(java.base@17.0.21.1/Unknown Source)
+2026-12-13T00:57:55.366929084Z 	at java.util.concurrent.ForkJoinPool.awaitWork(java.base@17.0.21.1/Unknown Source)
+2026-12-13T00:57:55.366929751Z 	at java.util.concurrent.ForkJoinPool.runWorker(java.base@17.0.21.1/Unknown Source)
+2026-12-13T00:57:55.366930376Z 	at java.util.concurrent.ForkJoinWorkerThread.run(java.base@17.0.21.1/Unknown Source)
+2026-12-13T00:57:55.366931001Z 
+2026-12-13T00:57:55.366931668Z "flink-metrics-pekko.actor.supervisor-dispatcher-10" #43 prio=5 os_prio=0 cpu=1.91ms elapsed=1.54s tid=0x0000ffff842b1e00 nid=0x2cb waiting on condition  [0x0000ffff631fd000]
+2026-12-13T00:57:55.366932334Z    java.lang.Thread.State: TIMED_WAITING (parking)
+2026-12-13T00:57:55.366932959Z 	at jdk.internal.misc.Unsafe.park(java.base@17.0.21.1/Native Method)
+2026-12-13T00:57:55.366933626Z 	- parking to wait for  <0x00000000ff888240> (a java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject)
+2026-12-13T00:57:55.366934251Z 	at java.util.concurrent.locks.LockSupport.parkNanos(java.base@17.0.21.1/Unknown Source)
+2026-12-13T00:57:55.366934918Z 	at java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject.awaitNanos(java.base@17.0.21.1/Unknown Source)
+2026-12-13T00:57:55.366935543Z 	at java.util.concurrent.LinkedBlockingQueue.poll(java.base@17.0.21.1/Unknown Source)
+2026-12-13T00:57:55.366937084Z 	at java.util.concurrent.ThreadPoolExecutor.getTask(java.base@17.0.21.1/Unknown Source)
+2026-12-13T00:57:55.366937709Z 	at java.util.concurrent.ThreadPoolExecutor.runWorker(java.base@17.0.21.1/Unknown Source)
+2026-12-13T00:57:55.366938334Z 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(java.base@17.0.21.1/Unknown Source)
+2026-12-13T00:57:55.366939001Z 	at java.lang.Thread.run(java.base@17.0.21.1/Unknown Source)
+2026-12-13T00:57:55.366943584Z 
+2026-12-13T00:57:55.366944501Z "ForkJoinPool.commonPool-worker-1" #44 daemon prio=5 os_prio=0 cpu=1.11ms elapsed=1.53s tid=0x0000ffff783fd800 nid=0x2cc waiting on condition  [0x0000ffff62aed000]
+2026-12-13T00:57:55.366945251Z    java.lang.Thread.State: TIMED_WAITING (parking)
+2026-12-13T00:57:55.366945918Z 	at jdk.internal.misc.Unsafe.park(java.base@17.0.21.1/Native Method)
+2026-12-13T00:57:55.366946543Z 	- parking to wait for  <0x00000000fc45b860> (a java.util.concurrent.ForkJoinPool)
+2026-12-13T00:57:55.366947168Z 	at java.util.concurrent.locks.LockSupport.parkUntil(java.base@17.0.21.1/Unknown Source)
+2026-12-13T00:57:55.366947834Z 	at java.util.concurrent.ForkJoinPool.awaitWork(java.base@17.0.21.1/Unknown Source)
+2026-12-13T00:57:55.366948459Z 	at java.util.concurrent.ForkJoinPool.runWorker(java.base@17.0.21.1/Unknown Source)
+2026-12-13T00:57:55.366949084Z 	at java.util.concurrent.ForkJoinWorkerThread.run(java.base@17.0.21.1/Unknown Source)
+2026-12-13T00:57:55.366949709Z 
+2026-12-13T00:57:55.366950376Z "Timer-0" #46 daemon prio=5 os_prio=0 cpu=0.14ms elapsed=1.52s tid=0x0000ffffa01b9800 nid=0x2cd in Object.wait()  [0x0000ffff625dd000]
+2026-12-13T00:57:55.366951001Z    java.lang.Thread.State: TIMED_WAITING (on object monitor)
+2026-12-13T00:57:55.366951668Z 	at java.lang.Object.wait(java.base@17.0.21.1/Native Method)
+2026-12-13T00:57:55.366952293Z 	- waiting on <0x00000000ff1a6f98> (a java.util.TaskQueue)
+2026-12-13T00:57:55.366952959Z 	at java.util.TimerThread.mainLoop(java.base@17.0.21.1/Unknown Source)
+2026-12-13T00:57:55.366953584Z 	- locked <0x00000000ff1a6f98> (a java.util.TaskQueue)
+2026-12-13T00:57:55.366954209Z 	at java.util.TimerThread.run(java.base@17.0.21.1/Unknown Source)
+2026-12-13T00:57:55.366954834Z 
+2026-12-13T00:57:55.366984584Z "Timer-1" #48 daemon prio=5 os_prio=0 cpu=0.11ms elapsed=1.52s tid=0x0000ffffa01b9e00 nid=0x2ce in Object.wait()  [0x0000ffff623cf000]
+2026-12-13T00:57:55.366987043Z    java.lang.Thread.State: TIMED_WAITING (on object monitor)
+2026-12-13T00:57:55.366987834Z 	at java.lang.Object.wait(java.base@17.0.21.1/Native Method)
+2026-12-13T00:57:55.366988501Z 	- waiting on <0x00000000ff1c5670> (a java.util.TaskQueue)
+2026-12-13T00:57:55.366989168Z 	at java.util.TimerThread.mainLoop(java.base@17.0.21.1/Unknown Source)
+2026-12-13T00:57:55.366989918Z 	- locked <0x00000000ff1c5670> (a java.util.TaskQueue)
+2026-12-13T00:57:55.366990543Z 	at java.util.TimerThread.run(java.base@17.0.21.1/Unknown Source)
+2026-12-13T00:57:55.366994834Z 
+2026-12-13T00:57:55.366995501Z "Flink-Metric-View-Updater-thread-1" #49 daemon prio=5 os_prio=0 cpu=0.57ms elapsed=1.51s tid=0x0000ffffa01ba400 nid=0x2cf waiting on condition  [0x0000ffff61e3d000]
+2026-12-13T00:57:55.366996293Z    java.lang.Thread.State: TIMED_WAITING (parking)
+2026-12-13T00:57:55.366996959Z 	at jdk.internal.misc.Unsafe.park(java.base@17.0.21.1/Native Method)
+2026-12-13T00:57:55.366997584Z 	- parking to wait for  <0x00000000ffab9868> (a java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject)
+2026-12-13T00:57:55.367000001Z 	at java.util.concurrent.locks.LockSupport.parkNanos(java.base@17.0.21.1/Unknown Source)
+2026-12-13T00:57:55.367000751Z 	at java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject.awaitNanos(java.base@17.0.21.1/Unknown Source)
+2026-12-13T00:57:55.367001501Z 	at java.util.concurrent.ScheduledThreadPoolExecutor$DelayedWorkQueue.take(java.base@17.0.21.1/Unknown Source)
+2026-12-13T00:57:55.367002251Z 	at java.util.concurrent.ScheduledThreadPoolExecutor$DelayedWorkQueue.take(java.base@17.0.21.1/Unknown Source)
+2026-12-13T00:57:55.367002876Z 	at java.util.concurrent.ThreadPoolExecutor.getTask(java.base@17.0.21.1/Unknown Source)
+2026-12-13T00:57:55.367003543Z 	at java.util.concurrent.ThreadPoolExecutor.runWorker(java.base@17.0.21.1/Unknown Source)
+2026-12-13T00:57:55.367004168Z 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(java.base@17.0.21.1/Unknown Source)
+2026-12-13T00:57:55.367004834Z 	at java.lang.Thread.run(java.base@17.0.21.1/Unknown Source)
+2026-12-13T00:57:55.367005459Z 
+2026-12-13T00:57:55.367006084Z "IOManager writer thread #1" #51 daemon prio=5 os_prio=0 cpu=0.24ms elapsed=1.45s tid=0x0000ffffa01baa00 nid=0x2d0 waiting on condition  [0x0000ffff61c2f000]
+2026-12-13T00:57:55.367006918Z    java.lang.Thread.State: WAITING (parking)
+2026-12-13T00:57:55.367007668Z 	at jdk.internal.misc.Unsafe.park(java.base@17.0.21.1/Native Method)
+2026-12-13T00:57:55.367008959Z 	- parking to wait for  <0x00000000fed948d8> (a java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject)
+2026-12-13T00:57:55.367009793Z 	at java.util.concurrent.locks.LockSupport.park(java.base@17.0.21.1/Unknown Source)
+2026-12-13T00:57:55.367010418Z 	at java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionNode.block(java.base@17.0.21.1/Unknown Source)
+2026-12-13T00:57:55.367011084Z 	at java.util.concurrent.ForkJoinPool.unmanagedBlock(java.base@17.0.21.1/Unknown Source)
+2026-12-13T00:57:55.367011709Z 	at java.util.concurrent.ForkJoinPool.managedBlock(java.base@17.0.21.1/Unknown Source)
+2026-12-13T00:57:55.367012376Z 	at java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject.await(java.base@17.0.21.1/Unknown Source)
+2026-12-13T00:57:55.367013001Z 	at java.util.concurrent.LinkedBlockingQueue.take(java.base@17.0.21.1/Unknown Source)
+2026-12-13T00:57:55.367021043Z 	at org.apache.flink.runtime.io.disk.iomanager.IOManagerAsync$WriterThread.run(IOManagerAsync.java:505)
+2026-12-13T00:57:55.367024584Z 
+2026-12-13T00:57:55.367025251Z "IOManager reader thread #1" #52 daemon prio=5 os_prio=0 cpu=0.15ms elapsed=1.45s tid=0x0000ffffa01bb000 nid=0x2d1 waiting on condition  [0x0000ffff61a21000]
+2026-12-13T00:57:55.367026418Z    java.lang.Thread.State: WAITING (parking)
+2026-12-13T00:57:55.367027334Z 	at jdk.internal.misc.Unsafe.park(java.base@17.0.21.1/Native Method)
+2026-12-13T00:57:55.367028459Z 	- parking to wait for  <0x00000000fed992c0> (a java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject)
+2026-12-13T00:57:55.367029501Z 	at java.util.concurrent.locks.LockSupport.park(java.base@17.0.21.1/Unknown Source)
+2026-12-13T00:57:55.367030418Z 	at java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionNode.block(java.base@17.0.21.1/Unknown Source)
+2026-12-13T00:57:55.367031209Z 	at java.util.concurrent.ForkJoinPool.unmanagedBlock(java.base@17.0.21.1/Unknown Source)
+2026-12-13T00:57:55.367031959Z 	at java.util.concurrent.ForkJoinPool.managedBlock(java.base@17.0.21.1/Unknown Source)
+2026-12-13T00:57:55.367032584Z 	at java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject.await(java.base@17.0.21.1/Unknown Source)
+2026-12-13T00:57:55.367036043Z 	at java.util.concurrent.LinkedBlockingQueue.take(java.base@17.0.21.1/Unknown Source)
+2026-12-13T00:57:55.367036709Z 	at org.apache.flink.runtime.io.disk.iomanager.IOManagerAsync$ReaderThread.run(IOManagerAsync.java:395)
+2026-12-13T00:57:55.367037459Z 
+2026-12-13T00:57:55.367040626Z "Flink Netty Server (0) Thread 0" #55 daemon prio=5 os_prio=0 cpu=2.88ms elapsed=1.30s tid=0x0000ffffa01bbc00 nid=0x2d2 runnable  [0x0000ffff581fd000]
+2026-12-13T00:57:55.367041543Z    java.lang.Thread.State: RUNNABLE
+2026-12-13T00:57:55.367092543Z 	at org.apache.flink.shaded.netty4.io.netty.channel.epoll.Native.epollWait0(Native Method)
+2026-12-13T00:57:55.367094751Z 	at org.apache.flink.shaded.netty4.io.netty.channel.epoll.Native.epollWait(Native.java:193)
+2026-12-13T00:57:55.367095418Z 	at org.apache.flink.shaded.netty4.io.netty.channel.epoll.EpollIoHandler.epollWait(EpollIoHandler.java:372)
+2026-12-13T00:57:55.367096376Z 	at org.apache.flink.shaded.netty4.io.netty.channel.epoll.EpollIoHandler.run(EpollIoHandler.java:438)
+2026-12-13T00:57:55.367097126Z 	at org.apache.flink.shaded.netty4.io.netty.channel.SingleThreadIoEventLoop.runIo(SingleThreadIoEventLoop.java:225)
+2026-12-13T00:57:55.367097918Z 	at org.apache.flink.shaded.netty4.io.netty.channel.SingleThreadIoEventLoop.run(SingleThreadIoEventLoop.java:196)
+2026-12-13T00:57:55.367098584Z 	at org.apache.flink.shaded.netty4.io.netty.util.concurrent.SingleThreadEventExecutor$5.run(SingleThreadEventExecutor.java:1193)
+2026-12-13T00:57:55.367099251Z 	at org.apache.flink.shaded.netty4.io.netty.util.internal.ThreadExecutorMap$2.run(ThreadExecutorMap.java:74)
+2026-12-13T00:57:55.367099918Z 	at java.lang.Thread.run(java.base@17.0.21.1/Unknown Source)
+2026-12-13T00:57:55.367100543Z 
+2026-12-13T00:57:55.367101209Z "flink-10" #60 prio=5 os_prio=0 cpu=58.85ms elapsed=1.24s tid=0x0000ffffa01c1000 nid=0x2d3 runnable  [0x0000ffff572ed000]
+2026-12-13T00:57:55.367101834Z    java.lang.Thread.State: RUNNABLE
+2026-12-13T00:57:55.367102626Z 	at sun.nio.ch.EPoll.wait(java.base@17.0.21.1/Native Method)
+2026-12-13T00:57:55.367103251Z 	at sun.nio.ch.EPollSelectorImpl.doSelect(java.base@17.0.21.1/Unknown Source)
+2026-12-13T00:57:55.367104084Z 	at sun.nio.ch.SelectorImpl.lockAndDoSelect(java.base@17.0.21.1/Unknown Source)
+2026-12-13T00:57:55.367107459Z 	- locked <0x00000000fbf564e0> (a org.apache.flink.shaded.netty4.io.netty.channel.nio.SelectedSelectionKeySet)
+2026-12-13T00:57:55.367109084Z 	- locked <0x00000000fbf57508> (a sun.nio.ch.EPollSelectorImpl)
+2026-12-13T00:57:55.367109834Z 	at sun.nio.ch.SelectorImpl.select(java.base@17.0.21.1/Unknown Source)
+2026-12-13T00:57:55.367110584Z 	at org.apache.flink.shaded.netty4.io.netty.channel.nio.SelectedSelectionKeySetSelector.select(SelectedSelectionKeySetSelector.java:62)
+2026-12-13T00:57:55.367111251Z 	at org.apache.flink.shaded.netty4.io.netty.channel.nio.NioIoHandler.select(NioIoHandler.java:648)
+2026-12-13T00:57:55.367111876Z 	at org.apache.flink.shaded.netty4.io.netty.channel.nio.NioIoHandler.run(NioIoHandler.java:425)
+2026-12-13T00:57:55.367136168Z 	at org.apache.flink.shaded.netty4.io.netty.channel.SingleThreadIoEventLoop.runIo(SingleThreadIoEventLoop.java:225)
+2026-12-13T00:57:55.367138543Z 	at org.apache.flink.shaded.netty4.io.netty.channel.SingleThreadIoEventLoop.run(SingleThreadIoEventLoop.java:196)
+2026-12-13T00:57:55.367139334Z 	at org.apache.flink.shaded.netty4.io.netty.util.concurrent.SingleThreadEventExecutor$5.run(SingleThreadEventExecutor.java:1193)
+2026-12-13T00:57:55.367140126Z 	at org.apache.flink.shaded.netty4.io.netty.util.internal.ThreadExecutorMap$2.run(ThreadExecutorMap.java:74)
+2026-12-13T00:57:55.367141084Z 	at java.lang.Thread.run(java.base@17.0.21.1/Unknown Source)
+2026-12-13T00:57:55.367143543Z 
+2026-12-13T00:57:55.367314293Z "flink-pekko.remote.default-remote-dispatcher-11" #61 prio=5 os_prio=0 cpu=5.90ms elapsed=1.16s tid=0x0000ffffa01bc800 nid=0x2d4 waiting on condition  [0x0000ffff563fd000]
+2026-12-13T00:57:55.367317751Z    java.lang.Thread.State: WAITING (parking)
+2026-12-13T00:57:55.367318751Z 	at jdk.internal.misc.Unsafe.park(java.base@17.0.21.1/Native Method)
+2026-12-13T00:57:55.367319668Z 	- parking to wait for  <0x00000000fc4413d0> (a org.apache.pekko.dispatch.PekkoJdk9ForkJoinPool)
+2026-12-13T00:57:55.367323709Z 	at java.util.concurrent.locks.LockSupport.park(java.base@17.0.21.1/Unknown Source)
+2026-12-13T00:57:55.367324418Z 	at java.util.concurrent.ForkJoinPool.awaitWork(java.base@17.0.21.1/Unknown Source)
+2026-12-13T00:57:55.367325043Z 	at java.util.concurrent.ForkJoinPool.runWorker(java.base@17.0.21.1/Unknown Source)
+2026-12-13T00:57:55.367328168Z 	at java.util.concurrent.ForkJoinWorkerThread.run(java.base@17.0.21.1/Unknown Source)
+2026-12-13T00:57:55.367328918Z 
+2026-12-13T00:57:55.367329584Z "flink-pekko.remote.default-remote-dispatcher-12" #62 prio=5 os_prio=0 cpu=0.13ms elapsed=1.16s tid=0x0000ffffa19a5e00 nid=0x2d5 waiting on condition  [0x0000ffff561ef000]
+2026-12-13T00:57:55.367330376Z    java.lang.Thread.State: WAITING (parking)
+2026-12-13T00:57:55.367331168Z 	at jdk.internal.misc.Unsafe.park(java.base@17.0.21.1/Native Method)
+2026-12-13T00:57:55.367331793Z 	- parking to wait for  <0x00000000fc4413d0> (a org.apache.pekko.dispatch.PekkoJdk9ForkJoinPool)
+2026-12-13T00:57:55.367332418Z 	at java.util.concurrent.locks.LockSupport.park(java.base@17.0.21.1/Unknown Source)
+2026-12-13T00:57:55.367333084Z 	at java.util.concurrent.ForkJoinPool.awaitWork(java.base@17.0.21.1/Unknown Source)
+2026-12-13T00:57:55.367345501Z 	at java.util.concurrent.ForkJoinPool.runWorker(java.base@17.0.21.1/Unknown Source)
+2026-12-13T00:57:55.367346459Z 	at java.util.concurrent.ForkJoinWorkerThread.run(java.base@17.0.21.1/Unknown Source)
+2026-12-13T00:57:55.367347084Z 
+2026-12-13T00:57:55.367347709Z "flink-pekko.actor.default-dispatcher-13" #63 prio=5 os_prio=0 cpu=6.00ms elapsed=1.11s tid=0x0000ffff67950000 nid=0x2d6 waiting on condition  [0x0000ffff55d5d000]
+2026-12-13T00:57:55.367348376Z    java.lang.Thread.State: WAITING (parking)
+2026-12-13T00:57:55.367349043Z 	at jdk.internal.misc.Unsafe.park(java.base@17.0.21.1/Native Method)
+2026-12-13T00:57:55.367349668Z 	- parking to wait for  <0x00000000fc4274b0> (a org.apache.pekko.dispatch.PekkoJdk9ForkJoinPool)
+2026-12-13T00:57:55.367350334Z 	at java.util.concurrent.locks.LockSupport.park(java.base@17.0.21.1/Unknown Source)
+2026-12-13T00:57:55.367350959Z 	at java.util.concurrent.ForkJoinPool.awaitWork(java.base@17.0.21.1/Unknown Source)
+2026-12-13T00:57:55.367351626Z 	at java.util.concurrent.ForkJoinPool.runWorker(java.base@17.0.21.1/Unknown Source)
+2026-12-13T00:57:55.367352584Z 	at java.util.concurrent.ForkJoinWorkerThread.run(java.base@17.0.21.1/Unknown Source)
+2026-12-13T00:57:55.367353209Z 
+2026-12-13T00:57:55.367353876Z "taskmanager_0-main-scheduler-thread-1" #64 daemon prio=5 os_prio=0 cpu=0.14ms elapsed=1.05s tid=0x0000ffff55930000 nid=0x2d7 waiting on condition  [0x0000ffff5584d000]
+2026-12-13T00:57:55.367354501Z    java.lang.Thread.State: TIMED_WAITING (parking)
+2026-12-13T00:57:55.367355251Z 	at jdk.internal.misc.Unsafe.park(java.base@17.0.21.1/Native Method)
+2026-12-13T00:57:55.367355959Z 	- parking to wait for  <0x00000000fdde2858> (a java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject)
+2026-12-13T00:57:55.367356709Z 	at java.util.concurrent.locks.LockSupport.parkNanos(java.base@17.0.21.1/Unknown Source)
+2026-12-13T00:57:55.367357376Z 	at java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject.awaitNanos(java.base@17.0.21.1/Unknown Source)
+2026-12-13T00:57:55.367358043Z 	at java.util.concurrent.ScheduledThreadPoolExecutor$DelayedWorkQueue.take(java.base@17.0.21.1/Unknown Source)
+2026-12-13T00:57:55.367358751Z 	at java.util.concurrent.ScheduledThreadPoolExecutor$DelayedWorkQueue.take(java.base@17.0.21.1/Unknown Source)
+2026-12-13T00:57:55.367359418Z 	at java.util.concurrent.ThreadPoolExecutor.getTask(java.base@17.0.21.1/Unknown Source)
+2026-12-13T00:57:55.367360043Z 	at java.util.concurrent.ThreadPoolExecutor.runWorker(java.base@17.0.21.1/Unknown Source)
+2026-12-13T00:57:55.367360709Z 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(java.base@17.0.21.1/Unknown Source)
+2026-12-13T00:57:55.367361376Z 	at java.lang.Thread.run(java.base@17.0.21.1/Unknown Source)
+2026-12-13T00:57:55.367362001Z 
+2026-12-13T00:57:55.367362626Z "G1 Conc#1" os_prio=0 cpu=8.60ms elapsed=1.98s tid=0x0000ffff886b0000 nid=0x2b7 runnable  
+2026-12-13T00:57:55.367363251Z 
+2026-12-13T00:57:55.367366043Z "GC Thread#8" os_prio=0 cpu=6.02ms elapsed=3.62s tid=0x0000ffff7f9b1500 nid=0x2b1 runnable  
+2026-12-13T00:57:55.367366834Z 
+2026-12-13T00:57:55.367367418Z "GC Thread#7" os_prio=0 cpu=9.29ms elapsed=3.62s tid=0x0000ffff7f9b1200 nid=0x2b0 runnable  
+2026-12-13T00:57:55.367368084Z 
+2026-12-13T00:57:55.367368709Z "GC Thread#6" os_prio=0 cpu=6.03ms elapsed=3.62s tid=0x0000ffff7f9b0f00 nid=0x2af runnable  
+2026-12-13T00:57:55.367369334Z 
+2026-12-13T00:57:55.367369959Z "GC Thread#5" os_prio=0 cpu=4.93ms elapsed=3.62s tid=0x0000ffff7f9b0c00 nid=0x2ae runnable  
+2026-12-13T00:57:55.367370584Z 
+2026-12-13T00:57:55.367371209Z "GC Thread#4" os_prio=0 cpu=4.97ms elapsed=3.62s tid=0x0000ffff7f9b0900 nid=0x2ad runnable  
+2026-12-13T00:57:55.367371834Z 
+2026-12-13T00:57:55.367372418Z "GC Thread#3" os_prio=0 cpu=6.44ms elapsed=3.62s tid=0x0000ffff7f9b0600 nid=0x2ac runnable  
+2026-12-13T00:57:55.367373043Z 
+2026-12-13T00:57:55.367373668Z "GC Thread#2" os_prio=0 cpu=4.68ms elapsed=3.62s tid=0x0000ffff7f9b0300 nid=0x2ab runnable  
+2026-12-13T00:57:55.367374293Z 
+2026-12-13T00:57:55.367375126Z "GC Thread#1" os_prio=0 cpu=4.53ms elapsed=3.63s tid=0x0000ffff7f9b0000 nid=0x2aa runnable  
+2026-12-13T00:57:55.367375751Z 
+2026-12-13T00:57:55.367376418Z "VM Periodic Task Thread" os_prio=0 cpu=2.58ms elapsed=3.92s tid=0x0000ffff9ff91500 nid=0x2a7 waiting on condition  
+2026-12-13T00:57:55.367377043Z 
+2026-12-13T00:57:55.367377668Z "VM Thread" os_prio=0 cpu=12.03ms elapsed=3.93s tid=0x0000ffff9ff91200 nid=0x29c runnable  
+2026-12-13T00:57:55.367378293Z 
+2026-12-13T00:57:55.367378918Z "G1 Service" os_prio=0 cpu=1.02ms elapsed=3.94s tid=0x0000ffff8ad40000 nid=0x29b runnable  
+2026-12-13T00:57:55.367379543Z 
+2026-12-13T00:57:55.367380168Z "G1 Refine#0" os_prio=0 cpu=0.15ms elapsed=3.94s tid=0x0000ffff9ff90f00 nid=0x29a runnable  
+2026-12-13T00:57:55.367380793Z 
+2026-12-13T00:57:55.367381418Z "G1 Conc#0" os_prio=0 cpu=7.50ms elapsed=3.94s tid=0x0000ffff9ff90c00 nid=0x299 runnable  
+2026-12-13T00:57:55.367382043Z 
+2026-12-13T00:57:55.367501418Z "G1 Main Marker" os_prio=0 cpu=0.63ms elapsed=3.94s tid=0x0000ffff9ff90900 nid=0x298 runnable  
+2026-12-13T00:57:55.367507293Z 
+2026-12-13T00:57:55.367508001Z "GC Thread#0" os_prio=0 cpu=6.26ms elapsed=3.94s tid=0x0000ffff9ff90600 nid=0x297 runnable  
+2026-12-13T00:57:55.367508793Z 
+2026-12-13T00:57:55.367509418Z JNI global refs: 40, weak refs: 4
+2026-12-13T00:57:55.367510584Z 
+2026-12-13T00:57:55.367679126Z Heap
+2026-12-13T00:57:55.367682668Z  garbage-first heap   total 524288K, used 73832K [0x00000000e0000000, 0x0000000100000000)
+2026-12-13T00:57:55.367683793Z   region size 1024K, 59 young (60416K), 7 survivors (7168K)
+2026-12-13T00:57:55.367684751Z  Metaspace       used 46721K, committed 47168K, reserved 278528K
+2026-12-13T00:57:55.367685501Z   class space    used 6479K, committed 6720K, reserved 212992K
+2026-12-13T00:57:55.367687751Z 
+2026-12-13T00:57:57.935605794Z 2026-12-13 00:57:57,935 WARN  org.apache.flink.shaded.zookeeper3.org.apache.zookeeper.ClientCnxn [] - Session 0x1005e33c6df0000 for server spike-231-1797123466-zk/172.20.0.2:2181, Closing socket connection. Attempting reconnect except it is a SessionExpiredException.
+2026-12-13T00:57:57.935619461Z org.apache.flink.shaded.zookeeper3.org.apache.zookeeper.ClientCnxn$EndOfStreamException: Unable to read additional data from server sessionid 0x1005e33c6df0000, likely server has closed socket
+2026-12-13T00:57:57.935621294Z 	at org.apache.flink.shaded.zookeeper3.org.apache.zookeeper.ClientCnxnSocketNIO.doIO(ClientCnxnSocketNIO.java:77)
+2026-12-13T00:57:57.935622752Z 	at org.apache.flink.shaded.zookeeper3.org.apache.zookeeper.ClientCnxnSocketNIO.doTransport(ClientCnxnSocketNIO.java:350)
+2026-12-13T00:57:57.935626669Z 	at org.apache.flink.shaded.zookeeper3.org.apache.zookeeper.ClientCnxn$SendThread.run(ClientCnxn.java:1289)
+2026-12-13T00:57:58.037613002Z 2026-12-13 00:57:58,036 INFO  org.apache.flink.shaded.curator5.org.apache.curator.framework.state.ConnectionStateManager [] - State change: SUSPENDED
+2026-12-13T00:57:58.039516169Z 2026-12-13 00:57:58,037 WARN  org.apache.flink.runtime.leaderretrieval.ZooKeeperLeaderRetrievalDriver [] - Connection to ZooKeeper suspended, waiting for reconnection.
+2026-12-13T00:57:58.039519502Z 2026-12-13 00:57:58,038 INFO  org.apache.flink.runtime.taskexecutor.TaskExecutor           [] - Close ResourceManager connection f92e359866a1eb1211fd880e96af7ed6.
+2026-12-13T00:57:58.155841794Z 2026-12-13 00:57:58,155 WARN  org.apache.pekko.remote.ReliableDeliverySupervisor           [] - Association with remote system [pekko.tcp://flink@spike-231-1797123466-jm-1:43631] has failed, address is now gated for [50] ms. Reason: [Disassociated] 
+2026-12-13T00:57:51.448799097Z WARNING: Unknown module: jdk.compiler specified to --add-exports
+2026-12-13T00:57:51.448814930Z WARNING: Unknown module: jdk.compiler specified to --add-exports
+2026-12-13T00:57:51.448819805Z WARNING: Unknown module: jdk.compiler specified to --add-exports
+2026-12-13T00:57:51.448820680Z WARNING: Unknown module: jdk.compiler specified to --add-exports
+2026-12-13T00:57:51.449485805Z WARNING: Unknown module: jdk.compiler specified to --add-exports

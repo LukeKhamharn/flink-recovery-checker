@@ -28,3 +28,6 @@ STOPPED at evidence/step-7/rescale-fm-ingest-claim-twice-ack-2-to-3-1 (gate exit
 # r9 stopped on a bundle assumption: the final commit was attributed to the highest completed checkpoint (18),
 #   but 18 was finalized 45 ms AFTER the job reported FINISHED; the real end-of-input checkpoint was 17.
 #   Fixed (last checkpoint completed before FINISHED); r9 re-judged PASS, output exact; 23 earlier step-7 runs unchanged.
+# RESOLVED 2026-12-12 (harness/sleep_check.py): the host Mac entered idle sleep at 17:23:42 local
+#   (23:23:42 UTC, pmset log, 220 s); the JobManager's last log line is 23:23:44. The "stall" was the
+#   suspended Docker VM, not Flink. The same holds for the step-4f stop. Matrices now run under `caffeinate -i`.
