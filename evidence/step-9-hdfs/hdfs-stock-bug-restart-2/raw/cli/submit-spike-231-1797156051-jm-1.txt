@@ -1,0 +1,32 @@
+$ docker exec spike-231-1797156051-jm-1 /opt/flink/bin/flink run -d -c spike.RecoveryJob /job/job.jar 60000 32 /Users/lucas/flink-checkpoint-spike/evidence/step-9-hdfs/hdfs-stock-bug-restart-2/data 1000 /Users/lucas/flink-checkpoint-spike/evidence/step-9-hdfs/hdfs-stock-bug-restart-2/data/manifest.jsonl 1500 3000 3 0 60000 hang 2 false 0 defaultroll,restart,hdfssink
+exit=0
+EVIDENCE FEATURES defaultroll,restart,hdfssink
+EVIDENCE SINK_BASE hdfs://namenode:8020/spike/Users/lucas/flink-checkpoint-spike/evidence/step-9-hdfs/hdfs-stock-bug-restart-2/data/sink
+Job has been submitted with JobID 414c7902fda57b0098b346c4c43cb21f
+
+WARNING: Unknown module: jdk.compiler specified to --add-exports
+WARNING: Unknown module: jdk.compiler specified to --add-exports
+WARNING: Unknown module: jdk.compiler specified to --add-exports
+WARNING: Unknown module: jdk.compiler specified to --add-exports
+WARNING: Unknown module: jdk.compiler specified to --add-exports
+SLF4J: Class path contains multiple SLF4J bindings.
+SLF4J: Found binding in [jar:file:/opt/flink/lib/log4j-slf4j-impl-2.25.3.jar!/org/slf4j/impl/StaticLoggerBinder.class]
+SLF4J: Found binding in [jar:file:/opt/hadoop-client/common/lib/slf4j-reload4j-1.7.36.jar!/org/slf4j/impl/StaticLoggerBinder.class]
+SLF4J: See http://www.slf4j.org/codes.html#multiple_bindings for an explanation.
+SLF4J: Actual binding is of type [org.apache.logging.slf4j.Log4jLoggerFactory]
+Exception in thread "Thread-2" java.lang.IllegalStateException: Trying to access closed classloader. Please check if you store classloaders directly or indirectly in static fields. If the stacktrace suggests that the leak occurs in a third party library and cannot be fixed immediately, you can disable this check with the configuration 'classloader.check-leaked-classloader'.
+	at org.apache.flink.util.FlinkUserCodeClassLoaders$SafetyNetWrapperClassLoader.ensureInner(FlinkUserCodeClassLoaders.java:189)
+	at org.apache.flink.util.FlinkUserCodeClassLoaders$SafetyNetWrapperClassLoader.getResource(FlinkUserCodeClassLoaders.java:219)
+	at org.apache.hadoop.conf.Configuration.getResource(Configuration.java:2883)
+	at org.apache.hadoop.conf.Configuration.getStreamReader(Configuration.java:3157)
+	at org.apache.hadoop.conf.Configuration.loadResource(Configuration.java:3116)
+	at org.apache.hadoop.conf.Configuration.loadResources(Configuration.java:3089)
+	at org.apache.hadoop.conf.Configuration.loadProps(Configuration.java:2967)
+	at org.apache.hadoop.conf.Configuration.getProps(Configuration.java:2949)
+	at org.apache.hadoop.conf.Configuration.get(Configuration.java:1267)
+	at org.apache.hadoop.conf.Configuration.getTimeDuration(Configuration.java:1908)
+	at org.apache.hadoop.conf.Configuration.getTimeDuration(Configuration.java:1885)
+	at org.apache.hadoop.util.ShutdownHookManager.getShutdownTimeout(ShutdownHookManager.java:183)
+	at org.apache.hadoop.util.ShutdownHookManager.shutdownExecutor(ShutdownHookManager.java:145)
+	at org.apache.hadoop.util.ShutdownHookManager.access$300(ShutdownHookManager.java:65)
+	at org.apache.hadoop.util.ShutdownHookManager$1.run(ShutdownHookManager.java:102)

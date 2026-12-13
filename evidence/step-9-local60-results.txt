@@ -1,0 +1,20 @@
+local60-stock-bug-restart-1 overlap True snapshot None verdict None | Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+    import json,sys;o=json.load(sys.stdin);print('woke_after_end_ms',o['stale_copy_woke_after_job_end_ms'],committed_modified_after_end,o[committed_file_modified_after_job_end])
+                                                                                                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+NameError: name 'committed_modified_after_end' is not defined | {"status": "fail", "counts": {"missing": 1, "duplicates": 1, "unexpected": 0, "wrong": 0, "corrupt_lines": 0, "nul_bytes": 0}, "finished_files": 2, "uncommitted_files": 0}
+local60-stock-bug-restart-2 overlap True snapshot None verdict None | Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+    import json,sys;o=json.load(sys.stdin);print('woke_after_end_ms',o['stale_copy_woke_after_job_end_ms'],committed_modified_after_end,o[committed_file_modified_after_job_end])
+                                                                                                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+NameError: name 'committed_modified_after_end' is not defined | {"status": "fail", "counts": {"missing": 2, "duplicates": 0, "unexpected": 0, "wrong": 0, "corrupt_lines": 2, "nul_bytes": 0}, "finished_files": 2, "uncommitted_files": 0}
+local60-stock-bug-restart-3 overlap True snapshot None verdict None | Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+    import json,sys;o=json.load(sys.stdin);print('woke_after_end_ms',o['stale_copy_woke_after_job_end_ms'],committed_modified_after_end,o[committed_file_modified_after_job_end])
+                                                                                                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+NameError: name 'committed_modified_after_end' is not defined | {"status": "fail", "counts": {"missing": 1, "duplicates": 1, "unexpected": 0, "wrong": 0, "corrupt_lines": 0, "nul_bytes": 0}, "finished_files": 2, "uncommitted_files": 0}
+# NOTE: the middle column failed to print (quoting bug in the matrix script, now fixed). Recomputed:
+#   harness/stale_write_check.py on each run -> raw/stale-write-check.json (see the lines below).
+#   local60-stock-bug-restart-1: stale copy woke 16457 ms after FINISHED; committed file modified after FINISHED: True
+#   local60-stock-bug-restart-2: stale copy woke 15471 ms after FINISHED; committed file modified after FINISHED: True
+#   local60-stock-bug-restart-3: stale copy woke 17113 ms after FINISHED; committed file modified after FINISHED: True

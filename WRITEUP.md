@@ -43,10 +43,10 @@ So the scenario was:
 3. Let the job finish, then check the committed files.
 
 **Result on stock Flink 2.3.1:**
-- In **all 8 runs** where the two copies overlapped, the stuck copy wrote into a *committed* file
+- In **all 11 runs** where the two copies overlapped, the stuck copy wrote into a *committed* file
   after the job had finished. The file's modification time matches the moment the stuck copy woke
   up, to within 2 ms.
-- In 6 of the 8, that write visibly corrupted the output.
+- In 9 of the 11, that write visibly corrupted the output.
 - The job reported FINISHED and nothing was logged as an error.
 
 A committed file contained lines like:
@@ -108,10 +108,36 @@ laptop had gone to sleep, which suspends the Docker VM. Now every run is checked
 log, and the matrices run under `caffeinate`. The lesson I took: a checker has to check its own
 environment too.
 
+## Does it happen on S3 and HDFS?
+
+Most production FileSinks write to S3 or HDFS, not a local disk, so I ran the same scenario against
+LocalStack S3 and a real HDFS 3.4.1 cluster. I also made the hang longer, so the stuck copy woke
+15–17 s after the job finished, and reran the local filesystem with that same timing.
+
+| Filesystem | Committed output |
+|---|---|
+| Local / POSIX | corrupted 3/3 |
+| S3 | intact 3/3 |
+| HDFS | intact 4/4 |
+
+The two copies overlapped every time. What differs is whether the storage **fences** the stale
+writer:
+- **HDFS:** when the replacement resumes the file, Flink asks the NameNode to revoke the old writer's
+  lease. The NameNode log shows it happening in every run.
+- **S3:** the late data stays in a local buffer and is never uploaded. Committed S3 objects can't be
+  modified in place anyway.
+- **Local:** the replacement reopens the file in append mode and truncates it, but the old copy's
+  file channel stays open at its old position. Nothing stops it from writing.
+
+So the corruption is real, but specific to local or shared POSIX paths (local disk, NFS, mounted
+volumes). The bug underneath, two live copies of one subtask, affects everyone. Whether it does
+damage depends on what those copies share. That's why the fix belongs in the TaskManager rather than
+in one filesystem.
+
 ## Status and limits
 
-- **Shown on a local filesystem** (a Docker bind mount). HDFS and S3 resume part files differently;
-  see the report for what was tested there.
+- **Corruption shown on a local filesystem** (a Docker bind mount); S3 and HDFS were tested and were
+  not corrupted in this scenario.
 - **The hang is simulated in user code,** as in the original ticket.
 - **Upstream:** the evidence and the fix are going to the Flink Jira ticket, with a pull request to
   follow.

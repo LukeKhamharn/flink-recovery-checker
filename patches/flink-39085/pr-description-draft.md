@@ -24,7 +24,8 @@ After a JobManager failover, a surviving TaskExecutor can run a new attempt of a
 old attempt from the previous execution graph, if the old one is stuck in cancellation (FLINK-39085).
 `TaskSlotTable#addTask` only compares `ExecutionAttemptID`s, which differ between execution graphs.
 
-With a row-format FileSink and the default rolling policy, this corrupts committed output. The new
+With a row-format FileSink on a local/POSIX path and the default rolling policy, this corrupts
+committed output. The new
 attempt resumes and commits the in-progress part file. When the old attempt wakes up, it writes at
 its stale offset inside the committed file. Reproduction and data are in the JIRA comment.
 
@@ -49,8 +50,9 @@ its stale offset inside the committed file. Reproduction and data are in the JIR
   `SpeculativeExecutionITCase` (13 tests).
 - Manually verified on 2.3.1 (Docker, ZooKeeper HA, one TaskManager; the active JobManager killed
   while one subtask ignores interrupts for 45 s):
-  - without the change, the old attempt wrote into a committed part file in 8/8 runs (visible
-    corruption in 6/8);
+  - without the change, the old attempt wrote into a committed part file in 11/11 runs on a local
+    path (visible corruption in 9/11); on S3 and HDFS the attempts also overlapped, but those
+    filesystems fenced the stale writer;
   - with it, the deployment is rejected until the old attempt ends, and output is exact (3/3);
   - without a restart strategy, the job fails instead (3/3).
 

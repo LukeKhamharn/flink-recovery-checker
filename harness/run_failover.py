@@ -20,7 +20,7 @@ def main():
     ap.add_argument("--kill-target", choices=["all", "jm"], default="all",
                     help="all = active JM + its TM (spare TM takes over); jm = only the active JM, the TM survives (FLINK-39085)")
     ap.add_argument("--features", default="", help="e.g. defaultroll,restart")
-    ap.add_argument("--sink-fs", choices=["local", "s3"], default="local",
+    ap.add_argument("--sink-fs", choices=["local", "s3", "hdfs"], default="local",
                     help="s3 = FileSink writes to a LocalStack S3 bucket via flink-s3-fs-hadoop (mirrored to data/sink afterwards)")
     ap.add_argument("--patch", type=Path, default=None, help="jar mounted as /opt/flink/lib/00-patch.jar on every Flink container")
     ap.add_argument("--k", type=int, default=3); ap.add_argument("--subtask", type=int, default=0)
@@ -36,11 +36,14 @@ def main():
          "fault": vars(a) | {"out": str(a.out), "patch": str(a.patch)}, "failover": True,
          "patch_sha256": hashlib.sha256(a.patch.read_bytes()).hexdigest() if a.patch else None,
          "manifest_sha256": hashlib.sha256((run.data / "manifest.jsonl").read_bytes()).hexdigest()}
-    features = ",".join(x for x in [a.features, "s3sink" if a.sink_fs == "s3" else ""] if x)
+    features = ",".join(x for x in [a.features, {"s3": "s3sink", "hdfs": "hdfssink"}.get(a.sink_fs, "")] if x)
     args = [a.interval, a.timeout, a.k if a.kind != "none" else -1, a.subtask, a.delay, a.kind, a.p,
             str(a.unaligned).lower(), a.sum_delay_us, features or "none"]
     zk = f"{run.tag}-zk"; jm1, tm1, jm2, tm2 = (f"{run.tag}-{x}" for x in ("jm-1", "tm-1", "jm-2", "tm-2"))
     s3 = f"{run.tag}-s3"; S3_IMAGE = "localstack/localstack:4"
+    nn, dn = f"{run.tag}-namenode", f"{run.tag}-datanode"; HADOOP_IMAGE = "apache/hadoop:3.4.1"
+    HADOOP_LIB_VOLUME = "spike-hadoop-3.4.1-client"
+    hconf = run.data / "hadoop-conf"
     containers = [zk]
     mounts = ["-v", f"{run.data}:{run.data}", "-v", f"{rc.JAR}:/job/job.jar:ro"] + \
              (["-v", f"{a.patch.resolve()}:/opt/flink/lib/00-patch.jar:ro"] if a.patch else [])
@@ -56,11 +59,28 @@ def main():
                          ([f"s3.endpoint: http://{s3}:4566", "s3.path.style.access: true",
                            "s3.access-key: test", "s3.secret-key: test"] if a.sink_fs == "s3" else []))
 
+    hadoop_env = ["-e", "HADOOP_CLASSPATH=" + ":".join(f"/opt/hadoop-client/{d}" for d in
+                  ["common/lib/*", "common/*", "hdfs", "hdfs/lib/*", "hdfs/*"]), "-e", f"HADOOP_CONF_DIR={hconf}",
+                  "-v", f"{HADOOP_LIB_VOLUME}:/opt/hadoop-client:ro"] if a.sink_fs == "hdfs" else []
+
     def s3cli(*cmd):  # aws CLI inside the LocalStack container
         return run.sh("docker", "exec", s3, "awslocal", *cmd, check=False)
 
+    def hdfs(*cmd):
+        return run.sh("docker", "exec", nn, "hdfs", *cmd, check=False)
+
     def sink_listing(label):
         run.listing(run.data / "sink", label)
+        if a.sink_fs == "hdfs":  # every file incl. in-progress ones: one WebHDFS call (an `hdfs` CLI call is a slow emulated JVM)
+            import urllib.request
+            url = f"http://localhost:19870/webhdfs/v1/spike{run.data}/sink?op=LISTSTATUS&user.name=hadoop"
+            try:
+                st = json.loads(urllib.request.urlopen(url, timeout=10).read())["FileStatuses"]["FileStatus"]
+            except Exception as e:
+                st = []; run.log(f"WebHDFS listing {label} failed: {e}")
+            files = [{"name": f["pathSuffix"], "bytes": f["length"], "mtime_ms": f["modificationTime"], "checksum": None}
+                     for f in st if f["type"] == "FILE"]
+            run.save(f"listings/{label}-hdfs.json", files)
         if a.sink_fs == "s3":  # finished objects AND in-progress multipart uploads (S3 keeps unfinished part files there)
             objs = s3cli("s3api", "list-objects-v2", "--bucket", "spike").stdout
             mpus = s3cli("s3api", "list-multipart-uploads", "--bucket", "spike").stdout
@@ -72,6 +92,7 @@ def main():
         run.sh("docker", "run", "-d", "--name", c, "--hostname", c, "--network", run.net, *pub,
                "-e", f"FLINK_PROPERTIES={props(addr or c)}",
                *(["-e", f"ENABLE_BUILT_IN_PLUGINS=flink-s3-fs-hadoop-{a.version}.jar"] if a.sink_fs == "s3" else []),
+               *hadoop_env,
                *mounts, run.image, role)
         run.save(f"containers/{c}.inspect.json", json.loads(run.sh("docker", "inspect", c).stdout)[0])
 
@@ -87,6 +108,28 @@ def main():
             run.wait("s3 ready", lambda: s3cli("s3", "mb", "s3://spike").returncode == 0 or
                      "BucketAlreadyOwnedByYou" in s3cli("s3", "mb", "s3://spike").stderr, timeout=120, every=2)
             s["s3_image_digest"] = run.sh("docker", "image", "inspect", S3_IMAGE, "--format", "{{index .RepoDigests 0}}").stdout.strip()
+        if a.sink_fs == "hdfs":
+            # Hadoop client jars for Flink (HADOOP_CLASSPATH), copied once from the same image into a volume.
+            if run.sh("docker", "volume", "inspect", HADOOP_LIB_VOLUME, check=False).returncode != 0:
+                run.sh("docker", "run", "--rm", "--platform", "linux/amd64", "--user", "root", "-v", f"{HADOOP_LIB_VOLUME}:/t", "--entrypoint", "bash",
+                       HADOOP_IMAGE, "-c", "cp -r /opt/hadoop/share/hadoop/common /opt/hadoop/share/hadoop/hdfs /t/")
+            hconf.mkdir()
+            site = lambda props: "<configuration>" + "".join(f"<property><name>{k}</name><value>{v}</value></property>"
+                                                            for k, v in props.items()) + "</configuration>"
+            (hconf / "core-site.xml").write_text(site({"fs.defaultFS": "hdfs://namenode:8020"}))
+            (hconf / "hdfs-site.xml").write_text(site({"dfs.replication": "1",
+                "dfs.client.block.write.replace-datanode-on-failure.enable": "false"}))
+            henv = ["-e", "CORE-SITE.XML_fs.defaultFS=hdfs://namenode:8020", "-e", "HDFS-SITE.XML_dfs.replication=1",
+                    "-e", "HDFS-SITE.XML_dfs.permissions.enabled=false", "-e", "HDFS-SITE.XML_dfs.namenode.datanode.registration.ip-hostname-check=false",
+                    "-v", f"{run.data}:{run.data}"]
+            containers.extend([nn, dn])
+            run.sh("docker", "run", "-d", "--platform", "linux/amd64", "--name", nn, "--hostname", "namenode", "--network", run.net,
+                   "--network-alias", "namenode", "-p", "19870:9870", "-e", "ENSURE_NAMENODE_DIR=/tmp/hadoop-hadoop/dfs/name", *henv, HADOOP_IMAGE, "hdfs", "namenode")
+            run.sh("docker", "run", "-d", "--platform", "linux/amd64", "--name", dn, "--hostname", dn, "--network", run.net,
+                   *henv, HADOOP_IMAGE, "hdfs", "datanode")
+            run.wait("hdfs ready", lambda: hdfs("dfs", "-mkdir", "-p", "/spike").returncode == 0 and
+                     "Live datanodes (1)" in hdfs("dfsadmin", "-report").stdout, timeout=240, every=3)
+            s["hadoop_image_digest"] = run.sh("docker", "image", "inspect", HADOOP_IMAGE, "--format", "{{index .RepoDigests 0}}").stdout.strip()
         time.sleep(3)
         start(jm1, "jobmanager", 18081); start(tm1, "taskmanager", addr=jm1)
         run.wait("tm-1 registered", lambda: run.rest(18081, "GET", "/taskmanagers")["taskmanagers"], timeout=120)
@@ -145,6 +188,12 @@ def main():
                 pat_new = rf"SUM_INITIALIZED subtask={a.subtask} restored=true instance=(\w+)"
                 run.wait("replacement copy initialized", lambda: re.search(pat_new, rc.tm_text(run, tm1)), timeout=120, every=0.5)
                 sink_listing("sink-after-replacement")
+                if a.sink_fs in ("s3", "hdfs"):  # snapshot the committed files before the stale copy can act on them
+                    run.wait("job finished or old copy woke", lambda: run.state(18082, job) == "FINISHED" or
+                             f"FAULT_HANG_END after_checkpoint={a.k} subtask={a.subtask} instance={old_i}" in rc.tm_text(run, tm1),
+                             timeout=a.delay / 1000 + 120, every=0.2)
+                    s["s3_snapshot_taken_when"] = "FINISHED first" if f"instance={old_i} interrupts" not in rc.tm_text(run, tm1) else "old copy woke first"
+                    sink_listing("sink-at-finish-before-wake")
                 run.wait("old copy wakes up", lambda: f"FAULT_HANG_END after_checkpoint={a.k} subtask={a.subtask} instance={old_i}" in rc.tm_text(run, tm1),
                          timeout=a.delay / 1000 + 60, every=0.5)
                 time.sleep(2)
@@ -155,11 +204,22 @@ def main():
                                 "replacement_initialized_before_old_copy_woke": 0 <= i_new < i_end}
                 run.log(f"overlap evidence: {s['overlap']}")
             rc.finish_c(run, s, job, tm_eval)
+            if a.sink_fs == "hdfs":
+                time.sleep(10)  # give a late write by the stale copy time to reach HDFS
+                sink_listing("sink-after-finish")
+                r = run.sh("docker", "exec", nn, "hdfs", "dfs", "-get", f"/spike{run.data}/sink", str(run.data / "sink"), check=False)
+                run.log(f"HDFS sink copied to {run.data / 'sink'} (exit {r.returncode})")
+                run.listing(run.data / "sink", "sink-after-finish-mirrored")
             if a.sink_fs == "s3":
                 time.sleep(10)  # give a late write by the stale copy time to reach S3
                 sink_listing("sink-after-finish")
                 r = s3cli("s3", "sync", f"s3://spike{run.data}/sink", str(run.data / "sink"))
                 run.log(f"S3 sink mirrored to {run.data / 'sink'} (exit {r.returncode})")
+                # flink-s3-fs-hadoop leaves "incomplete part" temp objects (_part-..._tmp_<uuid>) next to the
+                # output; they are not committed files. Kept, but outside data/sink.
+                tmpdir = run.data / "s3-temp-objects"; tmpdir.mkdir(exist_ok=True)
+                for f in (run.data / "sink").rglob("_part-*_tmp_*"):
+                    f.rename(tmpdir / f.name)
                 run.listing(run.data / "sink", "sink-after-finish-mirrored")
         s.update(job_b=job, B_checkpoint_id=sel_id, B_checkpoint=sel_path, job_c=job,
                  C_submit=f"(no submission: HA failover to {jm2}; expected restore -s {sel_path})")

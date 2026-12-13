@@ -11,15 +11,19 @@ through metrics.
 **This step shows it is not acceptable. With Flink's default row-format rolling policy, the stale
 attempt writes into a part file after the replacement has resumed and committed it, so the
 committed exactly-once output of a job that finished normally is corrupted.** On stock 2.3.1:
-- in **8 of 8** runs where the two attempts overlapped, the stale attempt wrote into a **committed**
-  file after the job had finished. The file's mtime equals the stale attempt's wake-up time within
-  2 ms (`harness/stale_write_check.py`);
-- in 6 of 8, this visibly corrupted the committed output. In the other 2, the replay order put the
+- in **11 of 11** runs where the two attempts overlapped, the stale attempt wrote into a
+  **committed** file after the job had finished. The file's mtime equals the stale attempt's wake-up
+  time within 2 ms (`harness/stale_write_check.py`);
+- in 9 of 11, this visibly corrupted the committed output. In the other 2, the replay order put the
   identical row at the stale offset, so identical bytes were rewritten (explained below);
 - all 9 controls stayed correct, and no committed file was modified in any of them.
 
-The 8 runs are the trial, bug-1..3, stock-bug-restart-1..3, and the fresh-clone run of
-`repro-39085.sh`. The trial predates mtime recording; its corruption shows in the bytes.
+The 11 runs are the trial, bug-1..3, stock-bug-restart-1..3, the fresh-clone run of
+`repro-39085.sh`, and local60-stock-bug-restart-1..3. The trial predates mtime recording; its
+corruption shows in the bytes.
+
+**This is specific to the local/POSIX filesystem writer.** With the same scenario and the same 60 s
+hang, the FileSink on S3 and on HDFS was not affected (see "Which filesystems are affected").
 
 A three-file fix makes the TaskManager reject the replacement while the stale attempt is still
 present. With it:
@@ -73,9 +77,9 @@ The trigger needs all of these:
   `task.cancellation.timeout`, default 180 s, after which the watchdog kills the TaskManager);
 - FileSink row format with a rolling policy that keeps part files in progress across checkpoints
   (`DefaultRollingPolicy` is the row-format default);
-- a filesystem whose recoverable writer resumes the same file. Tested: local filesystem, through a
-  Docker bind mount on macOS. Not tested: HDFS (also resumes by truncate + append), S3 (multipart
-  uploads, different mechanics).
+- a filesystem whose writer does not fence the stale copy: the local/POSIX writer (tested through a
+  Docker bind mount on macOS). On HDFS and S3, the same scenario left committed output intact (see
+  below).
 
 ## The fix (`patches/flink-39085/fix-39085-v2-2.3.1.diff`, 31 changed lines)
 - `TaskSlotTableImpl.addTask` returns false if the TaskManager still holds a task of the **same
@@ -100,6 +104,44 @@ attempt is from another execution graph.
   JobManager cannot produce. Each now gets its own `JobVertexID` (8 call sites).
 - Whole `org.apache.flink.runtime.taskexecutor` package: **169/169 with the fix**. Stock: 168/169,
   where the only failure is the new regression test.
+
+## Which filesystems are affected (`evidence/step-9-s3/`, `evidence/step-9-hdfs/`)
+Same scenario as stock-bug-restart, with a 60 s hang so the stale copy wakes well after the job
+finished (15–17 s in every run below). Only the FileSink's filesystem differs.
+
+| Filesystem | Runs | Copies overlapped | Committed file written after FINISHED | Committed output |
+|---|---|---|---|---|
+| Local/POSIX (`local60-stock-bug-restart-1..3`) | 3 | 3/3 | **3/3** (mtime = wake-up time) | **corrupted 3/3** |
+| S3: LocalStack 4, `flink-s3-fs-hadoop` (`s3-stock-bug-restart-1..3`) | 3 | 3/3 | 0/3 (ETag and size unchanged) | exact 3/3 |
+| HDFS: Apache Hadoop 3.4.1, 1 NameNode + 1 DataNode (`hdfs-stock-bug-restart-1..3`, trial) | 4 | 4/4 | 0/4 (size and mtime unchanged) | exact 4/4 |
+
+Why the filesystems differ, from Flink's recoverable writers (master):
+- **Local** (`LocalRecoverableFsDataOutputStream`):
+  - the original attempt opened the in-progress file with `WRITE`, so its channel keeps its own
+    position;
+  - the replacement reopens the same file with `APPEND` and `truncate()`s it, and nothing fences
+    the old channel;
+  - the old attempt's write lands at its stale position, inside what has since been committed.
+- **HDFS** (`HadoopRecoverableFsDataOutputStream`): on resume, Flink calls `recoverLease()`, so the
+  NameNode revokes the old writer's lease. The NameNode log shows "Recovering [Lease. Holder:
+  DFSClient_…]" in every HDFS run, and the stale copy cannot write to the file any more.
+- **S3** (`S3RecoverableFsDataOutputStream`): data is buffered in a local temp file and only
+  uploaded at checkpoints, commits or 5 MB part boundaries. The stale copy's late record stayed
+  local. A completed S3 object cannot be modified, only replaced.
+  - Not tested: a stale copy that writes ≥ 5 MB after waking, which would try to upload a part to
+    an already-completed multipart upload.
+
+So the corruption needs a FileSink on a local or shared POSIX path: local disk, NFS, or a
+Kubernetes/EFS-style volume mount. The concurrent attempts themselves happen regardless of
+filesystem (3/3 overlap on S3, 4/4 on HDFS); whether they cause damage depends on whether the
+shared resource fences the stale writer. The fix removes the concurrency itself.
+
+### Harness issues in this step (kept in `evidence/step-9-hdfs/aborted/`)
+- The Hadoop client-lib copy ran as a non-root user and could not write the Docker volume.
+- `hdfs` CLI calls are slow in the emulated amd64 container: checkpoint 3 was subsumed before the
+  harness read it. Listings now use one WebHDFS request.
+- Flink's S3 writer leaves incomplete-part temp objects (`_part-…_tmp_…`) next to the output. The
+  mirror moves them to `data/s3-temp-objects/`; they are not committed files.
 
 ### Host sleep (4 v2 runs voided and rerun)
 `harness/sleep_check.py` compares each run's container-log span with the Mac's power log. Four v2

@@ -2,9 +2,10 @@ DRAFT, for Lucas to review and post on FLINK-39085 under his own account. Not po
 
 ---
 
-I can confirm the duplication, and it is not harmless. With an exactly-once FileSink and the default
-row-format rolling policy, the stale attempt corrupts **committed** output of a job that finishes
-normally.
+I can confirm the duplication, and it is not harmless. With an exactly-once FileSink on a local/POSIX
+path and the default row-format rolling policy, the stale attempt corrupts **committed** output of a
+job that finishes normally. On S3 and HDFS the same scenario left committed output intact (details
+below), but the two attempts ran concurrently there too.
 
 Setup:
 - Flink 2.3.1 (`flink:2.3.1-java17`), ZooKeeper HA, an active and a standby JobManager, one
@@ -23,9 +24,9 @@ What happens:
    was holding, and the chained writer writes it at its old file offset, inside the committed file.
 
 Result on stock 2.3.1:
-- In 8 of 8 runs where the attempts overlapped, a committed part file was written after the job had
+- In 11 of 11 runs where the attempts overlapped, a committed part file was written after the job had
   finished. Its mtime equals the old attempt's wake-up time within 2 ms.
-- In 6 of 8, the bytes were visibly corrupted: garbled lines such as
+- In 9 of 11, the bytes were visibly corrupted: garbled lines such as
   `{"spl{"split":"A","seq":2596,...}`, 1–2 rows lost per run, and one duplicate. In the other 2,
   the replay order happened to put the identical row at that offset.
 - Controls stayed correct:
@@ -34,6 +35,17 @@ Result on stock 2.3.1:
     in-progress file is resumed;
   - JobManager and TaskManager both killed: 3/3.
 
+Filesystems, same scenario with a 60 s hang (the old attempt wakes 15–17 s after FINISHED):
+- **local/POSIX: corrupted 3/3.** The original attempt's channel was opened with `WRITE`, keeps
+  its position, and is not fenced when the new attempt reopens the file with `APPEND` + `truncate`.
+- **S3 (LocalStack, flink-s3-fs-hadoop): intact 3/3.** The late record stays in the local buffer
+  and is never uploaded.
+- **HDFS 3.4.1: intact 4/4.** `recoverLease()` on resume revokes the old writer's lease; the
+  NameNode logs the recovery in every run.
+So the visible damage needs an unfenced shared resource, such as a local disk, NFS or a mounted
+volume, or presumably other sinks and side effects without fencing. The concurrent attempts
+themselves occur everywhere.
+
 To your question: I think the TaskExecutor should reject the new deployment while an attempt of the
 same subtask from a **previous execution graph** is still in its slot table. I tried this in
 `TaskSlotTableImpl.addTask`, with a getter for `ExecutionAttemptID#executionGraphId`.
@@ -41,7 +53,9 @@ same subtask from a **previous execution graph** is still in its slot table. I t
 - With a restart strategy, the deployment is retried until the stale attempt has terminated, and
   the job then restores correctly: 3/3, no overlap, output exact.
 - Without a restart strategy, the job fails loudly instead of corrupting: 3/3.
-- `org.apache.flink.runtime.taskexecutor` tests pass (169/169), including a new regression test.
+- `org.apache.flink.runtime.taskexecutor` tests pass on master (175/175), including a new regression
+  test that fails without the change. `FileSinkSpeculativeITCase` and `SpeculativeExecutionITCase`
+  pass.
   Four tests in `TaskExecutorSubmissionTest` needed distinct vertex ids, because they used two task
   ids that differed only in a random execution graph id.
 

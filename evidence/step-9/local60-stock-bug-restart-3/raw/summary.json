@@ -1,0 +1,111 @@
+{
+  "version": "2.3.1",
+  "image": "flink:2.3.1-java17",
+  "scenario": "ha-failover-hang",
+  "mode": "control",
+  "fault": {
+    "version": "2.3.1",
+    "out": "evidence/step-9/local60-stock-bug-restart-3",
+    "kind": "hang",
+    "kill_target": "jm",
+    "features": "defaultroll,restart",
+    "sink_fs": "local",
+    "patch": "None",
+    "k": 3,
+    "subtask": 0,
+    "delay": 60000,
+    "p": 2,
+    "unaligned": false,
+    "sum_delay_us": 0,
+    "interval": 1500,
+    "timeout": 3000
+  },
+  "failover": true,
+  "patch_sha256": null,
+  "manifest_sha256": "51312739f5ce2aceaacfe361380690f358199fb441dfe58ab9e0ea02d84168c0",
+  "image_digest": "flink@sha256:e8682efa4e1a27bc5ede22867656d7837c364b08d52fc89962ce92892c7b181a",
+  "jar_sha256": "32b1e606f7729ec3ccd0019fbcf2bd8627e9ebe897e08cdd01a515e3d5922418",
+  "hang_old_instance": "bc9a8a76",
+  "kill": {
+    "target": "jm",
+    "ts_ms": 1797156456226,
+    "containers": [
+      "spike-231-1797156437-jm-1"
+    ]
+  },
+  "P_selected_channel_state": {
+    "input_handles": 0,
+    "output_handles": 0,
+    "bytes": 0
+  },
+  "overlap": {
+    "old_instance": "bc9a8a76",
+    "new_instance": "9f1f9d7d",
+    "replacement_initialized_before_old_copy_woke": true
+  },
+  "C_completed_checkpoints": [
+    [
+      28,
+      1797156493388,
+      "CHECKPOINT"
+    ],
+    [
+      27,
+      1797156492822,
+      "CHECKPOINT"
+    ],
+    [
+      26,
+      1797156491323,
+      "CHECKPOINT"
+    ],
+    [
+      25,
+      1797156489822,
+      "CHECKPOINT"
+    ],
+    [
+      24,
+      1797156488322,
+      "CHECKPOINT"
+    ],
+    [
+      23,
+      1797156486824,
+      "CHECKPOINT"
+    ],
+    [
+      22,
+      1797156485322,
+      "CHECKPOINT"
+    ],
+    [
+      21,
+      1797156483823,
+      "CHECKPOINT"
+    ],
+    [
+      20,
+      1797156482323,
+      "CHECKPOINT"
+    ],
+    [
+      19,
+      1797156480823,
+      "CHECKPOINT"
+    ]
+  ],
+  "job_b": "13ffa63f9dc80b0ca79721de6b62e6e0",
+  "B_checkpoint_id": 3,
+  "B_checkpoint": "file:/Users/lucas/flink-checkpoint-spike/evidence/step-9/local60-stock-bug-restart-3/data/checkpoints/13ffa63f9dc80b0ca79721de6b62e6e0/chk-3",
+  "job_c": "13ffa63f9dc80b0ca79721de6b62e6e0",
+  "C_submit": "(no submission: HA failover to spike-231-1797156437-jm-2; expected restore -s file:/Users/lucas/flink-checkpoint-spike/evidence/step-9/local60-stock-bug-restart-3/data/checkpoints/13ffa63f9dc80b0ca79721de6b62e6e0/chk-3)",
+  "steps": [
+    "04:07:27 P 13ffa63f9dc80b0ca79721de6b62e6e0 submitted on active spike-231-1797156437-jm-1 with [1500, 3000, 3, 0, 60000, 'hang', 2, 'false', 0, 'defaultroll,restart']",
+    "04:07:36 SIGKILL sent to ['spike-231-1797156437-jm-1']",
+    "04:08:32 overlap evidence: {'old_instance': 'bc9a8a76', 'new_instance': '9f1f9d7d', 'replacement_initialized_before_old_copy_woke': True}",
+    "04:08:35 C FINISHED; completed checkpoints [(28, 1797156493388, 'CHECKPOINT'), (27, 1797156492822, 'CHECKPOINT'), (26, 1797156491323, 'CHECKPOINT'), (25, 1797156489822, 'CHECKPOINT'), (24, 1797156488322, 'CHECKPOINT'), (23, 1797156486824, 'CHECKPOINT'), (22, 1797156485322, 'CHECKPOINT'), (21, 1797156483823, 'CHECKPOINT'), (20, 1797156482323, 'CHECKPOINT'), (19, 1797156480823, 'CHECKPOINT')]",
+    "04:08:35 stopped spike-231-1797156437-jm-2, exit 143",
+    "04:08:35 stopped spike-231-1797156437-tm-1, exit 143"
+  ]
+}

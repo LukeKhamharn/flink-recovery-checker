@@ -106,7 +106,11 @@ public class RecoveryJob {
 
         // s3sink: write the sink to S3 (bucket "spike", key prefix = run dir) through flink-s3-fs-hadoop,
         // whose recoverable writer resumes in-progress files via multipart uploads instead of truncate+append.
-        String sinkBase = features.contains("s3sink") ? "s3://spike" + runDir + "/sink" : "file://" + runDir + "/sink";
+        // hdfssink: HDFS (namenode reachable as "namenode"); HadoopRecoverableWriter resumes by lease recovery,
+        // truncate and append.
+        String sinkBase = features.contains("s3sink") ? "s3://spike" + runDir + "/sink"
+                : features.contains("hdfssink") ? "hdfs://namenode:8020/spike" + runDir + "/sink"
+                : "file://" + runDir + "/sink";
         System.out.println("EVIDENCE SINK_BASE " + sinkBase);
         FileSink<String> sink = FileSink.forRowFormat(new Path(sinkBase),
                         (Encoder<String>) (row, out) -> { out.write(row.getBytes("UTF-8")); out.write('\n'); })

@@ -38,6 +38,12 @@ answer review. Read this before posting. Every claim links to evidence in this r
 - **"Why not fix the FileSink instead?"** The sink is only where it became visible. Any sink or
   operator with external side effects (Kafka transactions, JDBC) can be hit by two live copies of a
   subtask. The TaskManager is the one place that knows both copies exist.
+- **"Does this affect S3/HDFS users?"** Not the corruption, in my tests. HDFS revokes the old
+  writer's lease when the new one resumes, and S3 buffers the late write locally and never uploads
+  it (S3 3/3, HDFS 4/4 intact). It affects local/POSIX paths (local disk, NFS, mounted volumes):
+  corrupted 3/3 with the same timing. The two concurrent copies happen on every filesystem, and
+  other sinks or side effects without fencing could be hit too. That's why the fix is in the
+  TaskManager.
 - **"Can a task stuck forever block recovery forever?"** No. `task.cancellation.timeout` (default
   180 s) kills the TaskManager when a task does not cancel. The job then recovers on other
   TaskManagers. Before the fix, the stuck copy kept running next to the new one for up to that long.
@@ -53,9 +59,10 @@ answer review. Read this before posting. Every claim links to evidence in this r
 ## Interview version (30 seconds)
 "I built a fault-injection checker for Flink's exactly-once recovery. It showed that an open,
 unassigned ticket, reported as just 'duplicate tasks after JobManager failover', actually corrupts
-data the sink had already committed. In every run where the two copies overlapped (8 of 8), a stuck
-old task wrote into a file its replacement had already committed. In 6 of 8, that visibly corrupted
-the data. I traced it by inode through the file's whole life. I wrote a ~25-line
+data the sink had already committed. In every run where the two copies overlapped (11 of 11), a stuck
+old task wrote into a file its replacement had already committed. In 9 of 11, that visibly corrupted
+the data. S3 and HDFS were safe, because they fence the stale writer; local and NFS-style paths
+aren't. I traced it by inode through the file's whole life. I wrote a ~25-line
 fix in the TaskManager. My first version broke speculative execution, which Flink's own test
 caught, so I narrowed it to attempts from a previous execution graph. The result: no corruption in
 any fixed run, and Flink's test suite passes."

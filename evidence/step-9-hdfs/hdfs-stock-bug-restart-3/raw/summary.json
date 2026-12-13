@@ -1,0 +1,114 @@
+{
+  "version": "2.3.1",
+  "image": "flink:2.3.1-java17",
+  "scenario": "ha-failover-hang",
+  "mode": "control",
+  "fault": {
+    "version": "2.3.1",
+    "out": "evidence/step-9-hdfs/hdfs-stock-bug-restart-3",
+    "kind": "hang",
+    "kill_target": "jm",
+    "features": "defaultroll,restart",
+    "sink_fs": "hdfs",
+    "patch": "None",
+    "k": 3,
+    "subtask": 0,
+    "delay": 60000,
+    "p": 2,
+    "unaligned": false,
+    "sum_delay_us": 0,
+    "interval": 1500,
+    "timeout": 3000
+  },
+  "failover": true,
+  "patch_sha256": null,
+  "manifest_sha256": "51312739f5ce2aceaacfe361380690f358199fb441dfe58ab9e0ea02d84168c0",
+  "image_digest": "flink@sha256:e8682efa4e1a27bc5ede22867656d7837c364b08d52fc89962ce92892c7b181a",
+  "jar_sha256": "32b1e606f7729ec3ccd0019fbcf2bd8627e9ebe897e08cdd01a515e3d5922418",
+  "hadoop_image_digest": "apache/hadoop@sha256:69ffa97339aff768c4e6120c3fb27aa04c121402b1c8158408a5fb5be586a30e",
+  "hang_old_instance": "a232dc9c",
+  "kill": {
+    "target": "jm",
+    "ts_ms": 1797156192456,
+    "containers": [
+      "spike-231-1797156158-jm-1"
+    ]
+  },
+  "P_selected_channel_state": {
+    "input_handles": 0,
+    "output_handles": 0,
+    "bytes": 0
+  },
+  "s3_snapshot_taken_when": "FINISHED first",
+  "overlap": {
+    "old_instance": "a232dc9c",
+    "new_instance": "63583cae",
+    "replacement_initialized_before_old_copy_woke": true
+  },
+  "C_completed_checkpoints": [
+    [
+      27,
+      1797156232269,
+      "CHECKPOINT"
+    ],
+    [
+      26,
+      1797156231482,
+      "CHECKPOINT"
+    ],
+    [
+      25,
+      1797156229981,
+      "CHECKPOINT"
+    ],
+    [
+      24,
+      1797156228482,
+      "CHECKPOINT"
+    ],
+    [
+      23,
+      1797156226982,
+      "CHECKPOINT"
+    ],
+    [
+      22,
+      1797156225482,
+      "CHECKPOINT"
+    ],
+    [
+      21,
+      1797156223982,
+      "CHECKPOINT"
+    ],
+    [
+      20,
+      1797156222482,
+      "CHECKPOINT"
+    ],
+    [
+      19,
+      1797156220983,
+      "CHECKPOINT"
+    ],
+    [
+      18,
+      1797156219482,
+      "CHECKPOINT"
+    ]
+  ],
+  "job_b": "ea10ee5b4b6be4b30883f4dc14a90f4a",
+  "B_checkpoint_id": 3,
+  "B_checkpoint": "file:/Users/lucas/flink-checkpoint-spike/evidence/step-9-hdfs/hdfs-stock-bug-restart-3/data/checkpoints/ea10ee5b4b6be4b30883f4dc14a90f4a/chk-3",
+  "job_c": "ea10ee5b4b6be4b30883f4dc14a90f4a",
+  "C_submit": "(no submission: HA failover to spike-231-1797156158-jm-2; expected restore -s file:/Users/lucas/flink-checkpoint-spike/evidence/step-9-hdfs/hdfs-stock-bug-restart-3/data/checkpoints/ea10ee5b4b6be4b30883f4dc14a90f4a/chk-3)",
+  "steps": [
+    "04:03:01 P ea10ee5b4b6be4b30883f4dc14a90f4a submitted on active spike-231-1797156158-jm-1 with [1500, 3000, 3, 0, 60000, 'hang', 2, 'false', 0, 'defaultroll,restart,hdfssink']",
+    "04:03:12 SIGKILL sent to ['spike-231-1797156158-jm-1']",
+    "04:04:07 overlap evidence: {'old_instance': 'a232dc9c', 'new_instance': '63583cae', 'replacement_initialized_before_old_copy_woke': True}",
+    "04:04:09 C FINISHED; completed checkpoints [(27, 1797156232269, 'CHECKPOINT'), (26, 1797156231482, 'CHECKPOINT'), (25, 1797156229981, 'CHECKPOINT'), (24, 1797156228482, 'CHECKPOINT'), (23, 1797156226982, 'CHECKPOINT'), (22, 1797156225482, 'CHECKPOINT'), (21, 1797156223982, 'CHECKPOINT'), (20, 1797156222482, 'CHECKPOINT'), (19, 1797156220983, 'CHECKPOINT'), (18, 1797156219482, 'CHECKPOINT')]",
+    "04:04:23 HDFS sink copied to /Users/lucas/flink-checkpoint-spike/evidence/step-9-hdfs/hdfs-stock-bug-restart-3/data/sink (exit 0)",
+    "04:04:23 stopped spike-231-1797156158-jm-2, exit 143",
+    "04:04:24 stopped spike-231-1797156158-tm-1, exit 143"
+  ]
+}
