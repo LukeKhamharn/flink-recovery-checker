@@ -49,7 +49,8 @@ its stale offset inside the committed file. Reproduction and data are in the JIR
   `SpeculativeExecutionITCase` (13 tests).
 - Manually verified on 2.3.1 (Docker, ZooKeeper HA, one TaskManager; the active JobManager killed
   while one subtask ignores interrupts for 45 s):
-  - without the change, committed FileSink output was corrupted in 6/7 runs;
+  - without the change, the old attempt wrote into a committed part file in 8/8 runs (visible
+    corruption in 6/8);
   - with it, the deployment is rejected until the old attempt ends, and output is exact (3/3);
   - without a restart strategy, the job fails instead (3/3).
 

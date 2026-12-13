@@ -53,8 +53,9 @@ answer review. Read this before posting. Every claim links to evidence in this r
 ## Interview version (30 seconds)
 "I built a fault-injection checker for Flink's exactly-once recovery. It showed that an open,
 unassigned ticket, reported as just 'duplicate tasks after JobManager failover', actually corrupts
-data the sink had already committed. In 6 of 7 runs, a stuck old task wrote into a file its
-replacement had committed. I traced it by inode through the file's whole life. I wrote a ~25-line
+data the sink had already committed. In every run where the two copies overlapped (8 of 8), a stuck
+old task wrote into a file its replacement had already committed. In 6 of 8, that visibly corrupted
+the data. I traced it by inode through the file's whole life. I wrote a ~25-line
 fix in the TaskManager. My first version broke speculative execution, which Flink's own test
 caught, so I narrowed it to attempts from a previous execution graph. The result: no corruption in
 any fixed run, and Flink's test suite passes."

@@ -23,9 +23,11 @@ What happens:
    was holding, and the chained writer writes it at its old file offset, inside the committed file.
 
 Result on stock 2.3.1:
-- Committed output was corrupted in 6 of 7 runs where the attempts overlapped: garbled lines such as
-  `{"spl{"split":"A","seq":2596,...}`, 1–2 rows lost per run, and one duplicate. In the 7th run the
-  replay order happened to put the identical row at that offset.
+- In 8 of 8 runs where the attempts overlapped, a committed part file was written after the job had
+  finished. Its mtime equals the old attempt's wake-up time within 2 ms.
+- In 6 of 8, the bytes were visibly corrupted: garbled lines such as
+  `{"spl{"split":"A","seq":2596,...}`, 1–2 rows lost per run, and one duplicate. In the other 2,
+  the replay order happened to put the identical row at that offset.
 - Controls stayed correct:
   - no hang: 3/3;
   - hang with `OnCheckpointRollingPolicy`: 3/3, although the attempts still overlapped, because no

@@ -20,6 +20,8 @@ def main():
     ap.add_argument("--kill-target", choices=["all", "jm"], default="all",
                     help="all = active JM + its TM (spare TM takes over); jm = only the active JM, the TM survives (FLINK-39085)")
     ap.add_argument("--features", default="", help="e.g. defaultroll,restart")
+    ap.add_argument("--sink-fs", choices=["local", "s3"], default="local",
+                    help="s3 = FileSink writes to a LocalStack S3 bucket via flink-s3-fs-hadoop (mirrored to data/sink afterwards)")
     ap.add_argument("--patch", type=Path, default=None, help="jar mounted as /opt/flink/lib/00-patch.jar on every Flink container")
     ap.add_argument("--k", type=int, default=3); ap.add_argument("--subtask", type=int, default=0)
     ap.add_argument("--delay", type=int, default=8000)
@@ -34,9 +36,11 @@ def main():
          "fault": vars(a) | {"out": str(a.out), "patch": str(a.patch)}, "failover": True,
          "patch_sha256": hashlib.sha256(a.patch.read_bytes()).hexdigest() if a.patch else None,
          "manifest_sha256": hashlib.sha256((run.data / "manifest.jsonl").read_bytes()).hexdigest()}
+    features = ",".join(x for x in [a.features, "s3sink" if a.sink_fs == "s3" else ""] if x)
     args = [a.interval, a.timeout, a.k if a.kind != "none" else -1, a.subtask, a.delay, a.kind, a.p,
-            str(a.unaligned).lower(), a.sum_delay_us, a.features or "none"]
+            str(a.unaligned).lower(), a.sum_delay_us, features or "none"]
     zk = f"{run.tag}-zk"; jm1, tm1, jm2, tm2 = (f"{run.tag}-{x}" for x in ("jm-1", "tm-1", "jm-2", "tm-2"))
+    s3 = f"{run.tag}-s3"; S3_IMAGE = "localstack/localstack:4"
     containers = [zk]
     mounts = ["-v", f"{run.data}:{run.data}", "-v", f"{rc.JAR}:/job/job.jar:ro"] + \
              (["-v", f"{a.patch.resolve()}:/opt/flink/lib/00-patch.jar:ro"] if a.patch else [])
@@ -48,13 +52,27 @@ def main():
                           f"high-availability.storageDir: file://{run.data}/ha", "high-availability.cluster-id: /spike",
                           "high-availability.zookeeper.client.session-timeout: 6000",
                           "high-availability.zookeeper.client.connection-timeout: 6000",
-                          "heartbeat.timeout: 10000", "heartbeat.interval: 2000"])
+                          "heartbeat.timeout: 10000", "heartbeat.interval: 2000"] +
+                         ([f"s3.endpoint: http://{s3}:4566", "s3.path.style.access: true",
+                           "s3.access-key: test", "s3.secret-key: test"] if a.sink_fs == "s3" else []))
+
+    def s3cli(*cmd):  # aws CLI inside the LocalStack container
+        return run.sh("docker", "exec", s3, "awslocal", *cmd, check=False)
+
+    def sink_listing(label):
+        run.listing(run.data / "sink", label)
+        if a.sink_fs == "s3":  # finished objects AND in-progress multipart uploads (S3 keeps unfinished part files there)
+            objs = s3cli("s3api", "list-objects-v2", "--bucket", "spike").stdout
+            mpus = s3cli("s3api", "list-multipart-uploads", "--bucket", "spike").stdout
+            run.save(f"listings/{label}-s3.json", {"objects": json.loads(objs or "{}"), "multipart_uploads": json.loads(mpus or "{}")})
 
     def start(c, role, port=None, addr=None):
         containers.append(c)
         pub = ["-p", f"{port}:8081"] if port else []
         run.sh("docker", "run", "-d", "--name", c, "--hostname", c, "--network", run.net, *pub,
-               "-e", f"FLINK_PROPERTIES={props(addr or c)}", *mounts, run.image, role)
+               "-e", f"FLINK_PROPERTIES={props(addr or c)}",
+               *(["-e", f"ENABLE_BUILT_IN_PLUGINS=flink-s3-fs-hadoop-{a.version}.jar"] if a.sink_fs == "s3" else []),
+               *mounts, run.image, role)
         run.save(f"containers/{c}.inspect.json", json.loads(run.sh("docker", "inspect", c).stdout)[0])
 
     run.sh("docker", "network", "create", run.net)
@@ -62,6 +80,13 @@ def main():
         s["image_digest"] = run.sh("docker", "image", "inspect", run.image, "--format", "{{index .RepoDigests 0}}").stdout.strip()
         s["jar_sha256"] = hashlib.sha256(rc.JAR.read_bytes()).hexdigest()
         run.sh("docker", "run", "-d", "--name", zk, "--network", run.net, "zookeeper:3.8")
+        if a.sink_fs == "s3":
+            containers.append(s3)
+            run.sh("docker", "run", "-d", "--name", s3, "--hostname", s3, "--network", run.net,
+                   "-e", "SERVICES=s3", "-v", f"{run.data}:{run.data}", S3_IMAGE)
+            run.wait("s3 ready", lambda: s3cli("s3", "mb", "s3://spike").returncode == 0 or
+                     "BucketAlreadyOwnedByYou" in s3cli("s3", "mb", "s3://spike").stderr, timeout=120, every=2)
+            s["s3_image_digest"] = run.sh("docker", "image", "inspect", S3_IMAGE, "--format", "{{index .RepoDigests 0}}").stdout.strip()
         time.sleep(3)
         start(jm1, "jobmanager", 18081); start(tm1, "taskmanager", addr=jm1)
         run.wait("tm-1 registered", lambda: run.rest(18081, "GET", "/taskmanagers")["taskmanagers"], timeout=120)
@@ -82,7 +107,7 @@ def main():
             run.wait("busy", lambda: f"FAULT_BUSY_BEGIN after_checkpoint={a.k} subtask={a.subtask}" in tmlog(), timeout=120, every=0.2)
             run.wait("K completed", lambda: re.search(rf"Completed checkpoint {a.k} for job {job}", jmlog()), timeout=30, every=0.2)
             time.sleep(1.0)
-            run.listing(run.data / "sink", "sink-while-busy")
+            sink_listing("sink-while-busy")
         elif a.kind == "ack":
             run.wait("snapshot in progress", lambda: f"FAULT_DELAY_ACK_BEGIN checkpoint={a.k} subtask={a.subtask}" in tmlog(), timeout=120, every=0.2)
             time.sleep(0.5)
@@ -90,7 +115,7 @@ def main():
             run.wait("hang", lambda: re.search(rf"FAULT_HANG_BEGIN after_checkpoint={a.k} subtask={a.subtask} instance=(\w+)", tmlog()), timeout=120, every=0.2)
             s["hang_old_instance"] = re.search(rf"FAULT_HANG_BEGIN after_checkpoint={a.k} subtask={a.subtask} instance=(\w+)", tmlog()).group(1)
             time.sleep(0.5)
-            run.listing(run.data / "sink", "sink-while-hanging")
+            sink_listing("sink-while-hanging")
         else:
             run.wait("checkpoint >= 5", lambda: re.search(rf"Completed checkpoint ([5-9]|\d\d+) for job {job}", jmlog()), timeout=120, every=0.5)
         victims = [tm1, jm1] if a.kill_target == "all" else [jm1]
@@ -102,7 +127,7 @@ def main():
         done = [int(m) for m in re.findall(rf"Completed checkpoint (\d+) for job {job}", run.sh("docker", "logs", jm1, check=False).stdout)]
         sel_id = max(done)
         sel_path = f"file:{run.data}/checkpoints/{job}/chk-{sel_id}"
-        run.listing(run.data / "sink", "sink-before-restore")
+        sink_listing("sink-before-restore")
         run.listing(run.data / "checkpoints" / job, "P-checkpoint-dir-after-kill")
         md = run.shared_paths(jm2, sel_path.removeprefix("file:"), "P-selected")  # standby JM container is alive
         s["P_selected_channel_state"] = next((l["channel_state"] for l in md if "channel_state" in l), None)
@@ -119,17 +144,23 @@ def main():
                 old_i = s["hang_old_instance"]
                 pat_new = rf"SUM_INITIALIZED subtask={a.subtask} restored=true instance=(\w+)"
                 run.wait("replacement copy initialized", lambda: re.search(pat_new, rc.tm_text(run, tm1)), timeout=120, every=0.5)
-                run.listing(run.data / "sink", "sink-after-replacement")
+                sink_listing("sink-after-replacement")
                 run.wait("old copy wakes up", lambda: f"FAULT_HANG_END after_checkpoint={a.k} subtask={a.subtask} instance={old_i}" in rc.tm_text(run, tm1),
                          timeout=a.delay / 1000 + 60, every=0.5)
                 time.sleep(2)
-                run.listing(run.data / "sink", "sink-after-old-copy-woke")
+                sink_listing("sink-after-old-copy-woke")
                 t = rc.tm_text(run, tm1)
                 i_new = t.find(re.search(pat_new, t).group(0)); i_end = t.find(f"FAULT_HANG_END after_checkpoint={a.k} subtask={a.subtask} instance={old_i}")
                 s["overlap"] = {"old_instance": old_i, "new_instance": re.search(pat_new, t).group(1),
                                 "replacement_initialized_before_old_copy_woke": 0 <= i_new < i_end}
                 run.log(f"overlap evidence: {s['overlap']}")
             rc.finish_c(run, s, job, tm_eval)
+            if a.sink_fs == "s3":
+                time.sleep(10)  # give a late write by the stale copy time to reach S3
+                sink_listing("sink-after-finish")
+                r = s3cli("s3", "sync", f"s3://spike{run.data}/sink", str(run.data / "sink"))
+                run.log(f"S3 sink mirrored to {run.data / 'sink'} (exit {r.returncode})")
+                run.listing(run.data / "sink", "sink-after-finish-mirrored")
         s.update(job_b=job, B_checkpoint_id=sel_id, B_checkpoint=sel_path, job_c=job,
                  C_submit=f"(no submission: HA failover to {jm2}; expected restore -s {sel_path})")
         if a.kind == "busy":

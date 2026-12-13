@@ -11,9 +11,15 @@ through metrics.
 **This step shows it is not acceptable. With Flink's default row-format rolling policy, the stale
 attempt writes into a part file after the replacement has resumed and committed it, so the
 committed exactly-once output of a job that finished normally is corrupted.** On stock 2.3.1:
-- the committed output was corrupted in **6 of 7** runs where the two attempts overlapped;
-- in the 7th, the stale write rewrote identical bytes (explained below);
-- all 9 controls stayed correct.
+- in **8 of 8** runs where the two attempts overlapped, the stale attempt wrote into a **committed**
+  file after the job had finished. The file's mtime equals the stale attempt's wake-up time within
+  2 ms (`harness/stale_write_check.py`);
+- in 6 of 8, this visibly corrupted the committed output. In the other 2, the replay order put the
+  identical row at the stale offset, so identical bytes were rewritten (explained below);
+- all 9 controls stayed correct, and no committed file was modified in any of them.
+
+The 8 runs are the trial, bug-1..3, stock-bug-restart-1..3, and the fresh-clone run of
+`repro-39085.sh`. The trial predates mtime recording; its corruption shows in the bytes.
 
 A three-file fix makes the TaskManager reject the replacement while the stale attempt is still
 present. With it:
@@ -50,6 +56,7 @@ for example `{"spl{"split":"A","seq":2596,...}` followed by `lit":"A","seq":2614
 |---|---|---|---|
 | **Stock: hang + default rolling + only the JobManager killed** (trial, bug-1..3) | 4 | 4/4 | **corrupted 4/4** (1–2 garbled lines, 1–2 rows lost, 1 duplicate in one run) |
 | **Stock, same + restart strategy** (stock-bug-restart-1..3) | 3 | 3/3 | **corrupted 2/3**; run 2 rewrote identical bytes |
+| `repro-39085.sh` from a fresh `git clone` (stock, then fix v2) | 1 + 1 | stock yes; fixed no (17 rejections) | stock: committed file written 1.4 s after FINISHED, identical bytes; fixed: correct |
 | Control: no hang (ctl-nohang) | 3 | no | correct 3/3 |
 | Control: hang, `OnCheckpointRollingPolicy` (no in-progress file survives a checkpoint) (ctl-onckpt) | 3 | **3/3** | correct 3/3. The overlap alone is not enough; the resumed file is the shared resource. |
 | Control: hang, JobManager **and** TaskManager killed, spare TaskManager (ctl-killall) | 3 | no stale attempt exists | correct 3/3 |

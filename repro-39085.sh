@@ -33,30 +33,8 @@ run() {  # $1 = stock|fixed
       --kind hang --kill-target jm --features defaultroll,restart ${extra[@]+"${extra[@]}"} > "$r.log" 2>&1 \
     || { echo "   harness error, see $r.log"; return; }
   python3 -I harness/output_check.py "$r" > /dev/null || true
-  python3 -I - "$r" "$1" <<'EOF'
-import glob, json, sys
-r, kind = sys.argv[1], sys.argv[2]
-s = json.load(open(f"{r}/raw/summary.json"))
-o = json.load(open(f"{r}/raw/output-check.json"))
-c = o["counts"]
-logs = "".join(open(p, errors="replace").read() for p in glob.glob(f"{r}/raw/logs/*.log"))
-rejected = logs.count("from a previous execution graph")
-overlap = s.get("overlap", {}).get("replacement_initialized_before_old_copy_woke")
-print(f"   old copy still running when its replacement started: {bool(overlap)}")
-if kind == "fixed":
-    print(f"   replacement deployments rejected by the fix: {rejected}")
-if o["status"] == "pass":
-    if kind == "stock" and overlap:
-        print("   RESULT: committed output exact. The stale write landed on identical bytes this time,")
-        print("           which happens when the replay order matches (1 of 7 runs). Run it again.")
-    else:
-        print("   RESULT: committed output exact (60,000 rows, no corrupt lines)")
-else:
-    print(f"   RESULT: committed output CORRUPTED: {c['corrupt_lines']} garbled line(s), "
-          f"{c['missing']} missing row(s), {c['duplicates']} duplicate(s)")
-    for x in o["corrupt_sample"][:2]:
-        print(f"      {x['file']} line {x['line']}: {x['raw'][:90]}")
-EOF
+  python3 -I harness/stale_write_check.py "$r" > /dev/null 2>&1 || true
+  python3 -I harness/repro_summary.py "$r" "$1"
 }
 
 case "${1:-both}" in
