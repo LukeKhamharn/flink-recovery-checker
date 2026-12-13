@@ -1,0 +1,68 @@
+--- /REDACTED_WORKSPACE/TaskExecutorSubmissionTest.java	2026-12-12 18:33:49
++++ /REDACTED_WORKSPACE/ut/src/test/java/org/apache/flink/runtime/taskexecutor/TaskExecutorSubmissionTest.java	2026-12-12 18:34:02
+@@ -32,6 +32,7 @@
+ import org.apache.flink.runtime.execution.Environment;
+ import org.apache.flink.runtime.execution.ExecutionState;
+ import org.apache.flink.runtime.executiongraph.ExecutionAttemptID;
++import org.apache.flink.runtime.jobgraph.JobVertexID;
+ import org.apache.flink.runtime.executiongraph.ExecutionGraphException;
+ import org.apache.flink.runtime.executiongraph.JobInformation;
+ import org.apache.flink.runtime.executiongraph.PartitionInfo;
+@@ -109,7 +110,7 @@
+      */
+     @Test
+     void testTaskSubmission() throws Exception {
+-        final ExecutionAttemptID eid = createExecutionAttemptId();
++        final ExecutionAttemptID eid = createExecutionAttemptId(new JobVertexID());
+ 
+         final TaskDeploymentDescriptor tdd =
+                 createTestTaskDeploymentDescriptor(
+@@ -139,7 +140,7 @@
+      */
+     @Test
+     void testSubmitTaskFailure() throws Exception {
+-        final ExecutionAttemptID eid = createExecutionAttemptId();
++        final ExecutionAttemptID eid = createExecutionAttemptId(new JobVertexID());
+ 
+         final TaskDeploymentDescriptor tdd =
+                 createTestTaskDeploymentDescriptor(
+@@ -166,8 +167,8 @@
+     /** Tests that we can cancel the task of the TaskManager given that we've submitted it. */
+     @Test
+     void testTaskSubmissionAndCancelling() throws Exception {
+-        final ExecutionAttemptID eid1 = createExecutionAttemptId();
+-        final ExecutionAttemptID eid2 = createExecutionAttemptId();
++        final ExecutionAttemptID eid1 = createExecutionAttemptId(new JobVertexID());
++        final ExecutionAttemptID eid2 = createExecutionAttemptId(new JobVertexID());
+ 
+         final TaskDeploymentDescriptor tdd1 =
+                 createTestTaskDeploymentDescriptor("test task", eid1, BlockingNoOpInvokable.class);
+@@ -220,8 +221,8 @@
+      */
+     @Test
+     void testGateChannelEdgeMismatch() throws Exception {
+-        final ExecutionAttemptID eid1 = createExecutionAttemptId();
+-        final ExecutionAttemptID eid2 = createExecutionAttemptId();
++        final ExecutionAttemptID eid1 = createExecutionAttemptId(new JobVertexID());
++        final ExecutionAttemptID eid2 = createExecutionAttemptId(new JobVertexID());
+ 
+         final TaskDeploymentDescriptor tdd1 =
+                 createTestTaskDeploymentDescriptor(
+@@ -531,7 +532,7 @@
+     /** Tests that the TaskManager fails the task if the partition update fails. */
+     @Test
+     void testUpdateTaskInputPartitionsFailure() throws Exception {
+-        final ExecutionAttemptID eid = createExecutionAttemptId();
++        final ExecutionAttemptID eid = createExecutionAttemptId(new JobVertexID());
+ 
+         final TaskDeploymentDescriptor tdd =
+                 createTestTaskDeploymentDescriptor("test task", eid, BlockingNoOpInvokable.class);
+@@ -660,7 +661,7 @@
+                         });
+         return createTestTaskDeploymentDescriptor(
+                 "Receiver",
+-                createExecutionAttemptId(),
++                createExecutionAttemptId(new JobVertexID()),
+                 TestingAbstractInvokables.Receiver.class,
+                 1,
+                 Collections.emptyList(),

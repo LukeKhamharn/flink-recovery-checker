@@ -1,0 +1,103 @@
+--- /REDACTED_WORKSPACE/TaskSlotTableImplTest-2.3.1.java	2026-12-12 18:28:49
++++ /REDACTED_WORKSPACE/ut/src/test/java/org/apache/flink/runtime/taskexecutor/slot/TaskSlotTableImplTest.java	2026-12-12 18:29:16
+@@ -25,6 +25,9 @@
+ import org.apache.flink.runtime.clusterframework.types.SlotID;
+ import org.apache.flink.runtime.concurrent.ComponentMainThreadExecutorServiceAdapter;
+ import org.apache.flink.runtime.executiongraph.ExecutionAttemptID;
++import org.apache.flink.runtime.executiongraph.ExecutionGraphID;
++import org.apache.flink.runtime.jobgraph.JobVertexID;
++import org.apache.flink.runtime.scheduler.strategy.ExecutionVertexID;
+ import org.apache.flink.runtime.taskexecutor.SlotReport;
+ import org.apache.flink.runtime.taskexecutor.SlotStatus;
+ import org.apache.flink.runtime.taskexecutor.exceptions.SlotAllocationException;
+@@ -633,6 +636,90 @@
+                 });
+     }
+ 
++    /**
++     * FLINK-39085: after a JobManager failover the job runs in a new execution graph. A replacement
++     * attempt must not be added while the attempt of the same subtask from the previous execution
++     * graph is still in the table (e.g. stuck in cancellation); it can be added once that attempt
++     * has been removed.
++     */
++    @Test
++    void testRejectsAttemptOfSameSubtaskFromPreviousExecutionGraph() throws Exception {
++        final JobID jobId = new JobID();
++        final AllocationID allocationId = new AllocationID();
++        final ExecutionVertexID subtask = new ExecutionVertexID(new JobVertexID(), 0);
++        final TaskSlotPayload stale =
++                new TestingTaskSlotPayload(
++                                jobId,
++                                new ExecutionAttemptID(new ExecutionGraphID(), subtask, 0),
++                                allocationId)
++                        .terminate();
++        final TaskSlotPayload replacement =
++                new TestingTaskSlotPayload(
++                                jobId,
++                                new ExecutionAttemptID(new ExecutionGraphID(), subtask, 0),
++                                allocationId)
++                        .terminate();
++
++        runInMainThread(
++                () -> createTaskSlotTableWithStartedTask(stale),
++                taskSlotTable -> {
++                    assertThat(taskSlotTable.addTask(replacement)).isFalse();
++
++                    taskSlotTable.removeTask(stale.getExecutionId());
++
++                    assertThat(taskSlotTable.addTask(replacement)).isTrue();
++                    assertThat(taskSlotTable.getTask(replacement.getExecutionId()))
++                            .isSameAs(replacement);
++                });
++    }
++
++    /** Concurrent attempts of one subtask within one execution graph (speculative execution). */
++    @Test
++    void testAllowsConcurrentAttemptsOfSameSubtaskInSameExecutionGraph() throws Exception {
++        final JobID jobId = new JobID();
++        final AllocationID allocationId = new AllocationID();
++        final ExecutionGraphID executionGraphId = new ExecutionGraphID();
++        final ExecutionVertexID subtask = new ExecutionVertexID(new JobVertexID(), 0);
++        final TaskSlotPayload first =
++                new TestingTaskSlotPayload(
++                                jobId, new ExecutionAttemptID(executionGraphId, subtask, 0), allocationId)
++                        .terminate();
++        final TaskSlotPayload speculative =
++                new TestingTaskSlotPayload(
++                                jobId, new ExecutionAttemptID(executionGraphId, subtask, 1), allocationId)
++                        .terminate();
++
++        runInMainThread(
++                () -> createTaskSlotTableWithStartedTask(first),
++                taskSlotTable -> assertThat(taskSlotTable.addTask(speculative)).isTrue());
++    }
++
++    /** Attempts of other subtasks from another execution graph are not affected. */
++    @Test
++    void testAllowsAttemptOfOtherSubtaskFromOtherExecutionGraph() throws Exception {
++        final JobID jobId = new JobID();
++        final AllocationID allocationId = new AllocationID();
++        final JobVertexID jobVertexId = new JobVertexID();
++        final TaskSlotPayload first =
++                new TestingTaskSlotPayload(
++                                jobId,
++                                new ExecutionAttemptID(
++                                        new ExecutionGraphID(), new ExecutionVertexID(jobVertexId, 0), 0),
++                                allocationId)
++                        .terminate();
++        final TaskSlotPayload otherSubtask =
++                new TestingTaskSlotPayload(
++                                jobId,
++                                new ExecutionAttemptID(
++                                        new ExecutionGraphID(), new ExecutionVertexID(jobVertexId, 1), 0),
++                                allocationId)
++                        .terminate();
++
++        runInMainThread(
++                () -> createTaskSlotTableWithStartedTask(first),
++                taskSlotTable -> assertThat(taskSlotTable.addTask(otherSubtask)).isTrue());
++    }
++
+     private static TaskSlotTableImpl<TaskSlotPayload> createTaskSlotTableWithStartedTask(
+             final TaskSlotPayload task) throws SlotNotFoundException, SlotNotActiveException {
+         return createTaskSlotTableWithStartedTask(task, new TestingSlotActionsBuilder().build());

@@ -1,0 +1,67 @@
+--- ExecutionAttemptID.java.orig	2026-12-12 18:28:21
++++ ExecutionAttemptID.java	2026-12-12 18:28:21
+@@ -57,6 +57,10 @@
+         this.attemptNumber = attemptNumber;
+     }
+ 
++    public ExecutionGraphID getExecutionGraphId() {
++        return executionGraphId;
++    }
++
+     public ExecutionVertexID getExecutionVertexId() {
+         return executionVertexId;
+     }
+--- TaskSlotTableImpl.java.orig	2026-12-12 18:15:36
++++ TaskSlotTableImpl.java	2026-12-12 18:28:21
+@@ -548,6 +548,16 @@
+ 
+         if (taskSlot != null) {
+             if (taskSlot.isActive(task.getJobID(), task.getAllocationId())) {
++                // FLINK-39085: after a JobManager failover the job runs in a new execution graph,
++                // so a replacement attempt has a new ExecutionAttemptID even while the attempt of
++                // the same subtask from the previous execution graph is still running here (e.g.
++                // stuck in cancellation). Both would then act on shared resources, e.g. the stale
++                // attempt writes into a part file that the replacement resumed and committed.
++                // Concurrent attempts within one execution graph (speculative execution) are
++                // intended and stay allowed.
++                if (hasAttemptOfSameSubtaskFromOtherExecutionGraph(task)) {
++                    return false;
++                }
+                 if (taskSlot.add(task)) {
+                     taskSlotMappings.put(
+                             task.getExecutionId(), new TaskSlotMapping<>(task, taskSlot));
+@@ -564,6 +574,19 @@
+         }
+     }
+ 
++    private boolean hasAttemptOfSameSubtaskFromOtherExecutionGraph(T task) {
++        final ExecutionAttemptID id = task.getExecutionId();
++        for (TaskSlotMapping<T> mapping : taskSlotMappings.values()) {
++            final ExecutionAttemptID other = mapping.getTask().getExecutionId();
++            if (mapping.getTask().getJobID().equals(task.getJobID())
++                    && other.getExecutionVertexId().equals(id.getExecutionVertexId())
++                    && !other.getExecutionGraphId().equals(id.getExecutionGraphId())) {
++                return true;
++            }
++        }
++        return false;
++    }
++
+     @Override
+     public T removeTask(ExecutionAttemptID executionAttemptID) {
+         checkStarted();
+--- TaskExecutor.java.orig	2026-12-12 18:15:19
++++ TaskExecutor.java	2026-12-12 18:28:21
+@@ -887,7 +887,11 @@
+                 return CompletableFuture.completedFuture(Acknowledge.get());
+             } else {
+                 final String message =
+-                        "TaskManager already contains a task for id " + task.getExecutionId() + '.';
++                        "TaskManager already contains a task for id "
++                                + task.getExecutionId()
++                                + ", or a not yet terminated attempt of subtask "
++                                + task.getExecutionId().getExecutionVertexId()
++                                + " from a previous execution graph (e.g. before a JobManager failover).";
+ 
+                 log.debug(message);
+                 throw new TaskSubmissionException(message);
