@@ -119,6 +119,8 @@ def main():
         chained = any(n.startswith("Source") and "map" in n for n, _ in s.get("C_vertices", []))
         if not pre: s["verdict"] = "INCONCLUSIVE: selected checkpoint has no in-flight data on the map vertex"
         elif not job_c: s["verdict"] = "REJECTED: Flink refused the restore (no silent loss)"
+        elif not chained and s["C_state"] == "FINISHED" and not (missing or dups or bad):
+            s["verdict"] = "PASS (control, no chaining): every record committed exactly once"
         elif not chained: s["verdict"] = f"INCONCLUSIVE: C did not chain source and map: {s.get('C_vertices')}"
         elif s["C_state"] != "FINISHED": s["verdict"] = f"INCONCLUSIVE: C ended {s['C_state']}"
         elif missing or dups or bad: s["verdict"] = f"FAIL: DATA_LOSS={len(missing)} DUPLICATES={len(dups)} UNEXPECTED={len(bad)} with C FINISHED and no error"

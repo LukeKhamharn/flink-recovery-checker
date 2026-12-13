@@ -17,8 +17,10 @@ It runs real Flink clusters in Docker, injects faults through the job's own code
 | **Real crashes (SIGKILL):** TaskManager or whole cluster killed mid-snapshot, or after a checkpoint completed but before the sink committed it | Correct (12/12). With no surviving JobManager, the checkpoint is picked from disk. |
 | Whole-cluster crash + rescale 2→3 + unaligned + CLAIM | Correct (6/6). In-flight data (30–60 KB) is proven from the checkpoint's own `_metadata`. |
 | **JobManager HA failover (ZooKeeper):** the active JobManager and its TaskManager are SIGKILLed, and the standby recovers the same job with no resubmission. Crash timings: mid-snapshot, after completion but before the sink commit, and idle; each aligned and unaligned | Correct (18/18). The standby restored exactly the latest checkpoint the dead leader completed (gate check, negative-tested). Output is exact (oracle). |
+| Newer features on: checkpoint file merging + RocksDB ingest-DB restore, rescale 2→3 / 3→2, CLAIM + two restores | Correct in every run with a verdict (29/29, including repro runs). One JobManager went silent mid-run (process alive, no OOM); it was not reproduced in 9 retries. The harness now captures thread dumps on any stall. |
+| **Open bug [FLINK-41456](https://issues.apache.org/jira/browse/FLINK-41456) (Critical), reproduced end to end on released 2.3.1** | Stock: **36,852–41,862 of 60,000 records silently lost** (4/4), job FINISHED with no error. Control without chaining: exact (4/4). **With the pending fix (PR #29892) backported to 2.3.1:** the restore is safely rejected (3/3), and the control is still exact (3/3). See [`step-8-flink-41456.md`](step-8-flink-41456.md). |
 
-No new Flink bug has been found yet in these configurations on Flink 2.3.1. Each cell has at least 3 valid runs (137 archived runs in total, including the failed and stopped ones), and every run's evidence is archived under `evidence/`.
+No *new* Flink bug has been found yet. The checker independently reproduced an **open, Critical data-loss bug** (FLINK-41456) on released 2.3.1 and verified that its pending fix works when backported. Each cell has at least 3 valid runs (179 archived runs in total, including the failed and stopped ones), and every run's evidence is archived under `evidence/`.
 
 ## How a run is judged
 

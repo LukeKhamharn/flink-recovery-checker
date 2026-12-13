@@ -1,0 +1,99 @@
+{
+  "version": "2.3.1",
+  "image": "flink:2.3.1-java17",
+  "scenario": "FLINK-41456 chained exchange",
+  "args": {
+    "version": "2.3.1",
+    "out": "evidence/step-8/stock-bug-1",
+    "n": 60000,
+    "sp_before": 3,
+    "sp_after": 2,
+    "mp": 2,
+    "delay_us": 1000,
+    "interval": 1000,
+    "patch": "None"
+  },
+  "patch_sha256": null,
+  "image_digest": "flink@sha256:e8682efa4e1a27bc5ede22867656d7837c364b08d52fc89962ce92892c7b181a",
+  "jar_sha256": "aec06c868c356538f5872d10cb451867e838fcc8e1a6dddf4fd1bbc28a122969",
+  "P_vertices": [
+    [
+      "Source: source",
+      3
+    ],
+    [
+      "map -> sink: Writer -> sink: Committer",
+      2
+    ]
+  ],
+  "selected": {
+    "id": 3,
+    "path": "file:/Users/lucas/flink-checkpoint-spike/evidence/step-8/stock-bug-1/data/checkpoints/d3d5a4898a476e8d1c7e19d7d2ef5c3f/chk-3",
+    "type": "UNALIGNED_CHECKPOINT",
+    "map_persisted_data": 10314,
+    "total_persisted_data": 774036
+  },
+  "C_submit_exit": 0,
+  "C_vertices": [
+    [
+      "Source: source -> map -> sink: Writer -> sink: Committer",
+      2
+    ]
+  ],
+  "C_state": "FINISHED",
+  "output": {
+    "finished_files": 41,
+    "uncommitted_files": 2,
+    "distinct": 23148,
+    "missing": 36852,
+    "missing_sample": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19
+    ],
+    "missing_ranges": [
+      [
+        0,
+        12635
+      ],
+      [
+        22630,
+        34287
+      ],
+      [
+        40000,
+        52557
+      ]
+    ],
+    "duplicates": 0,
+    "unexpected": 0
+  },
+  "verdict": "FAIL: DATA_LOSS=36852 DUPLICATES=0 UNEXPECTED=0 with C FINISHED and no error",
+  "steps": [
+    "17:51:31 cluster 1: spike-231-1797119487-jm-1 (REST :18081), spike-231-1797119487-tm-1",
+    "17:51:39 P canceled; selected checkpoint {'id': 3, 'path': 'file:/Users/lucas/flink-checkpoint-spike/evidence/step-8/stock-bug-1/data/checkpoints/d3d5a4898a476e8d1c7e19d7d2ef5c3f/chk-3', 'type': 'UNALIGNED_CHECKPOINT', 'map_persisted_data': 10314, 'total_persisted_data': 774036}",
+    "17:51:39 stopped spike-231-1797119487-jm-1, exit 143",
+    "17:51:39 stopped spike-231-1797119487-tm-1, exit 143",
+    "17:51:43 cluster 2: spike-231-1797119487-jm-2 (REST :18082), spike-231-1797119487-tm-2",
+    "17:52:11 stopped spike-231-1797119487-jm-2, exit 143",
+    "17:52:11 stopped spike-231-1797119487-tm-2, exit 143",
+    "17:52:11 VERDICT FAIL: DATA_LOSS=36852 DUPLICATES=0 UNEXPECTED=0 with C FINISHED and no error"
+  ]
+}
