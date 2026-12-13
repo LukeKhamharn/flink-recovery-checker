@@ -178,7 +178,8 @@ class Run:
         rows = []
         for p in sorted(Path(directory).rglob("*")):
             if p.is_file():
-                rows.append({"path": str(p), "bytes": p.stat().st_size,
+                st = p.stat()  # inode: a rename (in-progress -> finished) keeps it; FLINK-39085 evidence
+                rows.append({"path": str(p), "bytes": st.st_size, "inode": st.st_ino, "mtime_ns": st.st_mtime_ns,
                              "sha256": hashlib.sha256(p.read_bytes()).hexdigest()})
         self.save(f"listings/{label}.json", rows)
         return rows

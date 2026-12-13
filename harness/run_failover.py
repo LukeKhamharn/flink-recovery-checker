@@ -16,7 +16,10 @@ import run_control as rc
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("version"); ap.add_argument("out", type=Path)
-    ap.add_argument("--kind", choices=["none", "ack", "busy"], default="busy")
+    ap.add_argument("--kind", choices=["none", "ack", "busy", "hang"], default="busy")
+    ap.add_argument("--kill-target", choices=["all", "jm"], default="all",
+                    help="all = active JM + its TM (spare TM takes over); jm = only the active JM, the TM survives (FLINK-39085)")
+    ap.add_argument("--features", default="", help="e.g. defaultroll")
     ap.add_argument("--k", type=int, default=3); ap.add_argument("--subtask", type=int, default=0)
     ap.add_argument("--delay", type=int, default=8000)
     ap.add_argument("--p", type=int, default=2)
@@ -30,7 +33,7 @@ def main():
          "fault": vars(a) | {"out": str(a.out)}, "failover": True,
          "manifest_sha256": hashlib.sha256((run.data / "manifest.jsonl").read_bytes()).hexdigest()}
     args = [a.interval, a.timeout, a.k if a.kind != "none" else -1, a.subtask, a.delay, a.kind, a.p,
-            str(a.unaligned).lower(), a.sum_delay_us]
+            str(a.unaligned).lower(), a.sum_delay_us, a.features or "none"]
     zk = f"{run.tag}-zk"; jm1, tm1, jm2, tm2 = (f"{run.tag}-{x}" for x in ("jm-1", "tm-1", "jm-2", "tm-2"))
     containers = [zk]
     mounts = ["-v", f"{run.data}:{run.data}", "-v", f"{rc.JAR}:/job/job.jar:ro"]
@@ -64,8 +67,12 @@ def main():
         run.wait("P running", lambda: run.all_running(18081, job) == "RUNNING", timeout=120)
         run.rest(18081, "GET", f"/jobs/{job}", save_as="P-job-after-start")
         # Standby JobManager and spare TaskManager join before the crash.
-        start(jm2, "jobmanager", 18082); start(tm2, "taskmanager", addr=jm2)
-        run.wait("tm-2 registered", lambda: len(run.rest(18081, "GET", "/taskmanagers")["taskmanagers"]) == 2, timeout=120)
+        start(jm2, "jobmanager", 18082)
+        if a.kill_target == "all":
+            start(tm2, "taskmanager", addr=jm2)
+            run.wait("tm-2 registered", lambda: len(run.rest(18081, "GET", "/taskmanagers")["taskmanagers"]) == 2, timeout=120)
+        else:
+            time.sleep(5)  # standby JM up and waiting for leadership; no spare TM: the survivor must be reused
         tmlog = lambda: rc.tm_text(run, tm1)
         jmlog = lambda: run.sh("docker", "logs", jm1, check=False).stdout
         if a.kind == "busy":
@@ -76,31 +83,55 @@ def main():
         elif a.kind == "ack":
             run.wait("snapshot in progress", lambda: f"FAULT_DELAY_ACK_BEGIN checkpoint={a.k} subtask={a.subtask}" in tmlog(), timeout=120, every=0.2)
             time.sleep(0.5)
+        elif a.kind == "hang":
+            run.wait("hang", lambda: re.search(rf"FAULT_HANG_BEGIN after_checkpoint={a.k} subtask={a.subtask} instance=(\w+)", tmlog()), timeout=120, every=0.2)
+            s["hang_old_instance"] = re.search(rf"FAULT_HANG_BEGIN after_checkpoint={a.k} subtask={a.subtask} instance=(\w+)", tmlog()).group(1)
+            time.sleep(0.5)
+            run.listing(run.data / "sink", "sink-while-hanging")
         else:
             run.wait("checkpoint >= 5", lambda: re.search(rf"Completed checkpoint ([5-9]|\d\d+) for job {job}", jmlog()), timeout=120, every=0.5)
-        for c in (tm1, jm1):
+        victims = [tm1, jm1] if a.kill_target == "all" else [jm1]
+        for c in victims:
             run.sh("docker", "kill", "--signal", "KILL", c, check=False)
-        s["kill"] = {"target": "all", "ts_ms": int(time.time() * 1000), "containers": [tm1, jm1]}
-        run.log(f"SIGKILL sent to active {jm1} and {tm1}")
+        s["kill"] = {"target": a.kill_target, "ts_ms": int(time.time() * 1000), "containers": victims}
+        run.log(f"SIGKILL sent to {victims}")
+        tm_eval = tm2 if a.kill_target == "all" else tm1
         done = [int(m) for m in re.findall(rf"Completed checkpoint (\d+) for job {job}", run.sh("docker", "logs", jm1, check=False).stdout)]
         sel_id = max(done)
         sel_path = f"file:{run.data}/checkpoints/{job}/chk-{sel_id}"
         run.listing(run.data / "sink", "sink-before-restore")
         run.listing(run.data / "checkpoints" / job, "P-checkpoint-dir-after-kill")
-        md = run.shared_paths(jm2, sel_path.removeprefix("file:"), "P-selected")
+        md = run.shared_paths(jm2, sel_path.removeprefix("file:"), "P-selected")  # standby JM container is alive
         s["P_selected_channel_state"] = next((l["channel_state"] for l in md if "channel_state" in l), None)
         # No resubmission: the standby must recover the same job ID by itself.
         st = run.wait("recovered on standby", lambda: run.all_running(18082, job), timeout=240, every=1)
+        run.rest(18082, "GET", "/taskmanagers", save_as="C-taskmanagers")
         run.rest(18082, "GET", f"/jobs/{job}", save_as="C-job-after-start")
         if st != "RUNNING":
             run.rest(18082, "GET", f"/jobs/{job}/exceptions", save_as="C-exceptions"); s["verdict"] = f"recovered job {st}"
         else:
-            rc.finish_c(run, s, job, tm2)
+            if a.kind == "hang" and a.kill_target == "jm":
+                # FLINK-39085 evidence: the replacement copy of the hung subtask initializes on the SAME
+                # TaskManager while the old copy is still inside user code; then the old copy wakes up.
+                old_i = s["hang_old_instance"]
+                pat_new = rf"SUM_INITIALIZED subtask={a.subtask} restored=true instance=(\w+)"
+                run.wait("replacement copy initialized", lambda: re.search(pat_new, rc.tm_text(run, tm1)), timeout=120, every=0.5)
+                run.listing(run.data / "sink", "sink-after-replacement")
+                run.wait("old copy wakes up", lambda: f"FAULT_HANG_END after_checkpoint={a.k} subtask={a.subtask} instance={old_i}" in rc.tm_text(run, tm1),
+                         timeout=a.delay / 1000 + 60, every=0.5)
+                time.sleep(2)
+                run.listing(run.data / "sink", "sink-after-old-copy-woke")
+                t = rc.tm_text(run, tm1)
+                i_new = t.find(re.search(pat_new, t).group(0)); i_end = t.find(f"FAULT_HANG_END after_checkpoint={a.k} subtask={a.subtask} instance={old_i}")
+                s["overlap"] = {"old_instance": old_i, "new_instance": re.search(pat_new, t).group(1),
+                                "replacement_initialized_before_old_copy_woke": 0 <= i_new < i_end}
+                run.log(f"overlap evidence: {s['overlap']}")
+            rc.finish_c(run, s, job, tm_eval)
         s.update(job_b=job, B_checkpoint_id=sel_id, B_checkpoint=sel_path, job_c=job,
                  C_submit=f"(no submission: HA failover to {jm2}; expected restore -s {sel_path})")
         if a.kind == "busy":
             s["busy_fault"] = {"selected_is_K": sel_id == a.k}
-        run.stop_cluster(jm2, tm2)
+        run.stop_cluster(*([jm2, tm2] if a.kill_target == "all" else [jm2, tm1]))
         return s
     finally:
         for c in containers:

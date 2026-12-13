@@ -23,7 +23,9 @@ import org.apache.flink.streaming.api.checkpoint.CheckpointedFunction;
 import org.apache.flink.streaming.api.datastream.SingleOutputStreamOperator;
 import org.apache.flink.streaming.api.environment.StreamExecutionEnvironment;
 import org.apache.flink.streaming.api.functions.sink.filesystem.bucketassigners.BasePathBucketAssigner;
+import org.apache.flink.streaming.api.functions.sink.filesystem.rollingpolicies.DefaultRollingPolicy;
 import org.apache.flink.streaming.api.functions.sink.filesystem.rollingpolicies.OnCheckpointRollingPolicy;
+import org.apache.flink.configuration.MemorySize;
 import org.apache.flink.core.execution.CheckpointingMode;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -99,7 +101,12 @@ public class RecoveryJob {
         FileSink<String> sink = FileSink.forRowFormat(new Path("file://" + runDir + "/sink"),
                         (Encoder<String>) (row, out) -> { out.write(row.getBytes("UTF-8")); out.write('\n'); })
                 .withBucketAssigner(new BasePathBucketAssigner<>())
-                .withRollingPolicy(OnCheckpointRollingPolicy.build())
+                .withRollingPolicy(features.contains("defaultroll")
+                        // Flink's default row-format policy: part files stay in progress across checkpoints
+                        // and a restore RESUMES the same in-progress file (truncate to the checkpointed offset).
+                        ? DefaultRollingPolicy.builder().withMaxPartSize(MemorySize.ofMebiBytes(256))
+                                .withRolloverInterval(Duration.ofHours(1)).withInactivityInterval(Duration.ofHours(1)).build()
+                        : OnCheckpointRollingPolicy.build())
                 .build();
 
         // Source and throttle are pinned to 2 so each source range is exactly one logical split
@@ -137,7 +144,8 @@ public class RecoveryJob {
             implements CheckpointedFunction, org.apache.flink.api.common.state.CheckpointListener {
         final String manifest; final long n; final long faultCkpt, delayMs; final int faultSubtask; final String faultKind; final long sumDelayMicros;
         transient ValueState<Long> total;
-        transient boolean restored, probed, busyArmed;
+        transient boolean restored, probed, busyArmed, hangArmed;
+        transient String instance;  // unique per operator instance: tells a lingering old copy from its replacement
         transient long processed;
         Sum(String manifest, long n, long faultCkpt, int faultSubtask, long delayMs, String faultKind, long sumDelayMicros) {
             this.manifest = manifest; this.n = n; this.faultKind = faultKind; this.sumDelayMicros = sumDelayMicros;
@@ -146,8 +154,9 @@ public class RecoveryJob {
 
         @Override public void initializeState(FunctionInitializationContext ctx) {
             restored = ctx.isRestored();
-            LOG.info("EVIDENCE SUM_INITIALIZED subtask={} restored={}",
-                    getRuntimeContext().getTaskInfo().getIndexOfThisSubtask(), restored);
+            instance = java.util.UUID.randomUUID().toString().substring(0, 8);
+            LOG.info("EVIDENCE SUM_INITIALIZED subtask={} restored={} instance={}",
+                    getRuntimeContext().getTaskInfo().getIndexOfThisSubtask(), restored, instance);
         }
         @Override public void snapshotState(FunctionSnapshotContext ctx) throws Exception {
             int sub = getRuntimeContext().getTaskInfo().getIndexOfThisSubtask();
@@ -166,6 +175,9 @@ public class RecoveryJob {
         @Override public void notifyCheckpointComplete(long id) throws Exception {
             int sub = getRuntimeContext().getTaskInfo().getIndexOfThisSubtask();
             LOG.info("EVIDENCE NOTIFY_COMPLETE checkpoint={} subtask={}", id, sub);
+            if (faultKind.equals("hang") && id == faultCkpt && sub == faultSubtask && !restored) {
+                hangArmed = true;  // FLINK-39085: the next record hangs in user code that ignores interrupts
+            }
             if (faultKind.equals("notify") && id == faultCkpt && sub == faultSubtask
                     && getRuntimeContext().getTaskInfo().getAttemptNumber() == 0) {
                 LOG.info("EVIDENCE FAULT_DELAY_NOTIFY_BEGIN checkpoint={} subtask={} delay_ms={}", id, sub, delayMs);
@@ -189,6 +201,19 @@ public class RecoveryJob {
         }
 
         @Override public String map(Long i) throws Exception {
+            if (hangArmed) {
+                hangArmed = false;
+                int sub0 = getRuntimeContext().getTaskInfo().getIndexOfThisSubtask();
+                LOG.info("EVIDENCE FAULT_HANG_BEGIN after_checkpoint={} subtask={} instance={} delay_ms={} record={}",
+                        faultCkpt, sub0, instance, delayMs, i);
+                long end = System.currentTimeMillis() + delayMs; int interrupts = 0;
+                while (System.currentTimeMillis() < end) {  // like a blocking client call that swallows interrupts
+                    try { Thread.sleep(Math.max(1, end - System.currentTimeMillis())); }
+                    catch (InterruptedException e) { interrupts++; }
+                }
+                LOG.info("EVIDENCE FAULT_HANG_END after_checkpoint={} subtask={} instance={} interrupts_ignored={} record={}",
+                        faultCkpt, sub0, instance, interrupts, i);
+            }
             if (busyArmed) {
                 busyArmed = false;
                 int sub0 = getRuntimeContext().getTaskInfo().getIndexOfThisSubtask();
