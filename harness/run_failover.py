@@ -19,7 +19,8 @@ def main():
     ap.add_argument("--kind", choices=["none", "ack", "busy", "hang"], default="busy")
     ap.add_argument("--kill-target", choices=["all", "jm"], default="all",
                     help="all = active JM + its TM (spare TM takes over); jm = only the active JM, the TM survives (FLINK-39085)")
-    ap.add_argument("--features", default="", help="e.g. defaultroll")
+    ap.add_argument("--features", default="", help="e.g. defaultroll,restart")
+    ap.add_argument("--patch", type=Path, default=None, help="jar mounted as /opt/flink/lib/00-patch.jar on every Flink container")
     ap.add_argument("--k", type=int, default=3); ap.add_argument("--subtask", type=int, default=0)
     ap.add_argument("--delay", type=int, default=8000)
     ap.add_argument("--p", type=int, default=2)
@@ -30,13 +31,15 @@ def main():
     run = rc.Run(a.version, a.out); run.data.mkdir(parents=True); run.raw.mkdir()
     rc.write_manifest(run.data / "manifest.jsonl")
     s = {"version": a.version, "image": run.image, "scenario": f"ha-failover-{a.kind}", "mode": "control",
-         "fault": vars(a) | {"out": str(a.out)}, "failover": True,
+         "fault": vars(a) | {"out": str(a.out), "patch": str(a.patch)}, "failover": True,
+         "patch_sha256": hashlib.sha256(a.patch.read_bytes()).hexdigest() if a.patch else None,
          "manifest_sha256": hashlib.sha256((run.data / "manifest.jsonl").read_bytes()).hexdigest()}
     args = [a.interval, a.timeout, a.k if a.kind != "none" else -1, a.subtask, a.delay, a.kind, a.p,
             str(a.unaligned).lower(), a.sum_delay_us, a.features or "none"]
     zk = f"{run.tag}-zk"; jm1, tm1, jm2, tm2 = (f"{run.tag}-{x}" for x in ("jm-1", "tm-1", "jm-2", "tm-2"))
     containers = [zk]
-    mounts = ["-v", f"{run.data}:{run.data}", "-v", f"{rc.JAR}:/job/job.jar:ro"]
+    mounts = ["-v", f"{run.data}:{run.data}", "-v", f"{rc.JAR}:/job/job.jar:ro"] + \
+             (["-v", f"{a.patch.resolve()}:/opt/flink/lib/00-patch.jar:ro"] if a.patch else [])
 
     def props(addr):
         return "\n".join([f"jobmanager.rpc.address: {addr}", "rest.address: localhost", "rest.bind-address: 0.0.0.0",

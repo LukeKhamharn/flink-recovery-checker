@@ -1,0 +1,54 @@
+--- TaskSlotTableImpl.java.orig	2026-12-12 18:15:36
++++ TaskSlotTableImpl.java	2026-12-12 18:15:36
+@@ -548,6 +548,15 @@
+ 
+         if (taskSlot != null) {
+             if (taskSlot.isActive(task.getJobID(), task.getAllocationId())) {
++                // FLINK-39085: after a JobManager failover the execution graph id changes, so a
++                // replacement attempt has a new ExecutionAttemptID even while the previous attempt
++                // of the same subtask is still running on this TaskManager (e.g. stuck in
++                // cancellation). Running both at once lets the stale attempt act on resources the
++                // replacement took over, e.g. write into a part file the replacement resumed and
++                // committed. Reject the replacement until the previous attempt has terminated.
++                if (hasUnterminatedAttemptOfSameSubtask(task)) {
++                    return false;
++                }
+                 if (taskSlot.add(task)) {
+                     taskSlotMappings.put(
+                             task.getExecutionId(), new TaskSlotMapping<>(task, taskSlot));
+@@ -561,7 +570,20 @@
+             }
+         } else {
+             throw new SlotNotFoundException(task.getAllocationId());
++        }
++    }
++
++    private boolean hasUnterminatedAttemptOfSameSubtask(T task) {
++        for (TaskSlotMapping<T> mapping : taskSlotMappings.values()) {
++            T existing = mapping.getTask();
++            if (existing.getJobID().equals(task.getJobID())
++                    && existing.getExecutionId()
++                            .getExecutionVertexId()
++                            .equals(task.getExecutionId().getExecutionVertexId())) {
++                return true;
++            }
+         }
++        return false;
+     }
+ 
+     @Override
+--- TaskExecutor.java.orig	2026-12-12 18:15:19
++++ TaskExecutor.java	2026-12-12 18:15:19
+@@ -887,7 +887,11 @@
+                 return CompletableFuture.completedFuture(Acknowledge.get());
+             } else {
+                 final String message =
+-                        "TaskManager already contains a task for id " + task.getExecutionId() + '.';
++                        "TaskManager already contains a task for id "
++                                + task.getExecutionId()
++                                + ", or a previous attempt of the same subtask "
++                                + task.getExecutionId().getExecutionVertexId()
++                                + " that has not terminated yet.";
+ 
+                 log.debug(message);
+                 throw new TaskSubmissionException(message);

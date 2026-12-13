@@ -84,7 +84,13 @@ public class RecoveryJob {
         c.set(CheckpointingOptions.EXTERNALIZED_CHECKPOINT_RETENTION,
                 org.apache.flink.configuration.ExternalizedCheckpointRetention.RETAIN_ON_CANCELLATION);
         c.set(CheckpointingOptions.FS_SMALL_FILE_THRESHOLD, MemorySize.ZERO);
-        c.set(RestartStrategyOptions.RESTART_STRATEGY, "none");
+        if (features.contains("restart")) {  // FLINK-39085 fix test: retry a rejected deployment
+            c.set(RestartStrategyOptions.RESTART_STRATEGY, "fixed-delay");
+            c.set(RestartStrategyOptions.RESTART_STRATEGY_FIXED_DELAY_ATTEMPTS, 60);
+            c.set(RestartStrategyOptions.RESTART_STRATEGY_FIXED_DELAY_DELAY, Duration.ofSeconds(2));
+        } else {
+            c.set(RestartStrategyOptions.RESTART_STRATEGY, "none");
+        }
         // Periodic checkpoints effectively off: the harness triggers every checkpoint itself.
         c.set(CheckpointingOptions.CHECKPOINTING_INTERVAL, Duration.ofMillis(intervalMs));
         c.set(CheckpointingOptions.CHECKPOINTING_TIMEOUT, Duration.ofMillis(timeoutMs));
