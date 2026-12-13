@@ -60,4 +60,4 @@ same subtask from a **previous execution graph** is still in its slot table. I t
   ids that differed only in a random execution graph id.
 
 Would this direction be acceptable? If so, I'd like to be assigned and open a PR against master.
-Details and raw evidence: https://github.com/LukeKhamharn/flink-recovery-checker (`step-9-flink-39085.md`)
+Details and raw evidence: https://github.com/LukeKhamharn/flink-recovery-checker (`docs/step-9-flink-39085.md`)

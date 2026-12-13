@@ -28,4 +28,4 @@ version field is empty, could 2.3.x (and 1.20.x, per the description) be conside
 backport?
 
 Scripts, the backport diff and raw logs:
-https://github.com/LukeKhamharn/flink-recovery-checker (see `step-8-flink-41456.md`)
+https://github.com/LukeKhamharn/flink-recovery-checker (see `docs/step-8-flink-41456.md`)
