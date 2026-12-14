@@ -20,7 +20,7 @@ docker info >/dev/null 2>&1 || { echo "Docker is not running"; exit 2; }
 # A sleeping laptop suspends the Docker VM and invalidates the timing (see harness/sleep_check.py).
 KEEPAWAKE=(); command -v caffeinate >/dev/null && KEEPAWAKE=(caffeinate -i)
 
-FIX=patches/flink-39085/flink-39085-fix-v2-2.3.1.jar
+FIX=patches/flink-39085/flink-39085-fix-v3-2.3.1.jar
 stamp=$(date +%Y%m%d-%H%M%S)
 
 run() {  # $1 = stock|fixed

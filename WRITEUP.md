@@ -81,11 +81,11 @@ Controls ruled out the other explanations; each removes one ingredient:
 
 ## The fix
 
-The TaskManager is the one place that can see both copies. So `TaskSlotTableImpl.addTask` now
-rejects a task if an attempt of the **same subtask from a different execution graph** is still in
-its table. A task leaves the table only when its thread has actually exited, so a stuck copy stays
+The TaskManager is the one place that can see both copies. So when a task arrives, the TaskManager
+now rejects it if an attempt of the **same subtask from a different execution graph** is still in
+its slot table. A task leaves the table only when its thread has actually exited, so a stuck copy stays
 visible.
-- With a restart strategy, the JobManager keeps retrying the deployment (17 rejections in each run)
+- With a restart strategy, the JobManager keeps retrying the deployment (16–17 rejections per run)
   until the old copy is gone, then recovers normally. Output was exact in 3/3 runs.
 - Without a restart strategy, the job fails loudly (3/3) instead of silently corrupting data.
 
@@ -94,9 +94,18 @@ visible.
 side. Flink's own `FileSinkSpeculativeITCase` failed with it. Narrowing the check to "a different
 execution graph" fixed that.
 
+**My second version had a quieter problem.** It made the decision deep inside the slot table, after
+the TaskManager had already created the new attempt's metric group. Only a running task closes its
+metric group, so each rejection, 16–17 per failover, would have left a phantom task's metrics
+registered. I found it while writing a TaskManager-level test, and moved the check to the very
+start of task submission, before anything is created.
+
+That test also caught a bug in itself: with the fix removed, it hung instead of failing, because
+shutting down the test environment waited for the stuck task. It now always releases the task.
+
 On Flink `master`:
-- the `taskexecutor` test package passes 175/175;
-- a new regression test fails without the fix;
+- the `taskexecutor` test package passes 177/177;
+- the new TaskManager-level test fails without the fix;
 - both speculative-execution integration tests pass.
 
 ## A detour worth mentioning

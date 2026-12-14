@@ -1,0 +1,103 @@
+--- a/flink-runtime/src/main/java/org/apache/flink/runtime/executiongraph/ExecutionAttemptID.java
++++ b/flink-runtime/src/main/java/org/apache/flink/runtime/executiongraph/ExecutionAttemptID.java
+@@ -57,6 +57,10 @@
+         this.attemptNumber = attemptNumber;
+     }
+ 
++    public ExecutionGraphID getExecutionGraphId() {
++        return executionGraphId;
++    }
++
+     public ExecutionVertexID getExecutionVertexId() {
+         return executionVertexId;
+     }
+--- a/flink-runtime/src/main/java/org/apache/flink/runtime/taskexecutor/slot/TaskSlotTable.java
++++ b/flink-runtime/src/main/java/org/apache/flink/runtime/taskexecutor/slot/TaskSlotTable.java
+@@ -34,6 +34,7 @@
+ 
+ import java.time.Duration;
+ import java.util.Iterator;
++import java.util.Optional;
+ import java.util.Set;
+ import java.util.UUID;
+ 
+@@ -265,6 +266,17 @@
+      * @return Iterator over all task for a given job
+      */
+     Iterator<T> getTasks(JobID jobId);
++
++    /**
++     * Returns an attempt of the same subtask as the given execution attempt that belongs to a
++     * different execution graph of the same job and has not been removed from this table yet.
++     *
++     * @param jobId identifying the job of the given execution attempt
++     * @param executionAttemptId identifying the execution attempt
++     * @return such an attempt, if there is one
++     */
++    Optional<ExecutionAttemptID> getAttemptOfSameSubtaskFromOtherExecutionGraph(
++            JobID jobId, ExecutionAttemptID executionAttemptId);
+ 
+     /**
+      * Get the current allocation for the task slot with the given index.
+--- a/flink-runtime/src/main/java/org/apache/flink/runtime/taskexecutor/slot/TaskSlotTableImpl.java
++++ b/flink-runtime/src/main/java/org/apache/flink/runtime/taskexecutor/slot/TaskSlotTableImpl.java
+@@ -51,6 +51,7 @@
+ import java.util.List;
+ import java.util.Map;
+ import java.util.NoSuchElementException;
++import java.util.Optional;
+ import java.util.Set;
+ import java.util.UUID;
+ import java.util.concurrent.CompletableFuture;
+@@ -603,6 +604,22 @@
+     }
+ 
+     @Override
++    public Optional<ExecutionAttemptID> getAttemptOfSameSubtaskFromOtherExecutionGraph(
++            JobID jobId, ExecutionAttemptID executionAttemptId) {
++        for (TaskSlotMapping<T> mapping : taskSlotMappings.values()) {
++            final ExecutionAttemptID other = mapping.getTask().getExecutionId();
++            if (mapping.getTask().getJobID().equals(jobId)
++                    && other.getExecutionVertexId()
++                            .equals(executionAttemptId.getExecutionVertexId())
++                    && !other.getExecutionGraphId()
++                            .equals(executionAttemptId.getExecutionGraphId())) {
++                return Optional.of(other);
++            }
++        }
++        return Optional.empty();
++    }
++
++    @Override
+     public AllocationID getCurrentAllocation(int index) {
+         TaskSlot<T> taskSlot = taskSlots.get(index);
+         if (taskSlot == null) {
+--- a/flink-runtime/src/main/java/org/apache/flink/runtime/taskexecutor/TaskExecutor.java
++++ b/flink-runtime/src/main/java/org/apache/flink/runtime/taskexecutor/TaskExecutor.java
+@@ -687,6 +687,26 @@
+                                 + " does not match the expected job manager leader id "
+                                 + jobManagerConnection.getJobMasterId()
+                                 + '.';
++
++                log.debug(message);
++                throw new TaskSubmissionException(message);
++            }
++
++            // An attempt from a previous execution graph (e.g. before a JobManager failover) may
++            // still be running, e.g. stuck in cancellation. Running the new attempt next to it lets
++            // both write to the same external resources (FLINK-39085). This is checked before any
++            // resources are set up for the new attempt.
++            final Optional<ExecutionAttemptID> previousAttempt =
++                    taskSlotTable.getAttemptOfSameSubtaskFromOtherExecutionGraph(
++                            jobId, executionAttemptID);
++            if (previousAttempt.isPresent()) {
++                final String message =
++                        "Could not submit task "
++                                + executionAttemptID
++                                + " because attempt "
++                                + previousAttempt.get()
++                                + " of the same subtask from a previous execution graph has not"
++                                + " terminated yet.";
+ 
+                 log.debug(message);
+                 throw new TaskSubmissionException(message);

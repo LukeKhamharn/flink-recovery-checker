@@ -4,7 +4,7 @@ A fault-injection checker for **Apache Flink's exactly-once recovery**. It runs 
 
 | Finding | Result on released Flink 2.3.1 |
 |---|---|
-| **[FLINK-39085](https://issues.apache.org/jira/browse/FLINK-39085)**, open and filed as "duplicate tasks". Shown here to **corrupt committed exactly-once output**, and fixed. | A stale task wrote into an already-committed file in **11/11** overlap runs, visibly corrupting it in 9/11, while the job reported FINISHED. With my ~25-line TaskManager fix: exact output or a loud failure in every run. |
+| **[FLINK-39085](https://issues.apache.org/jira/browse/FLINK-39085)**, open and filed as "duplicate tasks". Shown here to **corrupt committed exactly-once output**, and fixed. | A stale task wrote into an already-committed file in **11/11** overlap runs, visibly corrupting it in 9/11, while the job reported FINISHED. With my TaskManager fix: exact output or a loud failure in every run. |
 | **[FLINK-41456](https://issues.apache.org/jira/browse/FLINK-41456)**, open and Critical. Reproduced end to end, and its release-2.3 backport PR verified. | Rescaling from an unaligned checkpoint **silently lost 36,852–41,862 of 60,000 records** (4/4 runs). The side-output case found in review **committed up to 1,443 never-produced values** before the job failed (6/6, on stock and with the first fix). The backport PR rejects both safely (3/3 each). |
 | **[FLINK-39964](https://issues.apache.org/jira/browse/FLINK-39964)**, already fixed. Used to validate the checker. | Caught on 2.3.0 (3/3), and passes on 2.3.1 (3/3). |
 
@@ -78,44 +78,49 @@ A row written at the stale offset has overwritten the end of row 2678. The oracl
 
 ### The fix
 
-[`patches/flink-39085/fix-39085-master.diff`](patches/flink-39085/fix-39085-master.diff). The TaskManager rejects a new attempt while an attempt of the **same subtask from a different execution graph** (that is, from before the failover) is still in its slot table:
+[`patches/flink-39085/fix-39085-master.diff`](patches/flink-39085/fix-39085-master.diff). When a task arrives, the TaskManager first checks whether an attempt of the **same subtask from a different execution graph** (that is, from before the failover) is still in its slot table. If so, it rejects the task before setting anything up for it:
 
 ```java
-// TaskSlotTableImpl.addTask: a rejection surfaces as a TaskSubmissionException
-if (hasAttemptOfSameSubtaskFromOtherExecutionGraph(task)) {
-    return false;
+// TaskExecutor.submitTask, before any resources are created for the new attempt
+final Optional<ExecutionAttemptID> previousAttempt =
+        taskSlotTable.getAttemptOfSameSubtaskFromOtherExecutionGraph(jobId, executionAttemptID);
+if (previousAttempt.isPresent()) {
+    throw new TaskSubmissionException(/* "... has not terminated yet." */);
 }
 
-private boolean hasAttemptOfSameSubtaskFromOtherExecutionGraph(T task) {
-    final ExecutionAttemptID id = task.getExecutionId();
+// TaskSlotTableImpl: a task leaves this table only once its thread has terminated
+public Optional<ExecutionAttemptID> getAttemptOfSameSubtaskFromOtherExecutionGraph(
+        JobID jobId, ExecutionAttemptID executionAttemptId) {
     for (TaskSlotMapping<T> mapping : taskSlotMappings.values()) {
         final ExecutionAttemptID other = mapping.getTask().getExecutionId();
-        if (mapping.getTask().getJobID().equals(task.getJobID())
-                && other.getExecutionVertexId().equals(id.getExecutionVertexId())
-                && !other.getExecutionGraphId().equals(id.getExecutionGraphId())) {
-            return true;
+        if (mapping.getTask().getJobID().equals(jobId)
+                && other.getExecutionVertexId().equals(executionAttemptId.getExecutionVertexId())
+                && !other.getExecutionGraphId().equals(executionAttemptId.getExecutionGraphId())) {
+            return Optional.of(other);
         }
     }
-    return false;
+    return Optional.empty();
 }
 ```
 
-The execution-graph condition matters. **Speculative execution** deliberately runs two attempts of the same subtask at once, inside the *same* execution graph. My first version rejected any second attempt of a subtask, and Flink's `FileSinkSpeculativeITCase` failed with it. The final version blocks only attempts that span a failover.
+Two design points came from testing:
+- **The execution-graph condition.** Speculative execution deliberately runs two attempts of the same subtask at once, inside the *same* execution graph. My first version rejected any second attempt of a subtask, and Flink's `FileSinkSpeculativeITCase` failed with it.
+- **Where the check runs.** My second version rejected inside `TaskSlotTableImpl.addTask`. That is too late: by then `submitTask` has already created the attempt's metric group, which only a running task ever closes. With 16–17 rejections per failover, each would have left a phantom task's metrics registered. The final version checks first.
 
 ### Verification
 
 | Check | Result |
 |---|---|
-| End to end, with a restart strategy | exact output 3/3; the replacement is rejected 17 times per run until the old attempt exits |
+| End to end, with a restart strategy | exact output 3/3; the replacement is rejected 16–17 times per run until the old attempt exits |
 | End to end, without a restart strategy | the job **fails loudly** 3/3 instead of committing corrupt output |
 | Controls with the fix | exact 6/6 |
-| `taskexecutor` test package on Flink `master` | **175/175** (stock: 174/175; the only failure is the new regression test) |
-| Same package on 2.3.1 | 169/169 |
-| `FileSinkSpeculativeITCase` | passes; its log shows a speculative attempt accepted on the same TaskManager while the original runs |
+| `taskexecutor` test package on Flink `master` | **177/177**, including a TaskExecutor-level test with a task that swallows interrupts. Without the check, that test fails. |
+| `FileSinkSpeculativeITCase` | passes |
 | `SpeculativeExecutionITCase` | 13/13 |
 | Negative control: a v1-style check without the graph condition | `FileSinkSpeculativeITCase` **fails**, as expected |
+| `flink-runtime` `mvn verify` | **passes**: 10,470 unit and 451 integration tests, 0 failures (439 skipped by the suite), Spotless check included |
 
-Not yet run: Flink's full `mvn clean verify` and its CI. That happens on the upstream PR.
+Not yet run: Flink's CI across all modules. That happens on the upstream PR.
 
 ### Reproduce it in one command
 

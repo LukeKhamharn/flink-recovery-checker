@@ -25,13 +25,13 @@ corruption shows in the bytes.
 **This is specific to the local/POSIX filesystem writer.** With the same scenario and the same 60 s
 hang, the FileSink on S3 and on HDFS was not affected (see "Which filesystems are affected").
 
-A three-file fix makes the TaskManager reject the replacement while the stale attempt is still
-present. With it:
+A small fix makes the TaskManager reject the replacement while the stale attempt is still present.
+With it (final version v3, see "The fix"):
 - the overlap does not happen;
 - the job recovers correctly when it has a restart strategy, and fails loudly (never corrupts) when
   it does not;
-- Flink's `taskexecutor` test package passes (169/169), including a new regression test that fails
-  without the fix.
+- Flink's `taskexecutor` test package on `master` passes (177/177), including a TaskExecutor-level
+  regression test that fails without the fix.
 
 ## How the corruption happens (traced by inode in every corrupted run)
 1. Sum subtask 0 (chained with the FileSink writer) hangs after checkpoint K=3 in user code that
@@ -70,6 +70,9 @@ for example `{"spl{"split":"A","seq":2596,...}` followed by `lit":"A","seq":2614
 | **Fix v2 (final) + restart strategy** | 3 | **no** (17 rejected deployments each, then a clean restore) | correct 3/3 |
 | **Fix v2, no restart strategy** | 3 | no | job **FAILED** with the rejection message (4 rejections); 0 corrupt lines |
 | Fix v2, controls (no hang; JobManager + TaskManager killed) | 6 | no | correct 6/6 |
+| **Fix v3 (final) + restart strategy** (`step-9-fix-v3-results.txt`) | 3 | **no** (16–17 rejected deployments each) | correct 3/3; no committed file modified after FINISHED |
+| **Fix v3, no restart strategy** | 3 | no | job **FAILED** with the rejection message (4 rejections); 0 corrupt lines |
+| Fix v3, controls (no hang; JobManager + TaskManager killed) | 6 | no | correct 6/6 |
 
 The trigger needs all of these:
 - ZooKeeper HA, with the TaskManager surviving a JobManager failover;
@@ -81,7 +84,27 @@ The trigger needs all of these:
   Docker bind mount on macOS). On HDFS and S3, the same scenario left committed output intact (see
   below).
 
-## The fix (`patches/flink-39085/fix-39085-v2-2.3.1.diff`, 31 changed lines)
+## The fix
+### Final: v3 (`patches/flink-39085/fix-39085-master.diff`; on 2.3.1: `fix-39085-v3-2.3.1.diff`)
+- `TaskExecutor.submitTask` first asks the slot table for an attempt of the same job and
+  `ExecutionVertexID` from a different `ExecutionGraphID`
+  (`TaskSlotTable.getAttemptOfSameSubtaskFromOtherExecutionGraph`, over all tasks on the
+  TaskManager). If there is one, it rejects the task with "Could not submit task … because attempt …
+  of the same subtask from a previous execution graph has not terminated yet."
+- Why v3 replaced v2: v2 made the same decision inside `TaskSlotTableImpl.addTask`, but `submitTask`
+  calls `addTask` only after creating the attempt's `TaskMetricGroup` (with a back-pressure gauge)
+  and, with file merging enabled, a `FileMergingSnapshotManager` registration. Only a running task
+  closes its metric group, so every rejected attempt left one registered until the job released its
+  last slot on the TaskManager. With 16–17 rejections per failover that is a real leak. v3 checks
+  before creating anything. The end-to-end behavior is the same.
+- Tests (on `master`): a `TaskExecutorSubmissionTest` test runs an attempt that swallows interrupts,
+  cancels it, and submits the same subtask from a new execution graph: rejected; after the old
+  attempt has terminated and left the table, the new one runs. Without the check it fails at once.
+  Plus a speculative-execution test at the same level and three `TaskSlotTableImplTest` tests for the
+  lookup. My first version of the TaskExecutor test hung instead of failing when the check was
+  removed (closing the environment waited for the stuck task); it now releases the task in `finally`.
+
+### v2 (`patches/flink-39085/fix-39085-v2-2.3.1.diff`, 31 changed lines), superseded by v3
 - `TaskSlotTableImpl.addTask` returns false if the TaskManager still holds a task of the **same
   job** and **same `ExecutionVertexID`** from a **different `ExecutionGraphID`**. A stale attempt
   leaves the table only when its thread has terminated, so an attempt stuck in cancellation is still
@@ -157,8 +180,14 @@ only the valid runs. No other step-9 run overlapped a sleep.
   - a fix with tests, verified end to end.
 - The hang is simulated in user code, as in the original report. Real-world causes include blocking
   I/O, native calls, or client libraries that swallow interrupts.
-- Ported to Flink `master` (commit in `patches/flink-39085/fix-39085-master.base`; the patch applies
-  cleanly). Results (`evidence/step-9-master/`):
+- On Flink `master` (commit in `patches/flink-39085/fix-39085-master.base`), v3
+  (`evidence/step-9-master/v3-*.log`):
+  - `taskexecutor` test package: 177/177; without the check in `submitTask`, the new TaskExecutor
+    test fails;
+  - `FileSinkSpeculativeITCase` 1/1 and `SpeculativeExecutionITCase` 13/13;
+  - `flink-runtime` `mvn verify` passes: 10,470 unit tests and 451 integration tests, 0 failures or
+    errors (433 + 6 skipped by the suite), with the Spotless check (`v3-flink-runtime-verify.log`).
+- v2 on the previous `master` snapshot (`fix-39085-v2-master.base`):
   - `taskexecutor` test package: 175/175 with the fix; stock 174/175, where the only failure is the
     new regression test;
   - `FileSinkSpeculativeITCase` passes. Its log shows the speculative attempt accepted on the same
@@ -166,4 +195,4 @@ only the valid runs. No other step-9 run overlapped a sleep.
   - with a v1-style check (no execution-graph condition), that test **fails**, which confirms the
     v1 → v2 refinement was needed;
   - `SpeculativeExecutionITCase`: 13/13.
-  The full `mvn clean verify` and Flink's CI have not been run; that happens on the PR.
+  Flink's CI across all modules has not been run; that happens on the PR.

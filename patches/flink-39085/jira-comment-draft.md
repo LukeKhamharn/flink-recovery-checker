@@ -47,15 +47,16 @@ volume, or presumably other sinks and side effects without fencing. The concurre
 themselves occur everywhere.
 
 To your question: I think the TaskExecutor should reject the new deployment while an attempt of the
-same subtask from a **previous execution graph** is still in its slot table. I tried this in
-`TaskSlotTableImpl.addTask`, with a getter for `ExecutionAttemptID#executionGraphId`.
+same subtask from a **previous execution graph** is still in its slot table. I tried this at the
+start of `TaskExecutor#submitTask`, before any resources are set up for the new attempt, with a
+slot-table lookup and a getter for `ExecutionAttemptID#executionGraphId`.
 - Attempts within one execution graph (speculative execution) are unaffected.
 - With a restart strategy, the deployment is retried until the stale attempt has terminated, and
   the job then restores correctly: 3/3, no overlap, output exact.
 - Without a restart strategy, the job fails loudly instead of corrupting: 3/3.
-- `org.apache.flink.runtime.taskexecutor` tests pass on master (175/175), including a new regression
-  test that fails without the change. `FileSinkSpeculativeITCase` and `SpeculativeExecutionITCase`
-  pass.
+- `org.apache.flink.runtime.taskexecutor` tests pass on master (177/177), including a new
+  `TaskExecutorSubmissionTest` test that fails without the change. `FileSinkSpeculativeITCase` and
+  `SpeculativeExecutionITCase` pass.
   Four tests in `TaskExecutorSubmissionTest` needed distinct vertex ids, because they used two task
   ids that differed only in a random execution graph id.
 
