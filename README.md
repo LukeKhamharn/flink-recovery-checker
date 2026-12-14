@@ -5,10 +5,10 @@ A fault-injection checker for **Apache Flink's exactly-once recovery**. It runs 
 | Finding | Result on released Flink 2.3.1 |
 |---|---|
 | **[FLINK-39085](https://issues.apache.org/jira/browse/FLINK-39085)**, open and filed as "duplicate tasks". Shown here to **corrupt committed exactly-once output**, and fixed. | A stale task wrote into an already-committed file in **11/11** overlap runs, visibly corrupting it in 9/11, while the job reported FINISHED. With my ~25-line TaskManager fix: exact output or a loud failure in every run. |
-| **[FLINK-41456](https://issues.apache.org/jira/browse/FLINK-41456)**, open and Critical. Reproduced end to end. | Rescaling from an unaligned checkpoint **silently lost 36,852–41,862 of 60,000 records** (4/4 runs). The pending upstream fix, backported, makes Flink reject the restore safely (3/3). |
+| **[FLINK-41456](https://issues.apache.org/jira/browse/FLINK-41456)**, open and Critical. Reproduced end to end, and its release-2.3 backport PR verified. | Rescaling from an unaligned checkpoint **silently lost 36,852–41,862 of 60,000 records** (4/4 runs). The side-output case found in review **committed up to 1,443 never-produced values** before the job failed (6/6, on stock and with the first fix). The backport PR rejects both safely (3/3 each). |
 | **[FLINK-39964](https://issues.apache.org/jira/browse/FLINK-39964)**, already fixed. Used to validate the checker. | Caught on 2.3.0 (3/3), and passes on 2.3.1 (3/3). |
 
-238 archived runs in total. Every run's logs, REST snapshots, file listings and verdicts are under [`evidence/`](evidence/). The narrative version is in [`WRITEUP.md`](WRITEUP.md).
+260 archived runs in total. Every run's logs, REST snapshots, file listings and verdicts are under [`evidence/`](evidence/). The narrative version is in [`WRITEUP.md`](WRITEUP.md).
 
 ---
 
@@ -138,7 +138,16 @@ The reporter found and diagnosed this bug, and the pending PR (apache/flink#2989
 - the user-visible size of the loss: **36,852–41,862 of 60,000 records** (4/4), with the job FINISHED and no error. The control was exact (4/4);
 - evidence that the fix still works backported to the 2.3 line: the restore is rejected 3/3, and the control is still exact 3/3.
 
-Report: [`docs/step-8-flink-41456.md`](docs/step-8-flink-41456.md).
+**Review follow-up (step 10).** In review, a PMC member found a case the first fix missed: a chain with a **side output** that is split on restore. The in-flight data of the side edge is stored on the chain's tail, which then no longer produces that edge. The author fixed it and opened backports. On released 2.3.1, I reproduced the case and tested the release-2.3 backport PR (apache/flink#30350):
+
+| 2.3.1 build | Restore | Result |
+|---|---|---|
+| stock | accepted | the job failed 2–9 s later, but first **committed 905–1,425 values that were never produced** (`Long.MIN_VALUE`) to exactly-once output, then reported a "broken serialization" error that points at user code (3/3 + trial) |
+| first fix only | accepted | same, 881–1,443 such values (3/3) |
+| backport PR #30350 | **rejected** with the new check's message | 3/3; the original shape is still rejected (3/3) |
+| controls (no topology change) | accepted | exactly once (3/3 per build) |
+
+Reports: [`docs/step-8-flink-41456.md`](docs/step-8-flink-41456.md), [`docs/step-10-flink-41456-backport.md`](docs/step-10-flink-41456-backport.md).
 
 ---
 
@@ -189,15 +198,16 @@ On top of that:
 | **JobManager HA failover (ZooKeeper)**: the active JobManager and its TaskManager are SIGKILLed mid-snapshot, after completion but before the commit, or idle; aligned and unaligned | Correct (18/18). The standby restored exactly the latest checkpoint the dead leader completed. |
 | Checkpoint file merging + RocksDB ingest-DB restore, rescale 2→3 / 3→2, CLAIM + two restores | Correct in every run with a verdict (29/29). One run stopped when the host went to sleep. |
 | **[FLINK-41456](https://issues.apache.org/jira/browse/FLINK-41456)**, unaligned restore with rescale into a chain | **36,852–41,862 of 60,000 records lost** (4/4); with the backported fix, rejected (3/3) |
+| FLINK-41456 review follow-up: side output of a chain split on restore | stock and first fix: **881–1,443 never-produced values committed**, then the job fails (6/6); backport PR #30350: rejected (3/3); controls exact |
 | **[FLINK-39085](https://issues.apache.org/jira/browse/FLINK-39085)**, JobManager failover with a stuck task | **committed file written after FINISHED 11/11, corrupted 9/11** (local FS; S3 and HDFS unaffected); with the fix, exact 3/3 or a loud failure 3/3 |
 
-Each cell has at least 3 valid runs. The 238 archived run directories with a `summary.json` exclude trial runs and aborted launches, and include failed and stopped runs and the 4 runs voided by host sleep.
+Each cell has at least 3 valid runs. The 260 archived run directories with a `summary.json` exclude trial runs and aborted launches, and include failed and stopped runs, the 4 runs voided by host sleep and the 2 runs voided by a harness bug (step 10).
 
 ## Scope and limitations
 
 - Both bugs were reported by others. The new parts here are:
   - for FLINK-39085: showing that it corrupts committed output, the mechanism, the filesystem scope, and the fix;
-  - for FLINK-41456: a reproduction on a released version, and the backport check.
+  - for FLINK-41456: a reproduction on a released version, the backport checks, and the finding that the review's side-output case commits never-produced values on 2.3.1.
 - The FLINK-39085 hang is simulated in user code, as in the original report. Real-world causes include blocking I/O, native calls, and client libraries that swallow interrupts.
 - Everything runs on one Docker host, so network partitions and clock skew are not covered.
 - The fix has not yet been reviewed upstream.
@@ -210,14 +220,14 @@ oracle.py             independent verdict: restore correctness + exact output
 harness/              cluster orchestration, fault injection, evidence checks
   run_failover.py       ZooKeeper HA cluster, JobManager failover, hang/kill faults, local/S3/HDFS sinks
   run_fault.py          SIGKILL and checkpoint-protocol faults
-  run_41456.py          unaligned-restore rescale reproduction
+  run_41456.py          unaligned-restore rescale reproduction (--shape chain | side)
   gate.py               stops a sweep at the first failure
   stale_write_check.py  detects writes to committed files after FINISHED
   sleep_check.py        voids runs that overlapped host sleep
-  job/                  the Flink jobs (Java): RecoveryJob, ChainedExchangeJob
+  job/                  the Flink jobs (Java): RecoveryJob, ChainedExchangeJob, SideOutputChainJob
 patches/              fixes, unit tests, upstream drafts
   flink-39085/          the fix (2.3.1 + master), tests, explainer, PR draft
-  flink-41456/          backport of the pending upstream fix
+  flink-41456/          backports of the upstream fix (first commit; release-2.3 PR #30350)
 docs/                 step-by-step reports and the original specification
 evidence/             every run: logs, REST snapshots, listings, verdicts
 ```
@@ -232,4 +242,4 @@ python3 -B oracle.py evidence/demo-affected                          # exit 1 = 
 bash harness/run_rescale.sh evidence/demo 2.3.1 2 3 none ack          # rescale ± delayed ack, gated
 ```
 
-The step reports run from [`docs/step-1-review.md`](docs/step-1-review.md) to [`docs/step-9-flink-39085.md`](docs/step-9-flink-39085.md). The specification is [`docs/flink-checkpoint-recovery-spec.md`](docs/flink-checkpoint-recovery-spec.md).
+The step reports run from [`docs/step-1-review.md`](docs/step-1-review.md) to [`docs/step-10-flink-41456-backport.md`](docs/step-10-flink-41456-backport.md). The specification is [`docs/flink-checkpoint-recovery-spec.md`](docs/flink-checkpoint-recovery-spec.md).

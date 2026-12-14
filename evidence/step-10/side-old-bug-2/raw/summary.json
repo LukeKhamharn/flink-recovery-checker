@@ -1,0 +1,156 @@
+{
+  "version": "2.3.1",
+  "image": "flink:2.3.1-java17",
+  "scenario": "FLINK-41456 chained exchange",
+  "args": {
+    "version": "2.3.1",
+    "out": "evidence/step-10/side-old-bug-2",
+    "n": 60000,
+    "sp_before": 2,
+    "sp_after": 3,
+    "mp": 2,
+    "delay_us": 1000,
+    "interval": 1000,
+    "patch": "patches/flink-41456/flink-41456-backport-2.3.1.jar",
+    "shape": "side",
+    "side_delay_us": 1000
+  },
+  "patch_sha256": "f82f5f426c0077f4f27bd584451841e775432c273ac6ea9833ce393160a32e52",
+  "image_digest": "flink@sha256:e8682efa4e1a27bc5ede22867656d7837c364b08d52fc89962ce92892c7b181a",
+  "jar_sha256": "2d157e2caec9ac21135131a2a246d9d0ac3dfce5e066131a57f30a6501167598",
+  "P_vertices": [
+    [
+      "Source: source -> map -> sink: Writer -> sink: Committer",
+      2
+    ],
+    [
+      "side-map -> side-sink: Writer -> side-sink: Committer",
+      1
+    ]
+  ],
+  "selected": {
+    "id": 4,
+    "path": "file:/Users/lucas/flink-checkpoint-spike/evidence/step-10/side-old-bug-2/data/checkpoints/4b390e9262343f98839a07f146be84e9/chk-4",
+    "type": "UNALIGNED_CHECKPOINT",
+    "map_persisted_data": 510494,
+    "total_persisted_data": 523001
+  },
+  "C_submit_exit": 0,
+  "C_vertices": [
+    [
+      "Source: source -> map",
+      2
+    ],
+    [
+      "sink: Writer -> sink: Committer",
+      3
+    ],
+    [
+      "side-map -> side-sink: Writer -> side-sink: Committer",
+      1
+    ]
+  ],
+  "C_state": "FAILED",
+  "C_failure_causes": [
+    "java.io.IOException: Can't get next record for channel InputChannelInfo{gateIdx=0, inputChannelIdx=0}",
+    "java.io.IOException: Serializer consumed more bytes than the record had. This indicates broken serialization. If you are using custom serialization types (Value or Writable), check their serialization methods. If you are using a Kryo-serialized type, check the corresponding Kryo serializer.",
+    "java.lang.IndexOutOfBoundsException"
+  ],
+  "output": {
+    "unexpected_occurrences": 0,
+    "unexpected_values": [],
+    "finished_files": 14,
+    "uncommitted_files": 1,
+    "distinct": 54429,
+    "missing": 5571,
+    "missing_sample": [
+      26435,
+      26436,
+      26437,
+      26438,
+      26439,
+      26440,
+      26441,
+      26442,
+      26443,
+      26444,
+      26445,
+      26446,
+      26447,
+      26448,
+      26449,
+      26450,
+      26451,
+      26452,
+      26453,
+      26454
+    ],
+    "missing_ranges": [
+      [
+        26435,
+        29999
+      ],
+      [
+        57994,
+        59999
+      ]
+    ],
+    "duplicates": 0,
+    "unexpected": 0
+  },
+  "output_side": {
+    "unexpected_occurrences": 1412,
+    "unexpected_values": [
+      -9223372036854775808
+    ],
+    "finished_files": 6,
+    "uncommitted_files": 2,
+    "distinct": 2036,
+    "missing": 57965,
+    "missing_sample": [
+      52,
+      53,
+      54,
+      55,
+      56,
+      57,
+      58,
+      59,
+      60,
+      61,
+      62,
+      63,
+      64,
+      65,
+      66,
+      67,
+      68,
+      69,
+      70,
+      71
+    ],
+    "missing_ranges": [
+      [
+        52,
+        29999
+      ],
+      [
+        31983,
+        59999
+      ]
+    ],
+    "duplicates": 1,
+    "unexpected": 1
+  },
+  "verdict": "FAIL: restore accepted, then C FAILED (java.lang.IndexOutOfBoundsException); committed: UNEXPECTED_VALUES=1412",
+  "steps": [
+    "03:18:54 cluster 1 (PATCHED with flink-41456-backport-2.3.1.jar): spike-231-1797239930-jm-1 (REST :18081), spike-231-1797239930-tm-1",
+    "03:19:02 P canceled; selected checkpoint {'id': 4, 'path': 'file:/Users/lucas/flink-checkpoint-spike/evidence/step-10/side-old-bug-2/data/checkpoints/4b390e9262343f98839a07f146be84e9/chk-4', 'type': 'UNALIGNED_CHECKPOINT', 'map_persisted_data': 510494, 'total_persisted_data': 523001}",
+    "03:19:02 stopped spike-231-1797239930-jm-1, exit 143",
+    "03:19:03 stopped spike-231-1797239930-tm-1, exit 143",
+    "03:19:07 cluster 2 (PATCHED with flink-41456-backport-2.3.1.jar): spike-231-1797239930-jm-2 (REST :18082), spike-231-1797239930-tm-2",
+    "03:19:17 stopped spike-231-1797239930-jm-2, exit 143",
+    "03:19:18 stopped spike-231-1797239930-tm-2, exit 143",
+    "03:19:18 VERDICT FAIL: restore accepted, then C FAILED (java.lang.IndexOutOfBoundsException); committed: UNEXPECTED_VALUES=1412"
+  ]
+}

@@ -20,11 +20,19 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("version"); ap.add_argument("out", type=Path)
     ap.add_argument("--n", type=int, default=60000)
-    ap.add_argument("--sp-before", type=int, default=3); ap.add_argument("--sp-after", type=int, default=2)
+    ap.add_argument("--sp-before", type=int, default=None); ap.add_argument("--sp-after", type=int, default=None)
     ap.add_argument("--mp", type=int, default=2); ap.add_argument("--delay-us", type=int, default=1000)
     ap.add_argument("--interval", type=int, default=1000)
     ap.add_argument("--patch", type=Path, default=None, help="jar mounted first on /opt/flink/lib (class overlay)")
+    ap.add_argument("--shape", choices=["chain", "side"], default="chain",
+                    help="chain: ChainedExchangeJob (original report). side: SideOutputChainJob (review follow-up: "
+                         "side output of a chain split on restore; --sp-before/--sp-after are then the MAIN SINK parallelism)")
+    ap.add_argument("--side-delay-us", type=int, default=1000)
     a = ap.parse_args()
+    # defaults per shape: chain = source 3 -> 2 (chains away the rebalance); side = main sink 2 -> 3 (splits the chain)
+    dflt = (3, 2) if a.shape == "chain" else (2, 3)
+    if a.sp_before is None: a.sp_before = dflt[0]
+    if a.sp_after is None: a.sp_after = dflt[1]
     if a.out.exists(): sys.exit("fresh directory required")
     run = rc.Run(a.version, a.out); run.data.mkdir(parents=True); run.raw.mkdir()
     if a.patch:  # overlay: lib/ is scanned alphabetically, "00-" sorts before flink-dist
@@ -48,7 +56,9 @@ def main():
 
     def submit(jm, sp, savepoint=None):
         cmd = ["docker", "exec", jm, "/opt/flink/bin/flink", "run", "-d", *(["-s", savepoint] if savepoint else []),
-               "-c", "spike.ChainedExchangeJob", "/job/job.jar", str(a.n), str(run.data), str(sp), str(a.mp), str(a.delay_us), str(a.interval)]
+               *(["-c", "spike.ChainedExchangeJob", "/job/job.jar", str(a.n), str(run.data), str(sp), str(a.mp), str(a.delay_us), str(a.interval)]
+                 if a.shape == "chain" else
+                 ["-c", "spike.SideOutputChainJob", "/job/job.jar", str(a.n), str(run.data), str(sp), str(a.side_delay_us), str(a.interval)])]
         r = run.sh(*cmd, check=False)
         run.save(f"cli/submit-{jm}.txt", f"$ {' '.join(cmd)}\nexit={r.returncode}\n{r.stdout}\n{r.stderr}")
         m = re.search(r"JobID ([0-9a-f]{32})", r.stdout)
@@ -63,7 +73,8 @@ def main():
         if not job: raise RuntimeError("P submission failed")
         run.wait("P running", lambda: run.all_running(18081, job) == "RUNNING", timeout=120)
         g = run.rest(18081, "GET", f"/jobs/{job}", save_as="P-job-after-start")
-        map_id = next(v["id"] for v in g["vertices"] if v["name"].startswith("map"))
+        # chain shape: the map vertex holds in-flight data. side shape: the chain whose tail stores the side edge's output data
+        map_id = next(v["id"] for v in g["vertices"] if v["name"].startswith("map" if a.shape == "chain" else "Source"))
         s["P_vertices"] = [(v["name"], v["parallelism"]) for v in g["vertices"]]
 
         def with_inflight():
@@ -98,30 +109,50 @@ def main():
             run.wait("C terminal", lambda: run.state(18082, job_c) in ("FINISHED", "FAILED", "CANCELED"), timeout=600)
             s["C_state"] = run.state(18082, job_c)
             if s["C_state"] != "FINISHED":
-                run.rest(18082, "GET", f"/jobs/{job_c}/exceptions", save_as="C-exceptions")
+                ex = run.rest(18082, "GET", f"/jobs/{job_c}/exceptions", save_as="C-exceptions")
+                try:
+                    e0 = ex["exceptionHistory"]["entries"][0]
+                    causes = re.findall(r"Caused by: (.+)", e0.get("stacktrace", ""))
+                    s["C_failure_causes"] = causes or [e0.get("exceptionName")]
+                except Exception as e:
+                    s["C_failure_causes"] = [f"could not read exceptions: {e}"]
             time.sleep(2)
             run.listing(run.data / "sink", "sink-after-finish")
         run.stop_cluster(jm2, tm2)
 
         # Exactly-once check on committed output.
         vals = Counter()
-        finished = [p for p in (run.data / "sink").rglob("part-*")]
-        pending = [p for p in (run.data / "sink").rglob(".part-*")]
-        for p in finished:
-            vals.update(int(x) for x in p.read_text().split())
-        missing = [i for i in range(a.n) if vals[i] == 0]
-        dups = {k: c for k, c in vals.items() if c > 1}
-        bad = [k for k in vals if not 0 <= k < a.n]
-        s["output"] = {"finished_files": len(finished), "uncommitted_files": len(pending), "distinct": len(vals),
+        def check(d):
+            vals = Counter()
+            finished = [p for p in (run.data / d).rglob("part-*")]
+            pending = [p for p in (run.data / d).rglob(".part-*")]
+            for p in finished:
+                vals.update(int(x) for x in p.read_text().split())
+            missing = [i for i in range(a.n) if vals[i] == 0]
+            dups = {k: c for k, c in vals.items() if c > 1}
+            bad = [k for k in vals if not 0 <= k < a.n]
+            return missing, dups, bad, {"unexpected_occurrences": sum(vals[k] for k in bad), "unexpected_values": sorted(bad)[:10],"finished_files": len(finished), "uncommitted_files": len(pending), "distinct": len(vals),
                        "missing": len(missing), "missing_sample": missing[:20],
                        "missing_ranges": ranges(missing)[:20], "duplicates": len(dups), "unexpected": len(bad)}
+        missing, dups, bad, s["output"] = check("sink")
+        if a.shape == "side":
+            m2, d2, b2, s["output_side"] = check("sink-side")
+            if job_c: run.listing(run.data / "sink-side", "sink-side-after-finish")
+            missing, dups, bad = missing + m2, {**{("main", k): v for k, v in dups.items()}, **{("side", k): v for k, v in d2.items()}}, bad + b2
         pre = s["selected"]["map_persisted_data"] > 0 and "UNALIGNED" in str(s["selected"]["type"]).upper()
-        chained = any(n.startswith("Source") and "map" in n for n, _ in s.get("C_vertices", []))
-        if not pre: s["verdict"] = "INCONCLUSIVE: selected checkpoint has no in-flight data on the map vertex"
+        if a.shape == "chain":
+            chained = any(n.startswith("Source") and "map" in n for n, _ in s.get("C_vertices", []))
+        else:  # "chained" here means: the topology changed as intended (main sink split off the source->map chain)
+            chained = any(n.startswith("Source") and "map" in n and "sink" not in n for n, _ in s.get("C_vertices", []))
+        if not pre: s["verdict"] = f"INCONCLUSIVE: selected checkpoint has no in-flight data on the {'map' if a.shape == 'chain' else 'source chain'} vertex"
         elif not job_c: s["verdict"] = "REJECTED: Flink refused the restore (no silent loss)"
         elif not chained and s["C_state"] == "FINISHED" and not (missing or dups or bad):
             s["verdict"] = "PASS (control, no chaining): every record committed exactly once"
         elif not chained: s["verdict"] = f"INCONCLUSIVE: C did not chain source and map: {s.get('C_vertices')}"
+        elif s["C_state"] != "FINISHED" and a.shape == "side" and s.get("C_failure_causes"):
+            # The restore was accepted and the job broke afterwards: a fail, not a missing precondition.
+            s["verdict"] = (f"FAIL: restore accepted, then C {s['C_state']} ({s['C_failure_causes'][-1][:120]}); "
+                            f"committed: UNEXPECTED_VALUES={sum(o.get('unexpected_occurrences', 0) for o in (s['output'], s.get('output_side', {})))}")
         elif s["C_state"] != "FINISHED": s["verdict"] = f"INCONCLUSIVE: C ended {s['C_state']}"
         elif missing or dups or bad: s["verdict"] = f"FAIL: DATA_LOSS={len(missing)} DUPLICATES={len(dups)} UNEXPECTED={len(bad)} with C FINISHED and no error"
         else: s["verdict"] = "PASS: every record committed exactly once"

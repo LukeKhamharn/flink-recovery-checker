@@ -1,0 +1,136 @@
+{
+  "version": "2.3.1",
+  "image": "flink:2.3.1-java17",
+  "scenario": "FLINK-41456 chained exchange",
+  "args": {
+    "version": "2.3.1",
+    "out": "evidence/step-10/side-new-bug-2",
+    "n": 60000,
+    "sp_before": 2,
+    "sp_after": 3,
+    "mp": 2,
+    "delay_us": 1000,
+    "interval": 1000,
+    "patch": "patches/flink-41456/flink-41456-bp30350-2.3.1.jar",
+    "shape": "side",
+    "side_delay_us": 1000
+  },
+  "patch_sha256": "6e98df1aba3c0a237cd78aeb123f6dee1a58ac57419d2748961b7e3b61f88df8",
+  "image_digest": "flink@sha256:e8682efa4e1a27bc5ede22867656d7837c364b08d52fc89962ce92892c7b181a",
+  "jar_sha256": "2d157e2caec9ac21135131a2a246d9d0ac3dfce5e066131a57f30a6501167598",
+  "P_vertices": [
+    [
+      "Source: source -> map -> sink: Writer -> sink: Committer",
+      2
+    ],
+    [
+      "side-map -> side-sink: Writer -> side-sink: Committer",
+      1
+    ]
+  ],
+  "selected": {
+    "id": 3,
+    "path": "file:/Users/lucas/flink-checkpoint-spike/evidence/step-10/side-new-bug-2/data/checkpoints/83204ce3062b203c98232ca8c8072b9f/chk-3",
+    "type": "UNALIGNED_CHECKPOINT",
+    "map_persisted_data": 535316,
+    "total_persisted_data": 548369
+  },
+  "C_submit_exit": 1,
+  "C_rejected_cause": "java.lang.IllegalStateException: Cannot recover from unaligned checkpoint when topology changes, such that data exchanges with persisted data are no longer produced by the vertex that holds their state.",
+  "output": {
+    "unexpected_occurrences": 0,
+    "unexpected_values": [],
+    "finished_files": 6,
+    "uncommitted_files": 1,
+    "distinct": 27585,
+    "missing": 32415,
+    "missing_sample": [
+      13790,
+      13791,
+      13792,
+      13793,
+      13794,
+      13795,
+      13796,
+      13797,
+      13798,
+      13799,
+      13800,
+      13801,
+      13802,
+      13803,
+      13804,
+      13805,
+      13806,
+      13807,
+      13808,
+      13809
+    ],
+    "missing_ranges": [
+      [
+        13790,
+        29999
+      ],
+      [
+        43795,
+        59999
+      ]
+    ],
+    "duplicates": 0,
+    "unexpected": 0
+  },
+  "output_side": {
+    "unexpected_occurrences": 0,
+    "unexpected_values": [],
+    "finished_files": 2,
+    "uncommitted_files": 1,
+    "distinct": 1476,
+    "missing": 58524,
+    "missing_sample": [
+      967,
+      968,
+      969,
+      970,
+      971,
+      972,
+      973,
+      974,
+      975,
+      976,
+      977,
+      978,
+      979,
+      980,
+      981,
+      982,
+      983,
+      984,
+      985,
+      986
+    ],
+    "missing_ranges": [
+      [
+        967,
+        29999
+      ],
+      [
+        30509,
+        59999
+      ]
+    ],
+    "duplicates": 0,
+    "unexpected": 0
+  },
+  "verdict": "REJECTED: Flink refused the restore (no silent loss)",
+  "steps": [
+    "03:19:23 cluster 1 (PATCHED with flink-41456-bp30350-2.3.1.jar): spike-231-1797239958-jm-1 (REST :18081), spike-231-1797239958-tm-1",
+    "03:19:30 P canceled; selected checkpoint {'id': 3, 'path': 'file:/Users/lucas/flink-checkpoint-spike/evidence/step-10/side-new-bug-2/data/checkpoints/83204ce3062b203c98232ca8c8072b9f/chk-3', 'type': 'UNALIGNED_CHECKPOINT', 'map_persisted_data': 535316, 'total_persisted_data': 548369}",
+    "03:19:31 stopped spike-231-1797239958-jm-1, exit 143",
+    "03:19:31 stopped spike-231-1797239958-tm-1, exit 143",
+    "03:19:35 cluster 2 (PATCHED with flink-41456-bp30350-2.3.1.jar): spike-231-1797239958-jm-2 (REST :18082), spike-231-1797239958-tm-2",
+    "03:19:37 C restore REJECTED: java.lang.IllegalStateException: Cannot recover from unaligned checkpoint when topology changes, such that data exchanges with persisted data are no longer produced by the vertex that holds their state.",
+    "03:19:37 stopped spike-231-1797239958-jm-2, exit 143",
+    "03:19:38 stopped spike-231-1797239958-tm-2, exit 143",
+    "03:19:38 VERDICT REJECTED: Flink refused the restore (no silent loss)"
+  ]
+}

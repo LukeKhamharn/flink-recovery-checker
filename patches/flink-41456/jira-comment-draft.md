@@ -23,9 +23,13 @@ one task.
   `IllegalStateException`. The control still restored and committed 60,000 records exactly once in
   3 of 3 runs.
 
-So the issue affects the 2.3 release line as well, and the fix backports cleanly. Since the fix
-version field is empty, could 2.3.x (and 1.20.x, per the description) be considered for the
-backport?
+So the issue affects the 2.3 release line as well.
+
+Update after the review follow-up: I also tested the main-code change of the release-2.3 backport
+(#30350, which includes the side-output check) on 2.3.1, and posted the results on that PR. In short:
+the reviewer's side-output case is accepted on stock 2.3.1 and with the first commit alone, and
+commits never-produced values before the job fails; with #30350 it is rejected (3/3). The original
+shape is still rejected (3/3), and the controls are exact.
 
 Scripts, the backport diff and raw logs:
-https://github.com/LukeKhamharn/flink-recovery-checker (see `docs/step-8-flink-41456.md`)
+https://github.com/LukeKhamharn/flink-recovery-checker (see `docs/step-8-flink-41456.md` and `docs/step-10-flink-41456-backport.md`)

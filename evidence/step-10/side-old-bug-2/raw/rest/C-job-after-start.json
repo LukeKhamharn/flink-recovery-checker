@@ -1,0 +1,201 @@
+{
+  "request": "GET /jobs/00234fb01725b7347f074976477e452d",
+  "body": null,
+  "response": {
+    "jid": "00234fb01725b7347f074976477e452d",
+    "application-id": "00234fb01725b7347f074976477e452d",
+    "name": "side-output-chain",
+    "isStoppable": false,
+    "state": "RUNNING",
+    "job-type": "STREAMING",
+    "schedulerType": "Default",
+    "start-time": 1797239948904,
+    "end-time": -1,
+    "duration": 3330,
+    "maxParallelism": -1,
+    "now": 1797239952234,
+    "timestamps": {
+      "CANCELED": 0,
+      "CANCELLING": 0,
+      "FAILED": 0,
+      "SUSPENDED": 0,
+      "CREATED": 1797239949016,
+      "RUNNING": 1797239949095,
+      "FAILING": 0,
+      "RESTARTING": 0,
+      "FINISHED": 0,
+      "RECONCILING": 0,
+      "INITIALIZING": 1797239948904
+    },
+    "vertices": [
+      {
+        "id": "e5a72f353fc1e6bbf3bd96a41384998c",
+        "slotSharingGroupId": "924f7b025336fb9cb992ced3bfc6521d",
+        "name": "Source: source -> map",
+        "maxParallelism": 128,
+        "parallelism": 2,
+        "status": "RUNNING",
+        "start-time": 1797239949225,
+        "end-time": -1,
+        "duration": 3009,
+        "tasks": {
+          "SCHEDULED": 0,
+          "RUNNING": 2,
+          "INITIALIZING": 0,
+          "CREATED": 0,
+          "RECONCILING": 0,
+          "CANCELING": 0,
+          "FAILED": 0,
+          "CANCELED": 0,
+          "FINISHED": 0,
+          "DEPLOYING": 0
+        },
+        "metrics": {
+          "read-bytes": 0,
+          "read-bytes-complete": false,
+          "write-bytes": 0,
+          "write-bytes-complete": false,
+          "read-records": 0,
+          "read-records-complete": false,
+          "write-records": 0,
+          "write-records-complete": false,
+          "accumulated-backpressured-time": 0,
+          "accumulated-idle-time": 0,
+          "accumulated-busy-time": 0.0
+        }
+      },
+      {
+        "id": "2e588ce1c86a9d46e2e85186773ce4fd",
+        "slotSharingGroupId": "924f7b025336fb9cb992ced3bfc6521d",
+        "name": "sink: Writer -> sink: Committer",
+        "maxParallelism": 128,
+        "parallelism": 3,
+        "status": "RUNNING",
+        "start-time": 1797239949227,
+        "end-time": -1,
+        "duration": 3007,
+        "tasks": {
+          "SCHEDULED": 0,
+          "RUNNING": 3,
+          "INITIALIZING": 0,
+          "CREATED": 0,
+          "RECONCILING": 0,
+          "CANCELING": 0,
+          "FAILED": 0,
+          "CANCELED": 0,
+          "FINISHED": 0,
+          "DEPLOYING": 0
+        },
+        "metrics": {
+          "read-bytes": 0,
+          "read-bytes-complete": false,
+          "write-bytes": 0,
+          "write-bytes-complete": false,
+          "read-records": 0,
+          "read-records-complete": false,
+          "write-records": 0,
+          "write-records-complete": false,
+          "accumulated-backpressured-time": 0,
+          "accumulated-idle-time": 0,
+          "accumulated-busy-time": 0.0
+        }
+      },
+      {
+        "id": "4d8b85bd91b8e9aab2ee10e84ec35192",
+        "slotSharingGroupId": "924f7b025336fb9cb992ced3bfc6521d",
+        "name": "side-map -> side-sink: Writer -> side-sink: Committer",
+        "maxParallelism": 128,
+        "parallelism": 1,
+        "status": "RUNNING",
+        "start-time": 1797239949228,
+        "end-time": -1,
+        "duration": 3006,
+        "tasks": {
+          "SCHEDULED": 0,
+          "RUNNING": 1,
+          "INITIALIZING": 0,
+          "CREATED": 0,
+          "RECONCILING": 0,
+          "CANCELING": 0,
+          "FAILED": 0,
+          "CANCELED": 0,
+          "FINISHED": 0,
+          "DEPLOYING": 0
+        },
+        "metrics": {
+          "read-bytes": 0,
+          "read-bytes-complete": false,
+          "write-bytes": 0,
+          "write-bytes-complete": false,
+          "read-records": 0,
+          "read-records-complete": false,
+          "write-records": 0,
+          "write-records-complete": false,
+          "accumulated-backpressured-time": 0,
+          "accumulated-idle-time": 0,
+          "accumulated-busy-time": 0.0
+        }
+      }
+    ],
+    "status-counts": {
+      "SCHEDULED": 0,
+      "RUNNING": 3,
+      "INITIALIZING": 0,
+      "CREATED": 0,
+      "RECONCILING": 0,
+      "CANCELING": 0,
+      "FAILED": 0,
+      "CANCELED": 0,
+      "FINISHED": 0,
+      "DEPLOYING": 0
+    },
+    "plan": {
+      "jid": "00234fb01725b7347f074976477e452d",
+      "name": "side-output-chain",
+      "type": "STREAMING",
+      "nodes": [
+        {
+          "id": "2e588ce1c86a9d46e2e85186773ce4fd",
+          "operator": "",
+          "parallelism": 3,
+          "operator_strategy": "",
+          "description": "sink: Writer<br/>+- sink: Committer<br/>",
+          "optimizer_properties": {},
+          "inputs": [
+            {
+              "id": "e5a72f353fc1e6bbf3bd96a41384998c",
+              "num": 0,
+              "exchange": "pipelined_bounded",
+              "ship_strategy": "REBALANCE"
+            }
+          ]
+        },
+        {
+          "id": "4d8b85bd91b8e9aab2ee10e84ec35192",
+          "operator": "",
+          "parallelism": 1,
+          "operator_strategy": "",
+          "description": "side-map<br/>+- side-sink: Writer<br/>   +- side-sink: Committer<br/>",
+          "optimizer_properties": {},
+          "inputs": [
+            {
+              "id": "e5a72f353fc1e6bbf3bd96a41384998c",
+              "num": 0,
+              "exchange": "pipelined_bounded",
+              "ship_strategy": "REBALANCE"
+            }
+          ]
+        },
+        {
+          "id": "e5a72f353fc1e6bbf3bd96a41384998c",
+          "operator": "",
+          "parallelism": 2,
+          "operator_strategy": "",
+          "description": "Source: source<br/>+- map<br/>",
+          "optimizer_properties": {}
+        }
+      ]
+    },
+    "pending-operators": 0
+  }
+}

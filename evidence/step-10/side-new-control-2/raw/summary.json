@@ -1,0 +1,85 @@
+{
+  "version": "2.3.1",
+  "image": "flink:2.3.1-java17",
+  "scenario": "FLINK-41456 chained exchange",
+  "args": {
+    "version": "2.3.1",
+    "out": "evidence/step-10/side-new-control-2",
+    "n": 60000,
+    "sp_before": 2,
+    "sp_after": 2,
+    "mp": 2,
+    "delay_us": 1000,
+    "interval": 1000,
+    "patch": "patches/flink-41456/flink-41456-bp30350-2.3.1.jar",
+    "shape": "side",
+    "side_delay_us": 1000
+  },
+  "patch_sha256": "6e98df1aba3c0a237cd78aeb123f6dee1a58ac57419d2748961b7e3b61f88df8",
+  "image_digest": "flink@sha256:e8682efa4e1a27bc5ede22867656d7837c364b08d52fc89962ce92892c7b181a",
+  "jar_sha256": "2d157e2caec9ac21135131a2a246d9d0ac3dfce5e066131a57f30a6501167598",
+  "P_vertices": [
+    [
+      "Source: source -> map -> sink: Writer -> sink: Committer",
+      2
+    ],
+    [
+      "side-map -> side-sink: Writer -> side-sink: Committer",
+      1
+    ]
+  ],
+  "selected": {
+    "id": 3,
+    "path": "file:/Users/lucas/flink-checkpoint-spike/evidence/step-10/side-new-control-2/data/checkpoints/a68b9e76586051c4637f55ffb3fd0037/chk-3",
+    "type": "UNALIGNED_CHECKPOINT",
+    "map_persisted_data": 540713,
+    "total_persisted_data": 551036
+  },
+  "C_submit_exit": 0,
+  "C_vertices": [
+    [
+      "Source: source -> map -> sink: Writer -> sink: Committer",
+      2
+    ],
+    [
+      "side-map -> side-sink: Writer -> side-sink: Committer",
+      1
+    ]
+  ],
+  "C_state": "FINISHED",
+  "output": {
+    "unexpected_occurrences": 0,
+    "unexpected_values": [],
+    "finished_files": 46,
+    "uncommitted_files": 1,
+    "distinct": 60000,
+    "missing": 0,
+    "missing_sample": [],
+    "missing_ranges": [],
+    "duplicates": 0,
+    "unexpected": 0
+  },
+  "output_side": {
+    "unexpected_occurrences": 0,
+    "unexpected_values": [],
+    "finished_files": 87,
+    "uncommitted_files": 1,
+    "distinct": 60000,
+    "missing": 0,
+    "missing_sample": [],
+    "missing_ranges": [],
+    "duplicates": 0,
+    "unexpected": 0
+  },
+  "verdict": "PASS (control, no chaining): every record committed exactly once",
+  "steps": [
+    "03:19:43 cluster 1 (PATCHED with flink-41456-bp30350-2.3.1.jar): spike-231-1797239978-jm-1 (REST :18081), spike-231-1797239978-tm-1",
+    "03:19:50 P canceled; selected checkpoint {'id': 3, 'path': 'file:/Users/lucas/flink-checkpoint-spike/evidence/step-10/side-new-control-2/data/checkpoints/a68b9e76586051c4637f55ffb3fd0037/chk-3', 'type': 'UNALIGNED_CHECKPOINT', 'map_persisted_data': 540713, 'total_persisted_data': 551036}",
+    "03:19:51 stopped spike-231-1797239978-jm-1, exit 143",
+    "03:19:51 stopped spike-231-1797239978-tm-1, exit 143",
+    "03:19:55 cluster 2 (PATCHED with flink-41456-bp30350-2.3.1.jar): spike-231-1797239978-jm-2 (REST :18082), spike-231-1797239978-tm-2",
+    "03:21:24 stopped spike-231-1797239978-jm-2, exit 143",
+    "03:21:25 stopped spike-231-1797239978-tm-2, exit 143",
+    "03:21:25 VERDICT PASS (control, no chaining): every record committed exactly once"
+  ]
+}

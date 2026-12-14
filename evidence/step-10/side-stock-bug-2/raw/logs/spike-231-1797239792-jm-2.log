@@ -1,0 +1,588 @@
+2026-12-14T09:16:45.350718305Z Starting Job Manager
+2026-12-14T09:16:46.376981541Z Starting standalonesession as a console application on host c867a1e956ff.
+2026-12-14T09:16:46.657766208Z 2026-12-14 09:16:46,656 INFO  org.apache.flink.runtime.entrypoint.ClusterEntrypoint        [] - --------------------------------------------------------------------------------
+2026-12-14T09:16:46.657869833Z 2026-12-14 09:16:46,657 INFO  org.apache.flink.runtime.entrypoint.ClusterEntrypoint        [] -  Preconfiguration: 
+2026-12-14T09:16:46.658071958Z 2026-12-14 09:16:46,657 INFO  org.apache.flink.runtime.entrypoint.ClusterEntrypoint        [] - 
+2026-12-14T09:16:46.658078542Z 
+2026-12-14T09:16:46.658079292Z 
+2026-12-14T09:16:46.658079958Z RESOURCE_PARAMS extraction logs:
+2026-12-14T09:16:46.658081083Z jvm_params: -Xmx1073741824 -Xms1073741824 -XX:MaxMetaspaceSize=268435456
+2026-12-14T09:16:46.658082458Z dynamic_configs: -D jobmanager.memory.off-heap.size=134217728b -D jobmanager.memory.jvm-overhead.min=201326592b -D jobmanager.memory.jvm-metaspace.size=268435456b -D jobmanager.memory.heap.size=1073741824b -D jobmanager.memory.jvm-overhead.max=201326592b
+2026-12-14T09:16:46.658083208Z logs: INFO  [] - Using standard YAML parser to load flink configuration file from /opt/flink/conf/config.yaml.
+2026-12-14T09:16:46.658084417Z INFO  [] - Loading configuration property: blob.server.port, 6124
+2026-12-14T09:16:46.658085167Z INFO  [] - Loading configuration property: taskmanager.memory.process.size, 1728m
+2026-12-14T09:16:46.658085833Z INFO  [] - Loading configuration property: taskmanager.bind-host, 0.0.0.0
+2026-12-14T09:16:46.658086625Z INFO  [] - Loading configuration property: high-availability.type, NONE
+2026-12-14T09:16:46.658087292Z INFO  [] - Loading configuration property: jobmanager.execution.failover-strategy, region
+2026-12-14T09:16:46.658088083Z INFO  [] - Loading configuration property: jobmanager.rpc.address, spike-231-1797239792-jm-2
+2026-12-14T09:16:46.658088708Z INFO  [] - Loading configuration property: jobmanager.memory.process.size, 1600m
+2026-12-14T09:16:46.658089417Z INFO  [] - Loading configuration property: jobmanager.rpc.port, 6123
+2026-12-14T09:16:46.658090042Z INFO  [] - Loading configuration property: query.server.port, 6125
+2026-12-14T09:16:46.658090792Z INFO  [] - Loading configuration property: rest.bind-address, 0.0.0.0
+2026-12-14T09:16:46.658095083Z INFO  [] - Loading configuration property: jobmanager.bind-host, 0.0.0.0
+2026-12-14T09:16:46.658095833Z INFO  [] - Loading configuration property: parallelism.default, 2
+2026-12-14T09:16:46.658096500Z INFO  [] - Loading configuration property: taskmanager.numberOfTaskSlots, 4
+2026-12-14T09:16:46.658097250Z INFO  [] - Loading configuration property: rest.address, localhost
+2026-12-14T09:16:46.658100250Z INFO  [] - Loading configuration property: env.java.opts.all, --add-exports=java.rmi/sun.rmi.registry=ALL-UNNAMED --add-exports=jdk.compiler/com.sun.tools.javac.api=ALL-UNNAMED --add-exports=jdk.compiler/com.sun.tools.javac.file=ALL-UNNAMED --add-exports=jdk.compiler/com.sun.tools.javac.parser=ALL-UNNAMED --add-exports=jdk.compiler/com.sun.tools.javac.tree=ALL-UNNAMED --add-exports=jdk.compiler/com.sun.tools.javac.util=ALL-UNNAMED --add-exports=java.security.jgss/sun.security.krb5=ALL-UNNAMED --add-opens=java.base/java.lang=ALL-UNNAMED --add-opens=java.base/java.net=ALL-UNNAMED --add-opens=java.base/java.io=ALL-UNNAMED --add-opens=java.base/java.nio=ALL-UNNAMED --add-opens=java.base/sun.nio.ch=ALL-UNNAMED --add-opens=java.base/java.lang.reflect=ALL-UNNAMED --add-opens=java.base/java.text=ALL-UNNAMED --add-opens=java.base/java.time=ALL-UNNAMED --add-opens=java.base/java.util=ALL-UNNAMED --add-opens=java.base/java.util.concurrent=ALL-UNNAMED --add-opens=java.base/java.util.concurrent.atomic=ALL-UNNAMED --add-opens=java.base/java.util.concurrent.locks=ALL-UNNAMED
+2026-12-14T09:16:46.658109417Z INFO  [] - The derived from fraction jvm overhead memory (160.000mb (167772162 bytes)) is less than its min value 192.000mb (201326592 bytes), min value will be used instead
+2026-12-14T09:16:46.658110417Z INFO  [] - Final Master Memory configuration:
+2026-12-14T09:16:46.658111417Z INFO  [] -   Total Process Memory: 1.563gb (1677721600 bytes)
+2026-12-14T09:16:46.658112333Z INFO  [] -     Total Flink Memory: 1.125gb (1207959552 bytes)
+2026-12-14T09:16:46.658113083Z INFO  [] -       JVM Heap:         1024.000mb (1073741824 bytes)
+2026-12-14T09:16:46.658113833Z INFO  [] -       Off-heap:         128.000mb (134217728 bytes)
+2026-12-14T09:16:46.658114583Z INFO  [] -     JVM Metaspace:      256.000mb (268435456 bytes)
+2026-12-14T09:16:46.658115250Z INFO  [] -     JVM Overhead:       192.000mb (201326592 bytes)
+2026-12-14T09:16:46.658115833Z 
+2026-12-14T09:16:46.658217125Z 2026-12-14 09:16:46,658 INFO  org.apache.flink.runtime.entrypoint.ClusterEntrypoint        [] - --------------------------------------------------------------------------------
+2026-12-14T09:16:46.661487250Z 2026-12-14 09:16:46,661 INFO  org.apache.flink.runtime.entrypoint.ClusterEntrypoint        [] -  Starting StandaloneSessionClusterEntrypoint (Version: 2.3.1, Scala: 2.12, Rev:ae887b4, Date:2026-11-26T08:29:51+01:00)
+2026-12-14T09:16:46.661727583Z 2026-12-14 09:16:46,661 INFO  org.apache.flink.runtime.entrypoint.ClusterEntrypoint        [] -  OS current user: flink
+2026-12-14T09:16:46.661904333Z 2026-12-14 09:16:46,661 INFO  org.apache.flink.runtime.entrypoint.ClusterEntrypoint        [] -  Current Hadoop/Kerberos user: <no hadoop dependency found>
+2026-12-14T09:16:46.664070792Z 2026-12-14 09:16:46,663 INFO  org.apache.flink.runtime.entrypoint.ClusterEntrypoint        [] -  JVM: OpenJDK 64-Bit Server VM - Eclipse Adoptium - 17/17.0.21.1+2
+2026-12-14T09:16:46.664090000Z 2026-12-14 09:16:46,663 INFO  org.apache.flink.runtime.entrypoint.ClusterEntrypoint        [] -  Arch: aarch64
+2026-12-14T09:16:46.665242875Z 2026-12-14 09:16:46,665 INFO  org.apache.flink.runtime.entrypoint.ClusterEntrypoint        [] -  Maximum heap size: 1024 MiBytes
+2026-12-14T09:16:46.665269917Z 2026-12-14 09:16:46,665 INFO  org.apache.flink.runtime.entrypoint.ClusterEntrypoint        [] -  JAVA_HOME: /opt/java/openjdk
+2026-12-14T09:16:46.665478875Z 2026-12-14 09:16:46,665 INFO  org.apache.flink.runtime.entrypoint.ClusterEntrypoint        [] -  No Hadoop Dependency available
+2026-12-14T09:16:46.665483125Z 2026-12-14 09:16:46,665 INFO  org.apache.flink.runtime.entrypoint.ClusterEntrypoint        [] -  JVM Options:
+2026-12-14T09:16:46.665555375Z 2026-12-14 09:16:46,665 INFO  org.apache.flink.runtime.entrypoint.ClusterEntrypoint        [] -     -Xmx1073741824
+2026-12-14T09:16:46.666281792Z 2026-12-14 09:16:46,665 INFO  org.apache.flink.runtime.entrypoint.ClusterEntrypoint        [] -     -Xms1073741824
+2026-12-14T09:16:46.666292833Z 2026-12-14 09:16:46,665 INFO  org.apache.flink.runtime.entrypoint.ClusterEntrypoint        [] -     -XX:MaxMetaspaceSize=268435456
+2026-12-14T09:16:46.666293875Z 2026-12-14 09:16:46,665 INFO  org.apache.flink.runtime.entrypoint.ClusterEntrypoint        [] -     -XX:+IgnoreUnrecognizedVMOptions
+2026-12-14T09:16:46.666294667Z 2026-12-14 09:16:46,665 INFO  org.apache.flink.runtime.entrypoint.ClusterEntrypoint        [] -     --add-exports=java.rmi/sun.rmi.registry=ALL-UNNAMED
+2026-12-14T09:16:46.666295667Z 2026-12-14 09:16:46,665 INFO  org.apache.flink.runtime.entrypoint.ClusterEntrypoint        [] -     --add-exports=jdk.compiler/com.sun.tools.javac.api=ALL-UNNAMED
+2026-12-14T09:16:46.666296708Z 2026-12-14 09:16:46,665 INFO  org.apache.flink.runtime.entrypoint.ClusterEntrypoint        [] -     --add-exports=jdk.compiler/com.sun.tools.javac.file=ALL-UNNAMED
+2026-12-14T09:16:46.666297542Z 2026-12-14 09:16:46,665 INFO  org.apache.flink.runtime.entrypoint.ClusterEntrypoint        [] -     --add-exports=jdk.compiler/com.sun.tools.javac.parser=ALL-UNNAMED
+2026-12-14T09:16:46.666298250Z 2026-12-14 09:16:46,665 INFO  org.apache.flink.runtime.entrypoint.ClusterEntrypoint        [] -     --add-exports=jdk.compiler/com.sun.tools.javac.tree=ALL-UNNAMED
+2026-12-14T09:16:46.666307333Z 2026-12-14 09:16:46,666 INFO  org.apache.flink.runtime.entrypoint.ClusterEntrypoint        [] -     --add-exports=jdk.compiler/com.sun.tools.javac.util=ALL-UNNAMED
+2026-12-14T09:16:46.666308042Z 2026-12-14 09:16:46,666 INFO  org.apache.flink.runtime.entrypoint.ClusterEntrypoint        [] -     --add-exports=java.security.jgss/sun.security.krb5=ALL-UNNAMED
+2026-12-14T09:16:46.666415250Z 2026-12-14 09:16:46,666 INFO  org.apache.flink.runtime.entrypoint.ClusterEntrypoint        [] -     --add-opens=java.base/java.lang=ALL-UNNAMED
+2026-12-14T09:16:46.666417875Z 2026-12-14 09:16:46,666 INFO  org.apache.flink.runtime.entrypoint.ClusterEntrypoint        [] -     --add-opens=java.base/java.net=ALL-UNNAMED
+2026-12-14T09:16:46.666418583Z 2026-12-14 09:16:46,666 INFO  org.apache.flink.runtime.entrypoint.ClusterEntrypoint        [] -     --add-opens=java.base/java.io=ALL-UNNAMED
+2026-12-14T09:16:46.666486458Z 2026-12-14 09:16:46,666 INFO  org.apache.flink.runtime.entrypoint.ClusterEntrypoint        [] -     --add-opens=java.base/java.nio=ALL-UNNAMED
+2026-12-14T09:16:46.666488625Z 2026-12-14 09:16:46,666 INFO  org.apache.flink.runtime.entrypoint.ClusterEntrypoint        [] -     --add-opens=java.base/sun.nio.ch=ALL-UNNAMED
+2026-12-14T09:16:46.666561625Z 2026-12-14 09:16:46,666 INFO  org.apache.flink.runtime.entrypoint.ClusterEntrypoint        [] -     --add-opens=java.base/java.lang.reflect=ALL-UNNAMED
+2026-12-14T09:16:46.666563917Z 2026-12-14 09:16:46,666 INFO  org.apache.flink.runtime.entrypoint.ClusterEntrypoint        [] -     --add-opens=java.base/java.text=ALL-UNNAMED
+2026-12-14T09:16:46.666601500Z 2026-12-14 09:16:46,666 INFO  org.apache.flink.runtime.entrypoint.ClusterEntrypoint        [] -     --add-opens=java.base/java.time=ALL-UNNAMED
+2026-12-14T09:16:46.666726208Z 2026-12-14 09:16:46,666 INFO  org.apache.flink.runtime.entrypoint.ClusterEntrypoint        [] -     --add-opens=java.base/java.util=ALL-UNNAMED
+2026-12-14T09:16:46.666728917Z 2026-12-14 09:16:46,666 INFO  org.apache.flink.runtime.entrypoint.ClusterEntrypoint        [] -     --add-opens=java.base/java.util.concurrent=ALL-UNNAMED
+2026-12-14T09:16:46.666775708Z 2026-12-14 09:16:46,666 INFO  org.apache.flink.runtime.entrypoint.ClusterEntrypoint        [] -     --add-opens=java.base/java.util.concurrent.atomic=ALL-UNNAMED
+2026-12-14T09:16:46.666826792Z 2026-12-14 09:16:46,666 INFO  org.apache.flink.runtime.entrypoint.ClusterEntrypoint        [] -     --add-opens=java.base/java.util.concurrent.locks=ALL-UNNAMED
+2026-12-14T09:16:46.666985125Z 2026-12-14 09:16:46,666 INFO  org.apache.flink.runtime.entrypoint.ClusterEntrypoint        [] -     -Dlog.file=/opt/flink/log/flink--standalonesession-0-c867a1e956ff.log
+2026-12-14T09:16:46.666998958Z 2026-12-14 09:16:46,666 INFO  org.apache.flink.runtime.entrypoint.ClusterEntrypoint        [] -     -Dlog4j.configuration=file:/opt/flink/conf/log4j-console.properties
+2026-12-14T09:16:46.667002083Z 2026-12-14 09:16:46,666 INFO  org.apache.flink.runtime.entrypoint.ClusterEntrypoint        [] -     -Dlog4j.configurationFile=file:/opt/flink/conf/log4j-console.properties
+2026-12-14T09:16:46.667090875Z 2026-12-14 09:16:46,666 INFO  org.apache.flink.runtime.entrypoint.ClusterEntrypoint        [] -     -Dlogback.configurationFile=file:/opt/flink/conf/logback-console.xml
+2026-12-14T09:16:46.667093042Z 2026-12-14 09:16:46,667 INFO  org.apache.flink.runtime.entrypoint.ClusterEntrypoint        [] -  Program Arguments:
+2026-12-14T09:16:46.667745333Z 2026-12-14 09:16:46,667 INFO  org.apache.flink.runtime.entrypoint.ClusterEntrypoint        [] -     -D
+2026-12-14T09:16:46.667898750Z 2026-12-14 09:16:46,667 INFO  org.apache.flink.runtime.entrypoint.ClusterEntrypoint        [] -     jobmanager.memory.off-heap.size=134217728b
+2026-12-14T09:16:46.668120417Z 2026-12-14 09:16:46,667 INFO  org.apache.flink.runtime.entrypoint.ClusterEntrypoint        [] -     -D
+2026-12-14T09:16:46.668135375Z 2026-12-14 09:16:46,667 INFO  org.apache.flink.runtime.entrypoint.ClusterEntrypoint        [] -     jobmanager.memory.jvm-overhead.min=201326592b
+2026-12-14T09:16:46.668151292Z 2026-12-14 09:16:46,667 INFO  org.apache.flink.runtime.entrypoint.ClusterEntrypoint        [] -     -D
+2026-12-14T09:16:46.668157708Z 2026-12-14 09:16:46,668 INFO  org.apache.flink.runtime.entrypoint.ClusterEntrypoint        [] -     jobmanager.memory.jvm-metaspace.size=268435456b
+2026-12-14T09:16:46.668298125Z 2026-12-14 09:16:46,668 INFO  org.apache.flink.runtime.entrypoint.ClusterEntrypoint        [] -     -D
+2026-12-14T09:16:46.668302625Z 2026-12-14 09:16:46,668 INFO  org.apache.flink.runtime.entrypoint.ClusterEntrypoint        [] -     jobmanager.memory.heap.size=1073741824b
+2026-12-14T09:16:46.668378583Z 2026-12-14 09:16:46,668 INFO  org.apache.flink.runtime.entrypoint.ClusterEntrypoint        [] -     -D
+2026-12-14T09:16:46.668382125Z 2026-12-14 09:16:46,668 INFO  org.apache.flink.runtime.entrypoint.ClusterEntrypoint        [] -     jobmanager.memory.jvm-overhead.max=201326592b
+2026-12-14T09:16:46.668383500Z 2026-12-14 09:16:46,668 INFO  org.apache.flink.runtime.entrypoint.ClusterEntrypoint        [] -     --configDir
+2026-12-14T09:16:46.668938375Z 2026-12-14 09:16:46,668 INFO  org.apache.flink.runtime.entrypoint.ClusterEntrypoint        [] -     /opt/flink/conf
+2026-12-14T09:16:46.668944125Z 2026-12-14 09:16:46,668 INFO  org.apache.flink.runtime.entrypoint.ClusterEntrypoint        [] -  Classpath: /opt/flink/lib/flink-cep-2.3.1.jar:/opt/flink/lib/flink-connector-files-2.3.1.jar:/opt/flink/lib/flink-csv-2.3.1.jar:/opt/flink/lib/flink-json-2.3.1.jar:/opt/flink/lib/flink-scala_2.12-2.3.1.jar:/opt/flink/lib/flink-table-api-java-uber-2.3.1.jar:/opt/flink/lib/flink-table-planner-loader-2.3.1.jar:/opt/flink/lib/flink-table-runtime-2.3.1.jar:/opt/flink/lib/log4j-1.2-api-2.25.3.jar:/opt/flink/lib/log4j-api-2.25.3.jar:/opt/flink/lib/log4j-core-2.25.3.jar:/opt/flink/lib/log4j-layout-template-json-2.25.3.jar:/opt/flink/lib/log4j-slf4j-impl-2.25.3.jar:/opt/flink/lib/flink-dist-2.3.1.jar::::
+2026-12-14T09:16:46.668945542Z 2026-12-14 09:16:46,668 INFO  org.apache.flink.runtime.entrypoint.ClusterEntrypoint        [] - --------------------------------------------------------------------------------
+2026-12-14T09:16:46.669545833Z 2026-12-14 09:16:46,669 INFO  org.apache.flink.runtime.entrypoint.ClusterEntrypoint        [] - Registered UNIX signal handlers for [TERM, HUP, INT]
+2026-12-14T09:16:46.673841667Z 2026-12-14 09:16:46,673 INFO  org.apache.flink.configuration.GlobalConfiguration           [] - Using standard YAML parser to load flink configuration file from /opt/flink/conf/config.yaml.
+2026-12-14T09:16:46.692469250Z 2026-12-14 09:16:46,692 INFO  org.apache.flink.configuration.GlobalConfiguration           [] - Loading configuration property: blob.server.port, 6124
+2026-12-14T09:16:46.692504333Z 2026-12-14 09:16:46,692 INFO  org.apache.flink.configuration.GlobalConfiguration           [] - Loading configuration property: taskmanager.memory.process.size, 1728m
+2026-12-14T09:16:46.692640083Z 2026-12-14 09:16:46,692 INFO  org.apache.flink.configuration.GlobalConfiguration           [] - Loading configuration property: taskmanager.bind-host, 0.0.0.0
+2026-12-14T09:16:46.692674917Z 2026-12-14 09:16:46,692 INFO  org.apache.flink.configuration.GlobalConfiguration           [] - Loading configuration property: high-availability.type, NONE
+2026-12-14T09:16:46.692830042Z 2026-12-14 09:16:46,692 INFO  org.apache.flink.configuration.GlobalConfiguration           [] - Loading configuration property: jobmanager.execution.failover-strategy, region
+2026-12-14T09:16:46.692839583Z 2026-12-14 09:16:46,692 INFO  org.apache.flink.configuration.GlobalConfiguration           [] - Loading configuration property: jobmanager.rpc.address, spike-231-1797239792-jm-2
+2026-12-14T09:16:46.693225125Z 2026-12-14 09:16:46,692 INFO  org.apache.flink.configuration.GlobalConfiguration           [] - Loading configuration property: jobmanager.memory.process.size, 1600m
+2026-12-14T09:16:46.693229958Z 2026-12-14 09:16:46,693 INFO  org.apache.flink.configuration.GlobalConfiguration           [] - Loading configuration property: jobmanager.rpc.port, 6123
+2026-12-14T09:16:46.693234667Z 2026-12-14 09:16:46,693 INFO  org.apache.flink.configuration.GlobalConfiguration           [] - Loading configuration property: query.server.port, 6125
+2026-12-14T09:16:46.693235458Z 2026-12-14 09:16:46,693 INFO  org.apache.flink.configuration.GlobalConfiguration           [] - Loading configuration property: rest.bind-address, 0.0.0.0
+2026-12-14T09:16:46.693236167Z 2026-12-14 09:16:46,693 INFO  org.apache.flink.configuration.GlobalConfiguration           [] - Loading configuration property: jobmanager.bind-host, 0.0.0.0
+2026-12-14T09:16:46.693793583Z 2026-12-14 09:16:46,693 INFO  org.apache.flink.configuration.GlobalConfiguration           [] - Loading configuration property: parallelism.default, 2
+2026-12-14T09:16:46.693798708Z 2026-12-14 09:16:46,693 INFO  org.apache.flink.configuration.GlobalConfiguration           [] - Loading configuration property: taskmanager.numberOfTaskSlots, 4
+2026-12-14T09:16:46.693799625Z 2026-12-14 09:16:46,693 INFO  org.apache.flink.configuration.GlobalConfiguration           [] - Loading configuration property: rest.address, localhost
+2026-12-14T09:16:46.693801208Z 2026-12-14 09:16:46,693 INFO  org.apache.flink.configuration.GlobalConfiguration           [] - Loading configuration property: env.java.opts.all, --add-exports=java.rmi/sun.rmi.registry=ALL-UNNAMED --add-exports=jdk.compiler/com.sun.tools.javac.api=ALL-UNNAMED --add-exports=jdk.compiler/com.sun.tools.javac.file=ALL-UNNAMED --add-exports=jdk.compiler/com.sun.tools.javac.parser=ALL-UNNAMED --add-exports=jdk.compiler/com.sun.tools.javac.tree=ALL-UNNAMED --add-exports=jdk.compiler/com.sun.tools.javac.util=ALL-UNNAMED --add-exports=java.security.jgss/sun.security.krb5=ALL-UNNAMED --add-opens=java.base/java.lang=ALL-UNNAMED --add-opens=java.base/java.net=ALL-UNNAMED --add-opens=java.base/java.io=ALL-UNNAMED --add-opens=java.base/java.nio=ALL-UNNAMED --add-opens=java.base/sun.nio.ch=ALL-UNNAMED --add-opens=java.base/java.lang.reflect=ALL-UNNAMED --add-opens=java.base/java.text=ALL-UNNAMED --add-opens=java.base/java.time=ALL-UNNAMED --add-opens=java.base/java.util=ALL-UNNAMED --add-opens=java.base/java.util.concurrent=ALL-UNNAMED --add-opens=java.base/java.util.concurrent.atomic=ALL-UNNAMED --add-opens=java.base/java.util.concurrent.locks=ALL-UNNAMED
+2026-12-14T09:16:46.693802167Z 2026-12-14 09:16:46,693 INFO  org.apache.flink.configuration.GlobalConfiguration           [] - Loading dynamic configuration property: jobmanager.memory.off-heap.size, 134217728b
+2026-12-14T09:16:46.693803083Z 2026-12-14 09:16:46,693 INFO  org.apache.flink.configuration.GlobalConfiguration           [] - Loading dynamic configuration property: jobmanager.memory.jvm-overhead.min, 201326592b
+2026-12-14T09:16:46.693804000Z 2026-12-14 09:16:46,693 INFO  org.apache.flink.configuration.GlobalConfiguration           [] - Loading dynamic configuration property: jobmanager.memory.jvm-metaspace.size, 268435456b
+2026-12-14T09:16:46.693804667Z 2026-12-14 09:16:46,693 INFO  org.apache.flink.configuration.GlobalConfiguration           [] - Loading dynamic configuration property: jobmanager.memory.heap.size, 1073741824b
+2026-12-14T09:16:46.693805542Z 2026-12-14 09:16:46,693 INFO  org.apache.flink.configuration.GlobalConfiguration           [] - Loading dynamic configuration property: jobmanager.memory.jvm-overhead.max, 201326592b
+2026-12-14T09:16:46.708058833Z 2026-12-14 09:16:46,707 INFO  org.apache.flink.runtime.entrypoint.ClusterEntrypoint        [] - Starting StandaloneSessionClusterEntrypoint.
+2026-12-14T09:16:46.721500750Z 2026-12-14 09:16:46,721 INFO  org.apache.flink.runtime.entrypoint.ClusterEntrypoint        [] - Install default filesystem.
+2026-12-14T09:16:46.722755125Z 2026-12-14 09:16:46,722 INFO  org.apache.flink.core.fs.FileSystem                          [] - Hadoop is not in the classpath/dependencies. The extended set of supported File Systems via Hadoop is not available.
+2026-12-14T09:16:46.728475833Z 2026-12-14 09:16:46,728 INFO  org.apache.flink.core.plugin.DefaultPluginManager            [] - Plugin loader with ID not found, creating it: metrics-jmx
+2026-12-14T09:16:46.730534833Z 2026-12-14 09:16:46,730 INFO  org.apache.flink.core.plugin.DefaultPluginManager            [] - Plugin loader with ID not found, creating it: metrics-datadog
+2026-12-14T09:16:46.730685208Z 2026-12-14 09:16:46,730 INFO  org.apache.flink.core.plugin.DefaultPluginManager            [] - Plugin loader with ID not found, creating it: metrics-slf4j
+2026-12-14T09:16:46.730749542Z 2026-12-14 09:16:46,730 INFO  org.apache.flink.core.plugin.DefaultPluginManager            [] - Plugin loader with ID not found, creating it: metrics-influx
+2026-12-14T09:16:46.730884375Z 2026-12-14 09:16:46,730 INFO  org.apache.flink.core.plugin.DefaultPluginManager            [] - Plugin loader with ID not found, creating it: metrics-statsd
+2026-12-14T09:16:46.731061167Z 2026-12-14 09:16:46,730 INFO  org.apache.flink.core.plugin.DefaultPluginManager            [] - Plugin loader with ID not found, creating it: metrics-prometheus
+2026-12-14T09:16:46.731139750Z 2026-12-14 09:16:46,731 INFO  org.apache.flink.core.plugin.DefaultPluginManager            [] - Plugin loader with ID not found, creating it: external-resource-gpu
+2026-12-14T09:16:46.731251458Z 2026-12-14 09:16:46,731 INFO  org.apache.flink.core.plugin.DefaultPluginManager            [] - Plugin loader with ID not found, creating it: metrics-otel
+2026-12-14T09:16:46.731320208Z 2026-12-14 09:16:46,731 INFO  org.apache.flink.core.plugin.DefaultPluginManager            [] - Plugin loader with ID not found, creating it: metrics-graphite
+2026-12-14T09:16:46.736763500Z 2026-12-14 09:16:46,736 INFO  org.apache.flink.core.fs.FileSystem                          [] - Registering filesystem factory org.apache.flink.core.fs.local.LocalFileSystemFactory for scheme 'file' with priority 0 (highest registered priority: -2147483648)
+2026-12-14T09:16:46.739211833Z 2026-12-14 09:16:46,739 INFO  org.apache.flink.runtime.entrypoint.ClusterEntrypoint        [] - Install security context.
+2026-12-14T09:16:46.743962708Z 2026-12-14 09:16:46,743 INFO  org.apache.flink.runtime.security.modules.HadoopModuleFactory [] - Cannot create Hadoop Security Module because Hadoop cannot be found in the Classpath.
+2026-12-14T09:16:46.747092000Z 2026-12-14 09:16:46,746 INFO  org.apache.flink.runtime.security.modules.JaasModule         [] - Jaas file will be created as /tmp/jaas-13284230239429762016.conf.
+2026-12-14T09:16:46.749917167Z 2026-12-14 09:16:46,749 INFO  org.apache.flink.runtime.security.contexts.HadoopSecurityContextFactory [] - Cannot install HadoopSecurityContext because Hadoop cannot be found in the Classpath.
+2026-12-14T09:16:46.750668458Z 2026-12-14 09:16:46,750 INFO  org.apache.flink.runtime.entrypoint.ClusterEntrypoint        [] - Initializing cluster services.
+2026-12-14T09:16:46.754956667Z 2026-12-14 09:16:46,754 INFO  org.apache.flink.runtime.entrypoint.ClusterEntrypoint        [] - Using working directory: WorkingDirectory(/tmp/jm_1a0b749c545637b565b29664a1d4cc89).
+2026-12-14T09:16:46.913795667Z 2026-12-14 09:16:46,913 INFO  org.apache.flink.runtime.rpc.pekko.PekkoRpcServiceUtils      [] - Trying to start actor system, external address spike-231-1797239792-jm-2:6123, bind address 0.0.0.0:6123.
+2026-12-14T09:16:47.168435417Z 2026-12-14 09:16:47,168 INFO  org.apache.pekko.event.slf4j.Slf4jLogger                     [] - Slf4jLogger started
+2026-12-14T09:16:47.185787500Z 2026-12-14 09:16:47,184 INFO  org.apache.pekko.remote.RemoteActorRefProvider               [] - Pekko Cluster not in use - enabling unsafe features anyway because `pekko.remote.use-unsafe-remote-features-outside-cluster` has been enabled.
+2026-12-14T09:16:47.186011458Z 2026-12-14 09:16:47,185 INFO  org.apache.pekko.remote.Remoting                             [] - Starting remoting
+2026-12-14T09:16:47.295393125Z 2026-12-14 09:16:47,295 INFO  org.apache.pekko.remote.Remoting                             [] - Remoting started; listening on addresses :[pekko.tcp://flink@spike-231-1797239792-jm-2:6123]
+2026-12-14T09:16:47.342565834Z 2026-12-14 09:16:47,342 INFO  org.apache.flink.runtime.rpc.pekko.PekkoRpcServiceUtils      [] - Actor system started at pekko.tcp://flink@spike-231-1797239792-jm-2:6123
+2026-12-14T09:16:47.349311792Z 2026-12-14 09:16:47,349 INFO  org.apache.flink.runtime.security.token.DefaultDelegationTokenManager [] - Loading delegation token providers
+2026-12-14T09:16:47.350828167Z 2026-12-14 09:16:47,350 INFO  org.apache.flink.runtime.security.token.hadoop.HadoopFSDelegationTokenProvider [] - Hadoop FS is not available (not packaged with this application): NoClassDefFoundError : "org/apache/hadoop/conf/Configuration".
+2026-12-14T09:16:47.350834375Z 2026-12-14 09:16:47,350 INFO  org.apache.flink.runtime.security.token.DefaultDelegationTokenManager [] - Delegation token provider hadoopfs loaded and initialized
+2026-12-14T09:16:47.351629542Z 2026-12-14 09:16:47,351 INFO  org.apache.flink.runtime.security.token.DefaultDelegationTokenManager [] - Delegation token provider hbase loaded and initialized
+2026-12-14T09:16:47.351639542Z 2026-12-14 09:16:47,351 INFO  org.apache.flink.core.plugin.DefaultPluginManager            [] - Plugin loader with ID found, reusing it: metrics-jmx
+2026-12-14T09:16:47.351715750Z 2026-12-14 09:16:47,351 INFO  org.apache.flink.core.plugin.DefaultPluginManager            [] - Plugin loader with ID found, reusing it: metrics-datadog
+2026-12-14T09:16:47.351883834Z 2026-12-14 09:16:47,351 INFO  org.apache.flink.core.plugin.DefaultPluginManager            [] - Plugin loader with ID found, reusing it: metrics-slf4j
+2026-12-14T09:16:47.352006667Z 2026-12-14 09:16:47,351 INFO  org.apache.flink.core.plugin.DefaultPluginManager            [] - Plugin loader with ID found, reusing it: metrics-influx
+2026-12-14T09:16:47.352012500Z 2026-12-14 09:16:47,351 INFO  org.apache.flink.core.plugin.DefaultPluginManager            [] - Plugin loader with ID found, reusing it: metrics-statsd
+2026-12-14T09:16:47.352094834Z 2026-12-14 09:16:47,352 INFO  org.apache.flink.core.plugin.DefaultPluginManager            [] - Plugin loader with ID found, reusing it: metrics-prometheus
+2026-12-14T09:16:47.352097125Z 2026-12-14 09:16:47,352 INFO  org.apache.flink.core.plugin.DefaultPluginManager            [] - Plugin loader with ID found, reusing it: external-resource-gpu
+2026-12-14T09:16:47.352226125Z 2026-12-14 09:16:47,352 INFO  org.apache.flink.core.plugin.DefaultPluginManager            [] - Plugin loader with ID found, reusing it: metrics-otel
+2026-12-14T09:16:47.352231000Z 2026-12-14 09:16:47,352 INFO  org.apache.flink.core.plugin.DefaultPluginManager            [] - Plugin loader with ID found, reusing it: metrics-graphite
+2026-12-14T09:16:47.352563334Z 2026-12-14 09:16:47,352 INFO  org.apache.flink.runtime.security.token.DefaultDelegationTokenManager [] - Delegation token providers loaded successfully
+2026-12-14T09:16:47.353009167Z 2026-12-14 09:16:47,352 INFO  org.apache.flink.runtime.security.token.DelegationTokenReceiverRepository [] - Loading delegation token receivers
+2026-12-14T09:16:47.353923292Z 2026-12-14 09:16:47,353 INFO  org.apache.flink.runtime.security.token.DelegationTokenReceiverRepository [] - Delegation token receiver hadoopfs loaded and initialized
+2026-12-14T09:16:47.354286209Z 2026-12-14 09:16:47,354 INFO  org.apache.flink.runtime.security.token.DelegationTokenReceiverRepository [] - Delegation token receiver hbase loaded and initialized
+2026-12-14T09:16:47.354300084Z 2026-12-14 09:16:47,354 INFO  org.apache.flink.core.plugin.DefaultPluginManager            [] - Plugin loader with ID found, reusing it: metrics-jmx
+2026-12-14T09:16:47.354348417Z 2026-12-14 09:16:47,354 INFO  org.apache.flink.core.plugin.DefaultPluginManager            [] - Plugin loader with ID found, reusing it: metrics-datadog
+2026-12-14T09:16:47.354427042Z 2026-12-14 09:16:47,354 INFO  org.apache.flink.core.plugin.DefaultPluginManager            [] - Plugin loader with ID found, reusing it: metrics-slf4j
+2026-12-14T09:16:47.354481000Z 2026-12-14 09:16:47,354 INFO  org.apache.flink.core.plugin.DefaultPluginManager            [] - Plugin loader with ID found, reusing it: metrics-influx
+2026-12-14T09:16:47.354747125Z 2026-12-14 09:16:47,354 INFO  org.apache.flink.core.plugin.DefaultPluginManager            [] - Plugin loader with ID found, reusing it: metrics-statsd
+2026-12-14T09:16:47.354948875Z 2026-12-14 09:16:47,354 INFO  org.apache.flink.core.plugin.DefaultPluginManager            [] - Plugin loader with ID found, reusing it: metrics-prometheus
+2026-12-14T09:16:47.354956750Z 2026-12-14 09:16:47,354 INFO  org.apache.flink.core.plugin.DefaultPluginManager            [] - Plugin loader with ID found, reusing it: external-resource-gpu
+2026-12-14T09:16:47.355070625Z 2026-12-14 09:16:47,354 INFO  org.apache.flink.core.plugin.DefaultPluginManager            [] - Plugin loader with ID found, reusing it: metrics-otel
+2026-12-14T09:16:47.355229250Z 2026-12-14 09:16:47,355 INFO  org.apache.flink.core.plugin.DefaultPluginManager            [] - Plugin loader with ID found, reusing it: metrics-graphite
+2026-12-14T09:16:47.355555042Z 2026-12-14 09:16:47,355 INFO  org.apache.flink.runtime.security.token.DelegationTokenReceiverRepository [] - Delegation token receivers loaded successfully
+2026-12-14T09:16:47.355605625Z 2026-12-14 09:16:47,355 INFO  org.apache.flink.runtime.security.token.DefaultDelegationTokenManager [] - Checking provider and receiver instances consistency
+2026-12-14T09:16:47.355672417Z 2026-12-14 09:16:47,355 INFO  org.apache.flink.runtime.security.token.DefaultDelegationTokenManager [] - Provider and receiver instances are consistent
+2026-12-14T09:16:47.355787084Z 2026-12-14 09:16:47,355 INFO  org.apache.flink.runtime.security.token.DefaultDelegationTokenManager [] - Obtaining delegation tokens
+2026-12-14T09:16:47.357143125Z 2026-12-14 09:16:47,356 INFO  org.apache.flink.runtime.security.token.DefaultDelegationTokenManager [] - Delegation tokens obtained successfully
+2026-12-14T09:16:47.357149667Z 2026-12-14 09:16:47,357 WARN  org.apache.flink.runtime.security.token.DefaultDelegationTokenManager [] - No tokens obtained so skipping notifications
+2026-12-14T09:16:47.365452375Z 2026-12-14 09:16:47,365 INFO  org.apache.flink.runtime.blob.BlobServer                     [] - Created BLOB server storage directory /tmp/jm_1a0b749c545637b565b29664a1d4cc89/blobStorage
+2026-12-14T09:16:47.367102292Z 2026-12-14 09:16:47,366 INFO  org.apache.flink.runtime.blob.BlobServer                     [] - Started BLOB server at 0.0.0.0:6124 - max concurrent requests: 50 - max backlog: 1000
+2026-12-14T09:16:47.376979667Z 2026-12-14 09:16:47,376 INFO  org.apache.flink.runtime.metrics.MetricRegistryImpl          [] - No metrics reporter configured, no metrics will be exposed/reported.
+2026-12-14T09:16:47.377157084Z 2026-12-14 09:16:47,376 INFO  org.apache.flink.runtime.metrics.MetricRegistryImpl          [] - No trace reporter configured, no traces will be exposed/reported.
+2026-12-14T09:16:47.377163292Z 2026-12-14 09:16:47,377 INFO  org.apache.flink.runtime.metrics.MetricRegistryImpl          [] - No event reporter configured, no events will be exposed/reported.
+2026-12-14T09:16:47.379343917Z 2026-12-14 09:16:47,379 INFO  org.apache.flink.runtime.rpc.pekko.PekkoRpcServiceUtils      [] - Trying to start actor system, external address spike-231-1797239792-jm-2:0, bind address 0.0.0.0:0.
+2026-12-14T09:16:47.389612417Z 2026-12-14 09:16:47,389 INFO  org.apache.pekko.event.slf4j.Slf4jLogger                     [] - Slf4jLogger started
+2026-12-14T09:16:47.391576542Z 2026-12-14 09:16:47,391 INFO  org.apache.pekko.remote.RemoteActorRefProvider               [] - Pekko Cluster not in use - enabling unsafe features anyway because `pekko.remote.use-unsafe-remote-features-outside-cluster` has been enabled.
+2026-12-14T09:16:47.391706834Z 2026-12-14 09:16:47,391 INFO  org.apache.pekko.remote.Remoting                             [] - Starting remoting
+2026-12-14T09:16:47.396905375Z 2026-12-14 09:16:47,396 INFO  org.apache.pekko.remote.Remoting                             [] - Remoting started; listening on addresses :[pekko.tcp://flink-metrics@spike-231-1797239792-jm-2:40171]
+2026-12-14T09:16:47.401447584Z 2026-12-14 09:16:47,401 INFO  org.apache.flink.runtime.rpc.pekko.PekkoRpcServiceUtils      [] - Actor system started at pekko.tcp://flink-metrics@spike-231-1797239792-jm-2:40171
+2026-12-14T09:16:47.409473209Z 2026-12-14 09:16:47,409 INFO  org.apache.flink.runtime.rpc.pekko.PekkoRpcService           [] - Starting RPC endpoint for org.apache.flink.runtime.metrics.dump.MetricQueryService at pekko://flink-metrics/user/rpc/MetricQueryService .
+2026-12-14T09:16:47.445863584Z 2026-12-14 09:16:47,445 INFO  org.apache.flink.runtime.dispatcher.FileArchivedApplicationStore [] - Initializing FileArchivedApplicationStore: Storage directory /tmp/archivedApplicationStore-ce076a31-2709-4850-9cb0-17ff360a32bd, expiration time 3600000, maximum cache size 52428800 bytes.
+2026-12-14T09:16:47.471412542Z 2026-12-14 09:16:47,471 INFO  org.apache.flink.runtime.dispatcher.DispatcherRestEndpoint   [] - Upload directory /tmp/flink-web-c26b0964-330d-43a6-b68a-3116807f228d/flink-web-upload does not exist. 
+2026-12-14T09:16:47.472151209Z 2026-12-14 09:16:47,472 INFO  org.apache.flink.runtime.dispatcher.DispatcherRestEndpoint   [] - Created directory /tmp/flink-web-c26b0964-330d-43a6-b68a-3116807f228d/flink-web-upload for file uploads.
+2026-12-14T09:16:47.473360125Z 2026-12-14 09:16:47,473 INFO  org.apache.flink.runtime.dispatcher.DispatcherRestEndpoint   [] - Starting rest endpoint.
+2026-12-14T09:16:47.607698084Z 2026-12-14 09:16:47,607 INFO  org.apache.flink.runtime.webmonitor.WebMonitorUtils          [] - Determined location of main cluster component log file: /opt/flink/log/flink--standalonesession-0-c867a1e956ff.log
+2026-12-14T09:16:47.607716000Z 2026-12-14 09:16:47,607 INFO  org.apache.flink.runtime.webmonitor.WebMonitorUtils          [] - Determined location of main cluster component stdout file: /opt/flink/log/flink--standalonesession-0-c867a1e956ff.out
+2026-12-14T09:16:47.662373167Z 2026-12-14 09:16:47,662 INFO  org.apache.flink.runtime.dispatcher.DispatcherRestEndpoint   [] - Rest endpoint listening at localhost:8081
+2026-12-14T09:16:47.663500417Z 2026-12-14 09:16:47,663 INFO  org.apache.flink.runtime.dispatcher.DispatcherRestEndpoint   [] - http://localhost:8081 was granted leadership with leaderSessionID=00000000-0000-0000-0000-000000000000
+2026-12-14T09:16:47.664007709Z 2026-12-14 09:16:47,663 INFO  org.apache.flink.runtime.dispatcher.DispatcherRestEndpoint   [] - Web frontend listening at http://localhost:8081.
+2026-12-14T09:16:47.671819917Z 2026-12-14 09:16:47,671 INFO  org.apache.flink.runtime.dispatcher.runner.DefaultDispatcherRunner [] - DefaultDispatcherRunner was granted leadership with leader id 00000000-0000-0000-0000-000000000000. Creating new DispatcherLeaderProcess.
+2026-12-14T09:16:47.674299250Z 2026-12-14 09:16:47,674 INFO  org.apache.flink.runtime.dispatcher.runner.SessionDispatcherLeaderProcess [] - Start SessionDispatcherLeaderProcess.
+2026-12-14T09:16:47.676163417Z 2026-12-14 09:16:47,675 INFO  org.apache.flink.runtime.resourcemanager.ResourceManagerServiceImpl [] - Starting resource manager service.
+2026-12-14T09:16:47.676393125Z 2026-12-14 09:16:47,676 INFO  org.apache.flink.runtime.resourcemanager.ResourceManagerServiceImpl [] - Resource manager service is granted leadership with session id 00000000-0000-0000-0000-000000000000.
+2026-12-14T09:16:47.679463125Z 2026-12-14 09:16:47,679 INFO  org.apache.flink.runtime.dispatcher.runner.SessionDispatcherLeaderProcess [] - Recover all persisted job graphs that are not finished, yet.
+2026-12-14T09:16:47.679523709Z 2026-12-14 09:16:47,679 INFO  org.apache.flink.runtime.dispatcher.runner.SessionDispatcherLeaderProcess [] - Successfully recovered 0 persisted job graphs.
+2026-12-14T09:16:47.680300709Z 2026-12-14 09:16:47,680 INFO  org.apache.flink.runtime.dispatcher.runner.SessionDispatcherLeaderProcess [] - Recover all persisted applications that are not finished, yet.
+2026-12-14T09:16:47.680473792Z 2026-12-14 09:16:47,680 INFO  org.apache.flink.runtime.dispatcher.runner.SessionDispatcherLeaderProcess [] - Successfully recovered 0 persisted applications.
+2026-12-14T09:16:47.687362917Z 2026-12-14 09:16:47,687 INFO  org.apache.flink.runtime.rpc.pekko.PekkoRpcService           [] - Starting RPC endpoint for org.apache.flink.runtime.resourcemanager.StandaloneResourceManager at pekko://flink/user/rpc/resourcemanager_0 .
+2026-12-14T09:16:47.687695750Z 2026-12-14 09:16:47,687 INFO  org.apache.flink.runtime.rpc.pekko.PekkoRpcService           [] - Starting RPC endpoint for org.apache.flink.runtime.dispatcher.StandaloneDispatcher at pekko://flink/user/rpc/dispatcher_1 .
+2026-12-14T09:16:47.694437834Z 2026-12-14 09:16:47,694 INFO  org.apache.flink.runtime.resourcemanager.StandaloneResourceManager [] - Starting the resource manager.
+2026-12-14T09:16:47.696813209Z 2026-12-14 09:16:47,696 INFO  org.apache.flink.runtime.resourcemanager.slotmanager.FineGrainedSlotManager [] - Starting the slot manager.
+2026-12-14T09:16:47.698530459Z 2026-12-14 09:16:47,698 INFO  org.apache.flink.runtime.security.token.DefaultDelegationTokenManager [] - Starting tokens update task
+2026-12-14T09:16:47.698542875Z 2026-12-14 09:16:47,698 WARN  org.apache.flink.runtime.security.token.DefaultDelegationTokenManager [] - No tokens obtained so skipping notifications
+2026-12-14T09:16:47.698544500Z 2026-12-14 09:16:47,698 WARN  org.apache.flink.runtime.security.token.DefaultDelegationTokenManager [] - Tokens update task not started because either no tokens obtained or none of the tokens specified its renewal date
+2026-12-14T09:16:48.314919376Z 2026-12-14 09:16:48,314 INFO  org.apache.flink.runtime.resourcemanager.StandaloneResourceManager [] - Registering TaskManager with ResourceID 172.20.0.3:38231-18be9f (pekko.tcp://flink@172.20.0.3:38231/user/rpc/taskmanager_0) at ResourceManager
+2026-12-14T09:16:48.330198501Z 2026-12-14 09:16:48,329 INFO  org.apache.flink.runtime.resourcemanager.slotmanager.FineGrainedSlotManager [] - Registering task executor 172.20.0.3:38231-18be9f under 252f3fb884a54e5e6812c062ef25fb39 at the slot manager.
+2026-12-14T09:16:50.441798293Z 2026-12-14 09:16:50,441 INFO  org.apache.flink.runtime.dispatcher.StandaloneDispatcher     [] - Received application submission 'SingleJobApplication(side-output-chain)' (776c07364acefa2b2a9ce1e81d0dcba4).
+2026-12-14T09:16:50.446464877Z 2026-12-14 09:16:50,446 INFO  org.apache.flink.runtime.dispatcher.StandaloneDispatcher     [] - Submitting application 'SingleJobApplication(side-output-chain)' (776c07364acefa2b2a9ce1e81d0dcba4).
+2026-12-14T09:16:50.446641835Z 2026-12-14 09:16:50,446 INFO  org.apache.flink.runtime.application.AbstractApplication     [] - Application SingleJobApplication(side-output-chain) (776c07364acefa2b2a9ce1e81d0dcba4) switched from state CREATED to RUNNING.
+2026-12-14T09:16:50.447106210Z 2026-12-14 09:16:50,446 INFO  org.apache.flink.runtime.dispatcher.StandaloneDispatcher     [] - Received job submission 'side-output-chain' (776c07364acefa2b2a9ce1e81d0dcba4).
+2026-12-14T09:16:50.447652252Z 2026-12-14 09:16:50,447 INFO  org.apache.flink.runtime.dispatcher.StandaloneDispatcher     [] - Submitting job 'side-output-chain' (776c07364acefa2b2a9ce1e81d0dcba4) with associated application (776c07364acefa2b2a9ce1e81d0dcba4).
+2026-12-14T09:16:50.498056252Z 2026-12-14 09:16:50,497 INFO  org.apache.flink.runtime.jobmaster.JobMasterServiceLeadershipRunner [] - JobMasterServiceLeadershipRunner for job 776c07364acefa2b2a9ce1e81d0dcba4 was granted leadership with leader id 00000000-0000-0000-0000-000000000000. Creating new JobMasterServiceProcess.
+2026-12-14T09:16:50.504600627Z 2026-12-14 09:16:50,504 INFO  org.apache.flink.runtime.rpc.pekko.PekkoRpcService           [] - Starting RPC endpoint for org.apache.flink.runtime.jobmaster.JobMaster at pekko://flink/user/rpc/jobmanager_2 .
+2026-12-14T09:16:50.508785293Z 2026-12-14 09:16:50,508 INFO  org.apache.flink.runtime.jobmaster.JobMaster                 [] - Initializing job 'side-output-chain' (776c07364acefa2b2a9ce1e81d0dcba4).
+2026-12-14T09:16:50.554913293Z 2026-12-14 09:16:50,554 INFO  org.apache.flink.runtime.jobmaster.JobMaster                 [] - Using restart back off time strategy NoRestartBackoffTimeStrategy for side-output-chain (776c07364acefa2b2a9ce1e81d0dcba4).
+2026-12-14T09:16:50.582189210Z 2026-12-14 09:16:50,581 INFO  org.apache.flink.runtime.executiongraph.ExecutionGraph       [] - Created execution graph c88849b68c86600d520233d1d7ef71a9 for job 776c07364acefa2b2a9ce1e81d0dcba4.
+2026-12-14T09:16:50.589798668Z 2026-12-14 09:16:50,589 INFO  org.apache.flink.runtime.jobmaster.JobMaster                 [] - Running initialization on master for job side-output-chain (776c07364acefa2b2a9ce1e81d0dcba4).
+2026-12-14T09:16:50.590103502Z 2026-12-14 09:16:50,589 INFO  org.apache.flink.runtime.jobmaster.JobMaster                 [] - Successfully ran initialization on master in 0 ms.
+2026-12-14T09:16:50.609687210Z 2026-12-14 09:16:50,609 INFO  org.apache.flink.runtime.scheduler.adapter.DefaultExecutionTopology [] - Built 1 new pipelined regions in 0 ms, total 1 pipelined regions currently.
+2026-12-14T09:16:50.613517127Z 2026-12-14 09:16:50,613 INFO  org.apache.flink.runtime.jobmaster.JobMaster                 [] - State backend is set to heap memory org.apache.flink.runtime.state.hashmap.HashMapStateBackend@993b76c
+2026-12-14T09:16:50.613534043Z 2026-12-14 09:16:50,613 INFO  org.apache.flink.runtime.state.StateBackendLoader            [] - State backend loader loads the state backend as HashMapStateBackend
+2026-12-14T09:16:50.615413043Z 2026-12-14 09:16:50,615 INFO  org.apache.flink.runtime.jobmaster.JobMaster                 [] - Checkpoint storage is set to 'filesystem': (checkpoints "file:/Users/lucas/flink-checkpoint-spike/evidence/step-10/side-stock-bug-2/data/checkpoints")
+2026-12-14T09:16:50.625003585Z 2026-12-14 09:16:50,624 INFO  org.apache.flink.runtime.checkpoint.CheckpointCoordinator    [] - No checkpoint found during restore.
+2026-12-14T09:16:50.625613210Z 2026-12-14 09:16:50,625 INFO  org.apache.flink.runtime.checkpoint.CheckpointCoordinator    [] - Starting job 776c07364acefa2b2a9ce1e81d0dcba4 from savepoint file:/Users/lucas/flink-checkpoint-spike/evidence/step-10/side-stock-bug-2/data/checkpoints/a186e022f23a9a9bdf3b4c1c6c154bf1/chk-3 ()
+2026-12-14T09:16:50.639661918Z 2026-12-14 09:16:50,639 INFO  org.apache.flink.runtime.checkpoint.CheckpointCoordinator    [] - Reset the checkpoint ID of job 776c07364acefa2b2a9ce1e81d0dcba4 to 4.
+2026-12-14T09:16:50.640389877Z 2026-12-14 09:16:50,640 INFO  org.apache.flink.runtime.checkpoint.CheckpointCoordinator    [] - Restoring job 776c07364acefa2b2a9ce1e81d0dcba4 from Savepoint 3 @ 0 for 776c07364acefa2b2a9ce1e81d0dcba4 located at file:/Users/lucas/flink-checkpoint-spike/evidence/step-10/side-stock-bug-2/data/checkpoints/a186e022f23a9a9bdf3b4c1c6c154bf1/chk-3.
+2026-12-14T09:16:50.650526960Z 2026-12-14 09:16:50,650 INFO  org.apache.flink.runtime.checkpoint.CheckpointCoordinator    [] - No master state to restore
+2026-12-14T09:16:50.650913335Z 2026-12-14 09:16:50,650 INFO  org.apache.flink.runtime.operators.coordination.RecreateOnResetOperatorCoordinator [] - Resetting coordinator to checkpoint.
+2026-12-14T09:16:50.651831877Z 2026-12-14 09:16:50,651 INFO  org.apache.flink.runtime.source.coordinator.SourceCoordinator [] - Closing SourceCoordinator for source Source: source.
+2026-12-14T09:16:50.652388127Z 2026-12-14 09:16:50,652 INFO  org.apache.flink.runtime.source.coordinator.SourceCoordinator [] - Source coordinator for source Source: source closed.
+2026-12-14T09:16:50.653748835Z 2026-12-14 09:16:50,653 INFO  org.apache.flink.runtime.source.coordinator.SourceCoordinator [] - Restoring SplitEnumerator of source Source: source from checkpoint.
+2026-12-14T09:16:50.657258043Z 2026-12-14 09:16:50,657 INFO  org.apache.flink.runtime.jobmaster.JobMaster                 [] - Using failover strategy org.apache.flink.runtime.executiongraph.failover.RestartPipelinedRegionFailoverStrategy@4557081c for side-output-chain (776c07364acefa2b2a9ce1e81d0dcba4).
+2026-12-14T09:16:50.664350085Z 2026-12-14 09:16:50,664 INFO  org.apache.flink.runtime.jobmaster.JobMaster                 [] - Starting execution of job 'side-output-chain' (776c07364acefa2b2a9ce1e81d0dcba4) under job master id 00000000000000000000000000000000.
+2026-12-14T09:16:50.666119210Z 2026-12-14 09:16:50,665 INFO  org.apache.flink.runtime.source.coordinator.SourceCoordinator [] - Starting split enumerator for source Source: source.
+2026-12-14T09:16:50.666698793Z 2026-12-14 09:16:50,666 INFO  org.apache.flink.runtime.jobmaster.JobMaster                 [] - Starting scheduling with scheduling strategy [org.apache.flink.runtime.scheduler.strategy.PipelinedRegionSchedulingStrategy]
+2026-12-14T09:16:50.666862960Z 2026-12-14 09:16:50,666 INFO  org.apache.flink.runtime.executiongraph.ExecutionGraph       [] - Job side-output-chain (776c07364acefa2b2a9ce1e81d0dcba4) switched from state CREATED to RUNNING.
+2026-12-14T09:16:50.666910377Z 2026-12-14 09:16:50,666 INFO  org.apache.flink.runtime.checkpoint.ExecutionTrackingCheckpointCoordinatorDeActivator [] - Starting checkpoint scheduler
+2026-12-14T09:16:50.669249085Z 2026-12-14 09:16:50,669 INFO  org.apache.flink.runtime.executiongraph.ExecutionGraph       [] - Source: source -> map (1/2) (c88849b68c86600d520233d1d7ef71a9_e5a72f353fc1e6bbf3bd96a41384998c_0_0) switched from CREATED to SCHEDULED.
+2026-12-14T09:16:50.669577002Z 2026-12-14 09:16:50,669 INFO  org.apache.flink.runtime.checkpoint.ExecutionTrackingCheckpointCoordinatorDeActivator [] - Stopping checkpoint scheduler, current job status: RUNNING
+2026-12-14T09:16:50.670486002Z 2026-12-14 09:16:50,670 INFO  org.apache.flink.runtime.executiongraph.ExecutionGraph       [] - Source: source -> map (2/2) (c88849b68c86600d520233d1d7ef71a9_e5a72f353fc1e6bbf3bd96a41384998c_1_0) switched from CREATED to SCHEDULED.
+2026-12-14T09:16:50.670491502Z 2026-12-14 09:16:50,670 INFO  org.apache.flink.runtime.executiongraph.ExecutionGraph       [] - sink: Writer -> sink: Committer (1/3) (c88849b68c86600d520233d1d7ef71a9_2e588ce1c86a9d46e2e85186773ce4fd_0_0) switched from CREATED to SCHEDULED.
+2026-12-14T09:16:50.670625752Z 2026-12-14 09:16:50,670 INFO  org.apache.flink.runtime.executiongraph.ExecutionGraph       [] - sink: Writer -> sink: Committer (2/3) (c88849b68c86600d520233d1d7ef71a9_2e588ce1c86a9d46e2e85186773ce4fd_1_0) switched from CREATED to SCHEDULED.
+2026-12-14T09:16:50.670640543Z 2026-12-14 09:16:50,670 INFO  org.apache.flink.runtime.executiongraph.ExecutionGraph       [] - sink: Writer -> sink: Committer (3/3) (c88849b68c86600d520233d1d7ef71a9_2e588ce1c86a9d46e2e85186773ce4fd_2_0) switched from CREATED to SCHEDULED.
+2026-12-14T09:16:50.670691002Z 2026-12-14 09:16:50,670 INFO  org.apache.flink.runtime.executiongraph.ExecutionGraph       [] - side-map -> side-sink: Writer -> side-sink: Committer (1/1) (c88849b68c86600d520233d1d7ef71a9_4d8b85bd91b8e9aab2ee10e84ec35192_0_0) switched from CREATED to SCHEDULED.
+2026-12-14T09:16:50.678313668Z 2026-12-14 09:16:50,678 INFO  org.apache.flink.runtime.jobmaster.JobMaster                 [] - Connecting to ResourceManager pekko.tcp://flink@spike-231-1797239792-jm-2:6123/user/rpc/resourcemanager_*(00000000000000000000000000000000)
+2026-12-14T09:16:50.680285502Z 2026-12-14 09:16:50,680 INFO  org.apache.flink.runtime.jobmaster.JobMaster                 [] - Resolved ResourceManager address, beginning registration
+2026-12-14T09:16:50.680945627Z 2026-12-14 09:16:50,680 INFO  org.apache.flink.runtime.resourcemanager.StandaloneResourceManager [] - Registering job manager 00000000000000000000000000000000@pekko.tcp://flink@spike-231-1797239792-jm-2:6123/user/rpc/jobmanager_2 for job 776c07364acefa2b2a9ce1e81d0dcba4.
+2026-12-14T09:16:50.683358918Z 2026-12-14 09:16:50,683 INFO  org.apache.flink.runtime.resourcemanager.StandaloneResourceManager [] - Registered job manager 00000000000000000000000000000000@pekko.tcp://flink@spike-231-1797239792-jm-2:6123/user/rpc/jobmanager_2 for job 776c07364acefa2b2a9ce1e81d0dcba4.
+2026-12-14T09:16:50.684548335Z 2026-12-14 09:16:50,684 INFO  org.apache.flink.runtime.jobmaster.JobMaster                 [] - JobManager successfully registered at ResourceManager, leader id: 00000000000000000000000000000000.
+2026-12-14T09:16:50.685883669Z 2026-12-14 09:16:50,685 INFO  org.apache.flink.runtime.resourcemanager.slotmanager.FineGrainedSlotManager [] - Received resource requirements from job 776c07364acefa2b2a9ce1e81d0dcba4: [ResourceRequirement{resourceProfile=ResourceProfile{UNKNOWN}, numberOfRequiredSlots=3}]
+2026-12-14T09:16:50.697335419Z 2026-12-14 09:16:50,697 INFO  org.apache.flink.runtime.resourcemanager.slotmanager.FineGrainedSlotManager [] - Received resource requirements from job 776c07364acefa2b2a9ce1e81d0dcba4: [ResourceRequirement{resourceProfile=ResourceProfile{UNKNOWN}, numberOfRequiredSlots=3}]
+2026-12-14T09:16:50.749440877Z 2026-12-14 09:16:50,749 INFO  org.apache.flink.runtime.resourcemanager.slotmanager.FineGrainedSlotManager [] - Matching resource requirements against available resources.
+2026-12-14T09:16:50.749457044Z Missing resources:
+2026-12-14T09:16:50.749458460Z 	 Job 776c07364acefa2b2a9ce1e81d0dcba4
+2026-12-14T09:16:50.749460169Z 		ResourceRequirement{resourceProfile=ResourceProfile{UNKNOWN}, numberOfRequiredSlots=3}
+2026-12-14T09:16:50.749461377Z Current resources:
+2026-12-14T09:16:50.749462044Z 	TaskManager 172.20.0.3:38231-18be9f
+2026-12-14T09:16:50.749462835Z 		Available: ResourceProfile{cpuCores=4, taskHeapMemory=384.000mb (402653174 bytes), taskOffHeapMemory=0 bytes, managedMemory=512.000mb (536870920 bytes), networkMemory=128.000mb (134217730 bytes)}
+2026-12-14T09:16:50.749464210Z 		Total:     ResourceProfile{cpuCores=4, taskHeapMemory=384.000mb (402653174 bytes), taskOffHeapMemory=0 bytes, managedMemory=512.000mb (536870920 bytes), networkMemory=128.000mb (134217730 bytes)}
+2026-12-14T09:16:50.752034085Z 2026-12-14 09:16:50,751 INFO  org.apache.flink.runtime.resourcemanager.slotmanager.DefaultSlotStatusSyncer [] - Starting allocation of slot 28b612381757779125236d568740e9f2 from 172.20.0.3:38231-18be9f for job 776c07364acefa2b2a9ce1e81d0dcba4 with resource profile ResourceProfile{cpuCores=1, taskHeapMemory=96.000mb (100663293 bytes), taskOffHeapMemory=0 bytes, managedMemory=128.000mb (134217730 bytes), networkMemory=32.000mb (33554432 bytes)}.
+2026-12-14T09:16:50.755134710Z 2026-12-14 09:16:50,754 INFO  org.apache.flink.runtime.resourcemanager.slotmanager.DefaultSlotStatusSyncer [] - Starting allocation of slot 3f594d4fb85c216facdf3bce20352486 from 172.20.0.3:38231-18be9f for job 776c07364acefa2b2a9ce1e81d0dcba4 with resource profile ResourceProfile{cpuCores=1, taskHeapMemory=96.000mb (100663293 bytes), taskOffHeapMemory=0 bytes, managedMemory=128.000mb (134217730 bytes), networkMemory=32.000mb (33554432 bytes)}.
+2026-12-14T09:16:50.755488460Z 2026-12-14 09:16:50,755 INFO  org.apache.flink.runtime.resourcemanager.slotmanager.DefaultSlotStatusSyncer [] - Starting allocation of slot 3d560777c71c8fd8bdaaaf207b1cf370 from 172.20.0.3:38231-18be9f for job 776c07364acefa2b2a9ce1e81d0dcba4 with resource profile ResourceProfile{cpuCores=1, taskHeapMemory=96.000mb (100663293 bytes), taskOffHeapMemory=0 bytes, managedMemory=128.000mb (134217730 bytes), networkMemory=32.000mb (33554432 bytes)}.
+2026-12-14T09:16:50.802040210Z 2026-12-14 09:16:50,801 INFO  org.apache.flink.runtime.executiongraph.ExecutionGraph       [] - Source: source -> map (1/2) (c88849b68c86600d520233d1d7ef71a9_e5a72f353fc1e6bbf3bd96a41384998c_0_0) switched from SCHEDULED to DEPLOYING.
+2026-12-14T09:16:50.802833335Z 2026-12-14 09:16:50,802 INFO  org.apache.flink.runtime.executiongraph.ExecutionGraph       [] - Deploying Source: source -> map (1/2) (attempt #0) with attempt id c88849b68c86600d520233d1d7ef71a9_e5a72f353fc1e6bbf3bd96a41384998c_0_0 and vertex id e5a72f353fc1e6bbf3bd96a41384998c_0 to 172.20.0.3:38231-18be9f @ spike-231-1797239792-tm-2.spike-231-1797239792 (dataPort=46853) with allocation id 3f594d4fb85c216facdf3bce20352486
+2026-12-14T09:16:50.804261502Z 2026-12-14 09:16:50,804 INFO  org.apache.flink.runtime.executiongraph.ExecutionGraph       [] - Source: source -> map (2/2) (c88849b68c86600d520233d1d7ef71a9_e5a72f353fc1e6bbf3bd96a41384998c_1_0) switched from SCHEDULED to DEPLOYING.
+2026-12-14T09:16:50.804328085Z 2026-12-14 09:16:50,804 INFO  org.apache.flink.runtime.executiongraph.ExecutionGraph       [] - Deploying Source: source -> map (2/2) (attempt #0) with attempt id c88849b68c86600d520233d1d7ef71a9_e5a72f353fc1e6bbf3bd96a41384998c_1_0 and vertex id e5a72f353fc1e6bbf3bd96a41384998c_1 to 172.20.0.3:38231-18be9f @ spike-231-1797239792-tm-2.spike-231-1797239792 (dataPort=46853) with allocation id 3d560777c71c8fd8bdaaaf207b1cf370
+2026-12-14T09:16:50.804689252Z 2026-12-14 09:16:50,804 INFO  org.apache.flink.runtime.executiongraph.ExecutionGraph       [] - sink: Writer -> sink: Committer (1/3) (c88849b68c86600d520233d1d7ef71a9_2e588ce1c86a9d46e2e85186773ce4fd_0_0) switched from SCHEDULED to DEPLOYING.
+2026-12-14T09:16:50.804706585Z 2026-12-14 09:16:50,804 INFO  org.apache.flink.runtime.executiongraph.ExecutionGraph       [] - Deploying sink: Writer -> sink: Committer (1/3) (attempt #0) with attempt id c88849b68c86600d520233d1d7ef71a9_2e588ce1c86a9d46e2e85186773ce4fd_0_0 and vertex id 2e588ce1c86a9d46e2e85186773ce4fd_0 to 172.20.0.3:38231-18be9f @ spike-231-1797239792-tm-2.spike-231-1797239792 (dataPort=46853) with allocation id 3f594d4fb85c216facdf3bce20352486
+2026-12-14T09:16:50.804906085Z 2026-12-14 09:16:50,804 INFO  org.apache.flink.runtime.executiongraph.ExecutionGraph       [] - sink: Writer -> sink: Committer (2/3) (c88849b68c86600d520233d1d7ef71a9_2e588ce1c86a9d46e2e85186773ce4fd_1_0) switched from SCHEDULED to DEPLOYING.
+2026-12-14T09:16:50.804910127Z 2026-12-14 09:16:50,804 INFO  org.apache.flink.runtime.executiongraph.ExecutionGraph       [] - Deploying sink: Writer -> sink: Committer (2/3) (attempt #0) with attempt id c88849b68c86600d520233d1d7ef71a9_2e588ce1c86a9d46e2e85186773ce4fd_1_0 and vertex id 2e588ce1c86a9d46e2e85186773ce4fd_1 to 172.20.0.3:38231-18be9f @ spike-231-1797239792-tm-2.spike-231-1797239792 (dataPort=46853) with allocation id 3d560777c71c8fd8bdaaaf207b1cf370
+2026-12-14T09:16:50.805763460Z 2026-12-14 09:16:50,805 INFO  org.apache.flink.runtime.executiongraph.ExecutionGraph       [] - sink: Writer -> sink: Committer (3/3) (c88849b68c86600d520233d1d7ef71a9_2e588ce1c86a9d46e2e85186773ce4fd_2_0) switched from SCHEDULED to DEPLOYING.
+2026-12-14T09:16:50.806352002Z 2026-12-14 09:16:50,805 INFO  org.apache.flink.runtime.executiongraph.ExecutionGraph       [] - Deploying sink: Writer -> sink: Committer (3/3) (attempt #0) with attempt id c88849b68c86600d520233d1d7ef71a9_2e588ce1c86a9d46e2e85186773ce4fd_2_0 and vertex id 2e588ce1c86a9d46e2e85186773ce4fd_2 to 172.20.0.3:38231-18be9f @ spike-231-1797239792-tm-2.spike-231-1797239792 (dataPort=46853) with allocation id 28b612381757779125236d568740e9f2
+2026-12-14T09:16:50.806358169Z 2026-12-14 09:16:50,806 INFO  org.apache.flink.runtime.executiongraph.ExecutionGraph       [] - side-map -> side-sink: Writer -> side-sink: Committer (1/1) (c88849b68c86600d520233d1d7ef71a9_4d8b85bd91b8e9aab2ee10e84ec35192_0_0) switched from SCHEDULED to DEPLOYING.
+2026-12-14T09:16:50.806359544Z 2026-12-14 09:16:50,806 INFO  org.apache.flink.runtime.executiongraph.ExecutionGraph       [] - Deploying side-map -> side-sink: Writer -> side-sink: Committer (1/1) (attempt #0) with attempt id c88849b68c86600d520233d1d7ef71a9_4d8b85bd91b8e9aab2ee10e84ec35192_0_0 and vertex id 4d8b85bd91b8e9aab2ee10e84ec35192_0 to 172.20.0.3:38231-18be9f @ spike-231-1797239792-tm-2.spike-231-1797239792 (dataPort=46853) with allocation id 3f594d4fb85c216facdf3bce20352486
+2026-12-14T09:16:50.921212085Z 2026-12-14 09:16:50,918 INFO  org.apache.flink.runtime.executiongraph.ExecutionGraph       [] - sink: Writer -> sink: Committer (1/3) (c88849b68c86600d520233d1d7ef71a9_2e588ce1c86a9d46e2e85186773ce4fd_0_0) switched from DEPLOYING to INITIALIZING.
+2026-12-14T09:16:50.921242127Z 2026-12-14 09:16:50,919 INFO  org.apache.flink.runtime.executiongraph.ExecutionGraph       [] - Source: source -> map (2/2) (c88849b68c86600d520233d1d7ef71a9_e5a72f353fc1e6bbf3bd96a41384998c_1_0) switched from DEPLOYING to INITIALIZING.
+2026-12-14T09:16:50.922224752Z 2026-12-14 09:16:50,921 INFO  org.apache.flink.runtime.executiongraph.ExecutionGraph       [] - Source: source -> map (1/2) (c88849b68c86600d520233d1d7ef71a9_e5a72f353fc1e6bbf3bd96a41384998c_0_0) switched from DEPLOYING to INITIALIZING.
+2026-12-14T09:16:50.922235169Z 2026-12-14 09:16:50,921 INFO  org.apache.flink.runtime.executiongraph.ExecutionGraph       [] - side-map -> side-sink: Writer -> side-sink: Committer (1/1) (c88849b68c86600d520233d1d7ef71a9_4d8b85bd91b8e9aab2ee10e84ec35192_0_0) switched from DEPLOYING to INITIALIZING.
+2026-12-14T09:16:50.922236960Z 2026-12-14 09:16:50,922 INFO  org.apache.flink.runtime.executiongraph.ExecutionGraph       [] - sink: Writer -> sink: Committer (2/3) (c88849b68c86600d520233d1d7ef71a9_2e588ce1c86a9d46e2e85186773ce4fd_1_0) switched from DEPLOYING to INITIALIZING.
+2026-12-14T09:16:50.922637710Z 2026-12-14 09:16:50,922 INFO  org.apache.flink.runtime.executiongraph.ExecutionGraph       [] - sink: Writer -> sink: Committer (3/3) (c88849b68c86600d520233d1d7ef71a9_2e588ce1c86a9d46e2e85186773ce4fd_2_0) switched from DEPLOYING to INITIALIZING.
+2026-12-14T09:16:50.992950252Z 2026-12-14 09:16:50,992 INFO  org.apache.flink.runtime.source.coordinator.SourceCoordinator [] - Source Source: source registering reader for parallel task 1 (#0) @ 172.20.0.3
+2026-12-14T09:16:50.996295169Z 2026-12-14 09:16:50,995 INFO  org.apache.flink.runtime.source.coordinator.SourceCoordinator [] - Source Source: source registering reader for parallel task 0 (#0) @ 172.20.0.3
+2026-12-14T09:16:51.010130544Z 2026-12-14 09:16:51,009 INFO  org.apache.flink.runtime.executiongraph.ExecutionGraph       [] - Source: source -> map (2/2) (c88849b68c86600d520233d1d7ef71a9_e5a72f353fc1e6bbf3bd96a41384998c_1_0) switched from INITIALIZING to RUNNING.
+2026-12-14T09:16:51.010738127Z 2026-12-14 09:16:51,010 INFO  org.apache.flink.runtime.executiongraph.ExecutionGraph       [] - Source: source -> map (1/2) (c88849b68c86600d520233d1d7ef71a9_e5a72f353fc1e6bbf3bd96a41384998c_0_0) switched from INITIALIZING to RUNNING.
+2026-12-14T09:16:51.011821460Z 2026-12-14 09:16:51,011 INFO  org.apache.flink.runtime.executiongraph.ExecutionGraph       [] - sink: Writer -> sink: Committer (3/3) (c88849b68c86600d520233d1d7ef71a9_2e588ce1c86a9d46e2e85186773ce4fd_2_0) switched from INITIALIZING to RUNNING.
+2026-12-14T09:16:51.013017877Z 2026-12-14 09:16:51,012 INFO  org.apache.flink.runtime.executiongraph.ExecutionGraph       [] - sink: Writer -> sink: Committer (2/3) (c88849b68c86600d520233d1d7ef71a9_2e588ce1c86a9d46e2e85186773ce4fd_1_0) switched from INITIALIZING to RUNNING.
+2026-12-14T09:16:51.013812085Z 2026-12-14 09:16:51,013 INFO  org.apache.flink.runtime.executiongraph.ExecutionGraph       [] - sink: Writer -> sink: Committer (1/3) (c88849b68c86600d520233d1d7ef71a9_2e588ce1c86a9d46e2e85186773ce4fd_0_0) switched from INITIALIZING to RUNNING.
+2026-12-14T09:16:51.020279460Z 2026-12-14 09:16:51,019 INFO  org.apache.flink.runtime.checkpoint.CheckpointFailureManager [] - Failed to trigger checkpoint for job 776c07364acefa2b2a9ce1e81d0dcba4 since Checkpoint triggering task side-map -> side-sink: Writer -> side-sink: Committer (1/1) of job 776c07364acefa2b2a9ce1e81d0dcba4 is not being executed at the moment. Aborting checkpoint. Failure reason: Not all required tasks are currently running..
+2026-12-14T09:16:51.676179877Z 2026-12-14 09:16:51,675 INFO  org.apache.flink.runtime.executiongraph.ExecutionGraph       [] - side-map -> side-sink: Writer -> side-sink: Committer (1/1) (c88849b68c86600d520233d1d7ef71a9_4d8b85bd91b8e9aab2ee10e84ec35192_0_0) switched from INITIALIZING to RUNNING.
+2026-12-14T09:16:51.676608211Z 2026-12-14 09:16:51,676 INFO  org.apache.flink.runtime.checkpoint.ExecutionTrackingCheckpointCoordinatorDeActivator [] - Starting checkpoint scheduler
+2026-12-14T09:16:51.679306169Z 2026-12-14 09:16:51,679 INFO  org.apache.flink.runtime.checkpoint.CheckpointCoordinator    [] - Triggering checkpoint 4 (type=CheckpointType{name='Checkpoint', sharingFilesStrategy=FORWARD_BACKWARD}) @ 1797239811676 for job 776c07364acefa2b2a9ce1e81d0dcba4.
+2026-12-14T09:16:51.767930127Z 2026-12-14 09:16:51,767 INFO  org.apache.flink.runtime.checkpoint.CheckpointCoordinator    [] - Completed checkpoint 4 for job 776c07364acefa2b2a9ce1e81d0dcba4 (818643 bytes, checkpointDuration=88 ms, finalizationTime=3 ms).
+2026-12-14T09:16:51.770196002Z 2026-12-14 09:16:51,769 INFO  org.apache.flink.runtime.source.coordinator.SourceCoordinator [] - Marking checkpoint 4 as completed for source Source: source.
+2026-12-14T09:16:52.685877086Z 2026-12-14 09:16:52,685 INFO  org.apache.flink.runtime.checkpoint.CheckpointCoordinator    [] - Triggering checkpoint 5 (type=CheckpointType{name='Checkpoint', sharingFilesStrategy=FORWARD_BACKWARD}) @ 1797239812682 for job 776c07364acefa2b2a9ce1e81d0dcba4.
+2026-12-14T09:16:52.733898711Z 2026-12-14 09:16:52,733 INFO  org.apache.flink.runtime.checkpoint.CheckpointCoordinator    [] - Completed checkpoint 5 for job 776c07364acefa2b2a9ce1e81d0dcba4 (582219 bytes, checkpointDuration=48 ms, finalizationTime=3 ms).
+2026-12-14T09:16:52.734765211Z 2026-12-14 09:16:52,734 INFO  org.apache.flink.runtime.source.coordinator.SourceCoordinator [] - Marking checkpoint 5 as completed for source Source: source.
+2026-12-14T09:16:53.683198670Z 2026-12-14 09:16:53,681 INFO  org.apache.flink.runtime.checkpoint.CheckpointCoordinator    [] - Triggering checkpoint 6 (type=CheckpointType{name='Checkpoint', sharingFilesStrategy=FORWARD_BACKWARD}) @ 1797239813677 for job 776c07364acefa2b2a9ce1e81d0dcba4.
+2026-12-14T09:16:53.734633962Z 2026-12-14 09:16:53,734 INFO  org.apache.flink.runtime.checkpoint.CheckpointCoordinator    [] - Completed checkpoint 6 for job 776c07364acefa2b2a9ce1e81d0dcba4 (566691 bytes, checkpointDuration=55 ms, finalizationTime=2 ms).
+2026-12-14T09:16:53.735508753Z 2026-12-14 09:16:53,735 INFO  org.apache.flink.runtime.source.coordinator.SourceCoordinator [] - Marking checkpoint 6 as completed for source Source: source.
+2026-12-14T09:16:54.679250420Z 2026-12-14 09:16:54,679 INFO  org.apache.flink.runtime.checkpoint.CheckpointCoordinator    [] - Triggering checkpoint 7 (type=CheckpointType{name='Checkpoint', sharingFilesStrategy=FORWARD_BACKWARD}) @ 1797239814678 for job 776c07364acefa2b2a9ce1e81d0dcba4.
+2026-12-14T09:16:54.711922670Z 2026-12-14 09:16:54,711 INFO  org.apache.flink.runtime.checkpoint.CheckpointCoordinator    [] - Completed checkpoint 7 for job 776c07364acefa2b2a9ce1e81d0dcba4 (553348 bytes, checkpointDuration=32 ms, finalizationTime=1 ms).
+2026-12-14T09:16:54.713192170Z 2026-12-14 09:16:54,712 INFO  org.apache.flink.runtime.source.coordinator.SourceCoordinator [] - Marking checkpoint 7 as completed for source Source: source.
+2026-12-14T09:16:55.681325296Z 2026-12-14 09:16:55,680 INFO  org.apache.flink.runtime.checkpoint.CheckpointCoordinator    [] - Triggering checkpoint 8 (type=CheckpointType{name='Checkpoint', sharingFilesStrategy=FORWARD_BACKWARD}) @ 1797239815678 for job 776c07364acefa2b2a9ce1e81d0dcba4.
+2026-12-14T09:16:55.720448004Z 2026-12-14 09:16:55,720 INFO  org.apache.flink.runtime.checkpoint.CheckpointCoordinator    [] - Completed checkpoint 8 for job 776c07364acefa2b2a9ce1e81d0dcba4 (537610 bytes, checkpointDuration=40 ms, finalizationTime=1 ms).
+2026-12-14T09:16:55.721228421Z 2026-12-14 09:16:55,721 INFO  org.apache.flink.runtime.source.coordinator.SourceCoordinator [] - Marking checkpoint 8 as completed for source Source: source.
+2026-12-14T09:16:56.229406796Z 2026-12-14 09:16:56,228 INFO  org.apache.flink.runtime.executiongraph.ExecutionGraph       [] - side-map -> side-sink: Writer -> side-sink: Committer (1/1) (c88849b68c86600d520233d1d7ef71a9_4d8b85bd91b8e9aab2ee10e84ec35192_0_0) switched from RUNNING to FAILED on 172.20.0.3:38231-18be9f @ spike-231-1797239792-tm-2.spike-231-1797239792 (dataPort=46853).
+2026-12-14T09:16:56.229446296Z java.io.IOException: Can't get next record for channel InputChannelInfo{gateIdx=0, inputChannelIdx=1}
+2026-12-14T09:16:56.229455504Z 	at org.apache.flink.streaming.runtime.io.AbstractStreamTaskNetworkInput.emitNext(AbstractStreamTaskNetworkInput.java:162)
+2026-12-14T09:16:56.229456463Z 	at org.apache.flink.streaming.runtime.io.StreamOneInputProcessor.processInput(StreamOneInputProcessor.java:65)
+2026-12-14T09:16:56.229457379Z 	at org.apache.flink.streaming.runtime.tasks.StreamTask.processInput(StreamTask.java:659)
+2026-12-14T09:16:56.229458338Z 	at org.apache.flink.streaming.runtime.tasks.mailbox.MailboxProcessor.runMailboxLoop(MailboxProcessor.java:231)
+2026-12-14T09:16:56.229459129Z 	at org.apache.flink.streaming.runtime.tasks.StreamTask.runMailboxLoop(StreamTask.java:1025)
+2026-12-14T09:16:56.229459796Z 	at org.apache.flink.streaming.runtime.tasks.StreamTask.invoke(StreamTask.java:962)
+2026-12-14T09:16:56.229460421Z 	at org.apache.flink.runtime.taskmanager.Task.runWithSystemExitMonitoring(Task.java:995)
+2026-12-14T09:16:56.229461088Z 	at org.apache.flink.runtime.taskmanager.Task.restoreAndInvoke(Task.java:977)
+2026-12-14T09:16:56.229461963Z 	at org.apache.flink.runtime.taskmanager.Task.doRun(Task.java:782)
+2026-12-14T09:16:56.229469588Z 	at org.apache.flink.runtime.taskmanager.Task.run(Task.java:586)
+2026-12-14T09:16:56.229470504Z 	at java.base/java.lang.Thread.run(Unknown Source)
+2026-12-14T09:16:56.229471338Z Caused by: java.io.IOException: Serializer consumed more bytes than the record had. This indicates broken serialization. If you are using custom serialization types (Value or Writable), check their serialization methods. If you are using a Kryo-serialized type, check the corresponding Kryo serializer.
+2026-12-14T09:16:56.229472546Z 	at org.apache.flink.runtime.io.network.api.serialization.NonSpanningWrapper.readInto(NonSpanningWrapper.java:339)
+2026-12-14T09:16:56.229473379Z 	at org.apache.flink.runtime.io.network.api.serialization.SpillingAdaptiveSpanningRecordDeserializer.readNonSpanningRecord(SpillingAdaptiveSpanningRecordDeserializer.java:130)
+2026-12-14T09:16:56.229477296Z 	at org.apache.flink.runtime.io.network.api.serialization.SpillingAdaptiveSpanningRecordDeserializer.readNextRecord(SpillingAdaptiveSpanningRecordDeserializer.java:105)
+2026-12-14T09:16:56.229478004Z 	at org.apache.flink.runtime.io.network.api.serialization.SpillingAdaptiveSpanningRecordDeserializer.getNextRecord(SpillingAdaptiveSpanningRecordDeserializer.java:95)
+2026-12-14T09:16:56.229478879Z 	at org.apache.flink.streaming.runtime.io.AbstractStreamTaskNetworkInput.emitNext(AbstractStreamTaskNetworkInput.java:159)
+2026-12-14T09:16:56.229479629Z 	... 10 more
+2026-12-14T09:16:56.229480963Z Caused by: java.lang.IndexOutOfBoundsException
+2026-12-14T09:16:56.229481963Z 	at org.apache.flink.core.memory.MemorySegment.getLong(MemorySegment.java:935)
+2026-12-14T09:16:56.229482754Z 	at org.apache.flink.core.memory.MemorySegment.getLongBigEndian(MemorySegment.java:975)
+2026-12-14T09:16:56.229483421Z 	at org.apache.flink.runtime.io.network.api.serialization.NonSpanningWrapper.readLong(NonSpanningWrapper.java:150)
+2026-12-14T09:16:56.229484046Z 	at org.apache.flink.api.common.typeutils.base.LongSerializer.deserialize(LongSerializer.java:72)
+2026-12-14T09:16:56.229484713Z 	at org.apache.flink.api.common.typeutils.base.LongSerializer.deserialize(LongSerializer.java:30)
+2026-12-14T09:16:56.229485463Z 	at org.apache.flink.streaming.runtime.streamrecord.StreamElementSerializer.deserialize(StreamElementSerializer.java:204)
+2026-12-14T09:16:56.229486129Z 	at org.apache.flink.streaming.runtime.streamrecord.StreamElementSerializer.deserialize(StreamElementSerializer.java:44)
+2026-12-14T09:16:56.229486838Z 	at org.apache.flink.runtime.plugable.NonReusingDeserializationDelegate.read(NonReusingDeserializationDelegate.java:53)
+2026-12-14T09:16:56.229487546Z 	at org.apache.flink.runtime.io.network.api.serialization.NonSpanningWrapper.readInto(NonSpanningWrapper.java:337)
+2026-12-14T09:16:56.229488379Z 	... 14 more
+2026-12-14T09:16:56.230762213Z 2026-12-14 09:16:56,230 INFO  org.apache.flink.runtime.checkpoint.ExecutionTrackingCheckpointCoordinatorDeActivator [] - Stopping checkpoint scheduler, current job status: RUNNING
+2026-12-14T09:16:56.234952588Z 2026-12-14 09:16:56,234 INFO  org.apache.flink.runtime.executiongraph.ExecutionGraph       [] - Job side-output-chain (776c07364acefa2b2a9ce1e81d0dcba4) switched from state RUNNING to FAILING.
+2026-12-14T09:16:56.234963421Z org.apache.flink.runtime.JobException: Recovery is suppressed by NoRestartBackoffTimeStrategy
+2026-12-14T09:16:56.234964963Z 	at org.apache.flink.runtime.executiongraph.failover.ExecutionFailureHandler.handleFailure(ExecutionFailureHandler.java:213)
+2026-12-14T09:16:56.234966129Z 	at org.apache.flink.runtime.executiongraph.failover.ExecutionFailureHandler.handleFailureAndReport(ExecutionFailureHandler.java:163)
+2026-12-14T09:16:56.234967171Z 	at org.apache.flink.runtime.executiongraph.failover.ExecutionFailureHandler.getFailureHandlingResult(ExecutionFailureHandler.java:118)
+2026-12-14T09:16:56.234967921Z 	at org.apache.flink.runtime.scheduler.DefaultScheduler.recordTaskFailure(DefaultScheduler.java:300)
+2026-12-14T09:16:56.234969129Z 	at org.apache.flink.runtime.scheduler.DefaultScheduler.handleTaskFailure(DefaultScheduler.java:291)
+2026-12-14T09:16:56.234969879Z 	at org.apache.flink.runtime.scheduler.DefaultScheduler.onTaskFailed(DefaultScheduler.java:284)
+2026-12-14T09:16:56.234976879Z 	at org.apache.flink.runtime.scheduler.SchedulerBase.onTaskExecutionStateUpdate(SchedulerBase.java:836)
+2026-12-14T09:16:56.234977629Z 	at org.apache.flink.runtime.scheduler.SchedulerBase.updateTaskExecutionState(SchedulerBase.java:813)
+2026-12-14T09:16:56.234978338Z 	at org.apache.flink.runtime.scheduler.SchedulerNG.updateTaskExecutionState(SchedulerNG.java:90)
+2026-12-14T09:16:56.234979088Z 	at org.apache.flink.runtime.jobmaster.JobMaster.updateTaskExecutionState(JobMaster.java:543)
+2026-12-14T09:16:56.234979879Z 	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke0(Native Method)
+2026-12-14T09:16:56.234980671Z 	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke(Unknown Source)
+2026-12-14T09:16:56.234981338Z 	at java.base/jdk.internal.reflect.DelegatingMethodAccessorImpl.invoke(Unknown Source)
+2026-12-14T09:16:56.234982088Z 	at java.base/java.lang.reflect.Method.invoke(Unknown Source)
+2026-12-14T09:16:56.234983088Z 	at org.apache.flink.runtime.rpc.pekko.PekkoRpcActor.lambda$handleRpcInvocation$1(PekkoRpcActor.java:318)
+2026-12-14T09:16:56.234983921Z 	at org.apache.flink.runtime.concurrent.ClassLoadingUtils.runWithContextClassLoader(ClassLoadingUtils.java:83)
+2026-12-14T09:16:56.234986088Z 	at org.apache.flink.runtime.rpc.pekko.PekkoRpcActor.handleRpcInvocation(PekkoRpcActor.java:316)
+2026-12-14T09:16:56.234997629Z 	at org.apache.flink.runtime.rpc.pekko.PekkoRpcActor.handleRpcMessage(PekkoRpcActor.java:229)
+2026-12-14T09:16:56.234999338Z 	at org.apache.flink.runtime.rpc.pekko.FencedPekkoRpcActor.handleRpcMessage(FencedPekkoRpcActor.java:88)
+2026-12-14T09:16:56.235000046Z 	at org.apache.flink.runtime.rpc.pekko.PekkoRpcActor.handleMessage(PekkoRpcActor.java:174)
+2026-12-14T09:16:56.235000796Z 	at org.apache.pekko.japi.pf.UnitCaseStatement.apply(CaseStatements.scala:37)
+2026-12-14T09:16:56.235001588Z 	at org.apache.pekko.japi.pf.UnitCaseStatement.apply(CaseStatements.scala:33)
+2026-12-14T09:16:56.235002338Z 	at scala.PartialFunction.applyOrElse(PartialFunction.scala:127)
+2026-12-14T09:16:56.235003088Z 	at scala.PartialFunction.applyOrElse$(PartialFunction.scala:126)
+2026-12-14T09:16:56.235003754Z 	at org.apache.pekko.japi.pf.UnitCaseStatement.applyOrElse(CaseStatements.scala:33)
+2026-12-14T09:16:56.235004379Z 	at scala.PartialFunction$OrElse.applyOrElse(PartialFunction.scala:175)
+2026-12-14T09:16:56.235005046Z 	at scala.PartialFunction$OrElse.applyOrElse(PartialFunction.scala:176)
+2026-12-14T09:16:56.235005671Z 	at scala.PartialFunction$OrElse.applyOrElse(PartialFunction.scala:176)
+2026-12-14T09:16:56.235006379Z 	at org.apache.pekko.actor.Actor.aroundReceive(Actor.scala:547)
+2026-12-14T09:16:56.235007046Z 	at org.apache.pekko.actor.Actor.aroundReceive$(Actor.scala:545)
+2026-12-14T09:16:56.235007713Z 	at org.apache.pekko.actor.AbstractActor.aroundReceive(AbstractActor.scala:229)
+2026-12-14T09:16:56.235008379Z 	at org.apache.pekko.actor.ActorCell.receiveMessage(ActorCell.scala:590)
+2026-12-14T09:16:56.235009004Z 	at org.apache.pekko.actor.ActorCell.invoke(ActorCell.scala:557)
+2026-12-14T09:16:56.235009671Z 	at org.apache.pekko.dispatch.Mailbox.processMailbox(Mailbox.scala:273)
+2026-12-14T09:16:56.235010296Z 	at org.apache.pekko.dispatch.Mailbox.run(Mailbox.scala:234)
+2026-12-14T09:16:56.235010963Z 	at org.apache.pekko.dispatch.Mailbox.exec(Mailbox.scala:246)
+2026-12-14T09:16:56.235011588Z 	at java.base/java.util.concurrent.ForkJoinTask.doExec(Unknown Source)
+2026-12-14T09:16:56.235012379Z 	at java.base/java.util.concurrent.ForkJoinPool$WorkQueue.topLevelExec(Unknown Source)
+2026-12-14T09:16:56.235013004Z 	at java.base/java.util.concurrent.ForkJoinPool.scan(Unknown Source)
+2026-12-14T09:16:56.235013671Z 	at java.base/java.util.concurrent.ForkJoinPool.runWorker(Unknown Source)
+2026-12-14T09:16:56.235015379Z 	at java.base/java.util.concurrent.ForkJoinWorkerThread.run(Unknown Source)
+2026-12-14T09:16:56.235016254Z Caused by: java.io.IOException: Can't get next record for channel InputChannelInfo{gateIdx=0, inputChannelIdx=1}
+2026-12-14T09:16:56.235016963Z 	at org.apache.flink.streaming.runtime.io.AbstractStreamTaskNetworkInput.emitNext(AbstractStreamTaskNetworkInput.java:162)
+2026-12-14T09:16:56.235019296Z 	at org.apache.flink.streaming.runtime.io.StreamOneInputProcessor.processInput(StreamOneInputProcessor.java:65)
+2026-12-14T09:16:56.235019963Z 	at org.apache.flink.streaming.runtime.tasks.StreamTask.processInput(StreamTask.java:659)
+2026-12-14T09:16:56.235020713Z 	at org.apache.flink.streaming.runtime.tasks.mailbox.MailboxProcessor.runMailboxLoop(MailboxProcessor.java:231)
+2026-12-14T09:16:56.235021504Z 	at org.apache.flink.streaming.runtime.tasks.StreamTask.runMailboxLoop(StreamTask.java:1025)
+2026-12-14T09:16:56.235022213Z 	at org.apache.flink.streaming.runtime.tasks.StreamTask.invoke(StreamTask.java:962)
+2026-12-14T09:16:56.235022963Z 	at org.apache.flink.runtime.taskmanager.Task.runWithSystemExitMonitoring(Task.java:995)
+2026-12-14T09:16:56.235023629Z 	at org.apache.flink.runtime.taskmanager.Task.restoreAndInvoke(Task.java:977)
+2026-12-14T09:16:56.235024254Z 	at org.apache.flink.runtime.taskmanager.Task.doRun(Task.java:782)
+2026-12-14T09:16:56.235024921Z 	at org.apache.flink.runtime.taskmanager.Task.run(Task.java:586)
+2026-12-14T09:16:56.235025629Z 	at java.base/java.lang.Thread.run(Unknown Source)
+2026-12-14T09:16:56.235026379Z Caused by: java.io.IOException: Serializer consumed more bytes than the record had. This indicates broken serialization. If you are using custom serialization types (Value or Writable), check their serialization methods. If you are using a Kryo-serialized type, check the corresponding Kryo serializer.
+2026-12-14T09:16:56.235027713Z 	at org.apache.flink.runtime.io.network.api.serialization.NonSpanningWrapper.readInto(NonSpanningWrapper.java:339)
+2026-12-14T09:16:56.235028504Z 	at org.apache.flink.runtime.io.network.api.serialization.SpillingAdaptiveSpanningRecordDeserializer.readNonSpanningRecord(SpillingAdaptiveSpanningRecordDeserializer.java:130)
+2026-12-14T09:16:56.235029838Z 	at org.apache.flink.runtime.io.network.api.serialization.SpillingAdaptiveSpanningRecordDeserializer.readNextRecord(SpillingAdaptiveSpanningRecordDeserializer.java:105)
+2026-12-14T09:16:56.235030671Z 	at org.apache.flink.runtime.io.network.api.serialization.SpillingAdaptiveSpanningRecordDeserializer.getNextRecord(SpillingAdaptiveSpanningRecordDeserializer.java:95)
+2026-12-14T09:16:56.235031338Z 	at org.apache.flink.streaming.runtime.io.AbstractStreamTaskNetworkInput.emitNext(AbstractStreamTaskNetworkInput.java:159)
+2026-12-14T09:16:56.235032004Z 	... 10 more
+2026-12-14T09:16:56.235032879Z Caused by: java.lang.IndexOutOfBoundsException
+2026-12-14T09:16:56.235034004Z 	at org.apache.flink.core.memory.MemorySegment.getLong(MemorySegment.java:935)
+2026-12-14T09:16:56.235034754Z 	at org.apache.flink.core.memory.MemorySegment.getLongBigEndian(MemorySegment.java:975)
+2026-12-14T09:16:56.235035421Z 	at org.apache.flink.runtime.io.network.api.serialization.NonSpanningWrapper.readLong(NonSpanningWrapper.java:150)
+2026-12-14T09:16:56.235036129Z 	at org.apache.flink.api.common.typeutils.base.LongSerializer.deserialize(LongSerializer.java:72)
+2026-12-14T09:16:56.235036796Z 	at org.apache.flink.api.common.typeutils.base.LongSerializer.deserialize(LongSerializer.java:30)
+2026-12-14T09:16:56.235037463Z 	at org.apache.flink.streaming.runtime.streamrecord.StreamElementSerializer.deserialize(StreamElementSerializer.java:204)
+2026-12-14T09:16:56.235038171Z 	at org.apache.flink.streaming.runtime.streamrecord.StreamElementSerializer.deserialize(StreamElementSerializer.java:44)
+2026-12-14T09:16:56.235038921Z 	at org.apache.flink.runtime.plugable.NonReusingDeserializationDelegate.read(NonReusingDeserializationDelegate.java:53)
+2026-12-14T09:16:56.235039588Z 	at org.apache.flink.runtime.io.network.api.serialization.NonSpanningWrapper.readInto(NonSpanningWrapper.java:337)
+2026-12-14T09:16:56.235040213Z 	... 14 more
+2026-12-14T09:16:56.236751838Z 2026-12-14 09:16:56,236 INFO  org.apache.flink.runtime.executiongraph.ExecutionGraph       [] - Source: source -> map (1/2) (c88849b68c86600d520233d1d7ef71a9_e5a72f353fc1e6bbf3bd96a41384998c_0_0) switched from RUNNING to CANCELING.
+2026-12-14T09:16:56.239031546Z 2026-12-14 09:16:56,238 INFO  org.apache.flink.runtime.executiongraph.ExecutionGraph       [] - Source: source -> map (2/2) (c88849b68c86600d520233d1d7ef71a9_e5a72f353fc1e6bbf3bd96a41384998c_1_0) switched from RUNNING to CANCELING.
+2026-12-14T09:16:56.239318796Z 2026-12-14 09:16:56,239 INFO  org.apache.flink.runtime.executiongraph.ExecutionGraph       [] - sink: Writer -> sink: Committer (1/3) (c88849b68c86600d520233d1d7ef71a9_2e588ce1c86a9d46e2e85186773ce4fd_0_0) switched from RUNNING to CANCELING.
+2026-12-14T09:16:56.239578046Z 2026-12-14 09:16:56,239 INFO  org.apache.flink.runtime.executiongraph.ExecutionGraph       [] - sink: Writer -> sink: Committer (2/3) (c88849b68c86600d520233d1d7ef71a9_2e588ce1c86a9d46e2e85186773ce4fd_1_0) switched from RUNNING to CANCELING.
+2026-12-14T09:16:56.239797338Z 2026-12-14 09:16:56,239 INFO  org.apache.flink.runtime.executiongraph.ExecutionGraph       [] - sink: Writer -> sink: Committer (3/3) (c88849b68c86600d520233d1d7ef71a9_2e588ce1c86a9d46e2e85186773ce4fd_2_0) switched from RUNNING to CANCELING.
+2026-12-14T09:16:56.254402379Z 2026-12-14 09:16:56,254 INFO  org.apache.flink.runtime.executiongraph.ExecutionGraph       [] - Source: source -> map (1/2) (c88849b68c86600d520233d1d7ef71a9_e5a72f353fc1e6bbf3bd96a41384998c_0_0) switched from CANCELING to CANCELED.
+2026-12-14T09:16:56.255309713Z 2026-12-14 09:16:56,255 INFO  org.apache.flink.runtime.executiongraph.ExecutionGraph       [] - Source: source -> map (2/2) (c88849b68c86600d520233d1d7ef71a9_e5a72f353fc1e6bbf3bd96a41384998c_1_0) switched from CANCELING to CANCELED.
+2026-12-14T09:16:56.255794713Z 2026-12-14 09:16:56,255 INFO  org.apache.flink.runtime.executiongraph.ExecutionGraph       [] - sink: Writer -> sink: Committer (1/3) (c88849b68c86600d520233d1d7ef71a9_2e588ce1c86a9d46e2e85186773ce4fd_0_0) switched from CANCELING to CANCELED.
+2026-12-14T09:16:56.256871379Z 2026-12-14 09:16:56,256 INFO  org.apache.flink.runtime.executiongraph.ExecutionGraph       [] - sink: Writer -> sink: Committer (2/3) (c88849b68c86600d520233d1d7ef71a9_2e588ce1c86a9d46e2e85186773ce4fd_1_0) switched from CANCELING to CANCELED.
+2026-12-14T09:16:56.257791046Z 2026-12-14 09:16:56,257 INFO  org.apache.flink.runtime.executiongraph.ExecutionGraph       [] - sink: Writer -> sink: Committer (3/3) (c88849b68c86600d520233d1d7ef71a9_2e588ce1c86a9d46e2e85186773ce4fd_2_0) switched from CANCELING to CANCELED.
+2026-12-14T09:16:56.257800004Z 2026-12-14 09:16:56,257 INFO  org.apache.flink.runtime.executiongraph.ExecutionGraph       [] - Job side-output-chain (776c07364acefa2b2a9ce1e81d0dcba4) switched from state FAILING to FAILED.
+2026-12-14T09:16:56.257801421Z org.apache.flink.runtime.JobException: Recovery is suppressed by NoRestartBackoffTimeStrategy
+2026-12-14T09:16:56.257802754Z 	at org.apache.flink.runtime.executiongraph.failover.ExecutionFailureHandler.handleFailure(ExecutionFailureHandler.java:213)
+2026-12-14T09:16:56.257803838Z 	at org.apache.flink.runtime.executiongraph.failover.ExecutionFailureHandler.handleFailureAndReport(ExecutionFailureHandler.java:163)
+2026-12-14T09:16:56.257805004Z 	at org.apache.flink.runtime.executiongraph.failover.ExecutionFailureHandler.getFailureHandlingResult(ExecutionFailureHandler.java:118)
+2026-12-14T09:16:56.257805671Z 	at org.apache.flink.runtime.scheduler.DefaultScheduler.recordTaskFailure(DefaultScheduler.java:300)
+2026-12-14T09:16:56.257806838Z 	at org.apache.flink.runtime.scheduler.DefaultScheduler.handleTaskFailure(DefaultScheduler.java:291)
+2026-12-14T09:16:56.257807629Z 	at org.apache.flink.runtime.scheduler.DefaultScheduler.onTaskFailed(DefaultScheduler.java:284)
+2026-12-14T09:16:56.257808463Z 	at org.apache.flink.runtime.scheduler.SchedulerBase.onTaskExecutionStateUpdate(SchedulerBase.java:836)
+2026-12-14T09:16:56.257809171Z 	at org.apache.flink.runtime.scheduler.SchedulerBase.updateTaskExecutionState(SchedulerBase.java:813)
+2026-12-14T09:16:56.257809796Z 	at org.apache.flink.runtime.scheduler.SchedulerNG.updateTaskExecutionState(SchedulerNG.java:90)
+2026-12-14T09:16:56.257810463Z 	at org.apache.flink.runtime.jobmaster.JobMaster.updateTaskExecutionState(JobMaster.java:543)
+2026-12-14T09:16:56.257811338Z 	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke0(Native Method)
+2026-12-14T09:16:56.257825421Z 	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke(Unknown Source)
+2026-12-14T09:16:56.257826338Z 	at java.base/jdk.internal.reflect.DelegatingMethodAccessorImpl.invoke(Unknown Source)
+2026-12-14T09:16:56.257827004Z 	at java.base/java.lang.reflect.Method.invoke(Unknown Source)
+2026-12-14T09:16:56.257827963Z 	at org.apache.flink.runtime.rpc.pekko.PekkoRpcActor.lambda$handleRpcInvocation$1(PekkoRpcActor.java:318)
+2026-12-14T09:16:56.257829504Z 	at org.apache.flink.runtime.concurrent.ClassLoadingUtils.runWithContextClassLoader(ClassLoadingUtils.java:83)
+2026-12-14T09:16:56.257830171Z 	at org.apache.flink.runtime.rpc.pekko.PekkoRpcActor.handleRpcInvocation(PekkoRpcActor.java:316)
+2026-12-14T09:16:56.257830796Z 	at org.apache.flink.runtime.rpc.pekko.PekkoRpcActor.handleRpcMessage(PekkoRpcActor.java:229)
+2026-12-14T09:16:56.257831546Z 	at org.apache.flink.runtime.rpc.pekko.FencedPekkoRpcActor.handleRpcMessage(FencedPekkoRpcActor.java:88)
+2026-12-14T09:16:56.257832213Z 	at org.apache.flink.runtime.rpc.pekko.PekkoRpcActor.handleMessage(PekkoRpcActor.java:174)
+2026-12-14T09:16:56.257832879Z 	at org.apache.pekko.japi.pf.UnitCaseStatement.apply(CaseStatements.scala:37)
+2026-12-14T09:16:56.257834004Z 	at org.apache.pekko.japi.pf.UnitCaseStatement.apply(CaseStatements.scala:33)
+2026-12-14T09:16:56.257834754Z 	at scala.PartialFunction.applyOrElse(PartialFunction.scala:127)
+2026-12-14T09:16:56.257835504Z 	at scala.PartialFunction.applyOrElse$(PartialFunction.scala:126)
+2026-12-14T09:16:56.257836129Z 	at org.apache.pekko.japi.pf.UnitCaseStatement.applyOrElse(CaseStatements.scala:33)
+2026-12-14T09:16:56.257836796Z 	at scala.PartialFunction$OrElse.applyOrElse(PartialFunction.scala:175)
+2026-12-14T09:16:56.257837546Z 	at scala.PartialFunction$OrElse.applyOrElse(PartialFunction.scala:176)
+2026-12-14T09:16:56.257838171Z 	at scala.PartialFunction$OrElse.applyOrElse(PartialFunction.scala:176)
+2026-12-14T09:16:56.257838838Z 	at org.apache.pekko.actor.Actor.aroundReceive(Actor.scala:547)
+2026-12-14T09:16:56.257839671Z 	at org.apache.pekko.actor.Actor.aroundReceive$(Actor.scala:545)
+2026-12-14T09:16:56.257840379Z 	at org.apache.pekko.actor.AbstractActor.aroundReceive(AbstractActor.scala:229)
+2026-12-14T09:16:56.257841004Z 	at org.apache.pekko.actor.ActorCell.receiveMessage(ActorCell.scala:590)
+2026-12-14T09:16:56.257841796Z 	at org.apache.pekko.actor.ActorCell.invoke(ActorCell.scala:557)
+2026-12-14T09:16:56.257842463Z 	at org.apache.pekko.dispatch.Mailbox.processMailbox(Mailbox.scala:273)
+2026-12-14T09:16:56.257843421Z 	at org.apache.pekko.dispatch.Mailbox.run(Mailbox.scala:234)
+2026-12-14T09:16:56.257844213Z 	at org.apache.pekko.dispatch.Mailbox.exec(Mailbox.scala:246)
+2026-12-14T09:16:56.257844838Z 	at java.base/java.util.concurrent.ForkJoinTask.doExec(Unknown Source)
+2026-12-14T09:16:56.257845504Z 	at java.base/java.util.concurrent.ForkJoinPool$WorkQueue.topLevelExec(Unknown Source)
+2026-12-14T09:16:56.257846213Z 	at java.base/java.util.concurrent.ForkJoinPool.scan(Unknown Source)
+2026-12-14T09:16:56.257846963Z 	at java.base/java.util.concurrent.ForkJoinPool.runWorker(Unknown Source)
+2026-12-14T09:16:56.257847629Z 	at java.base/java.util.concurrent.ForkJoinWorkerThread.run(Unknown Source)
+2026-12-14T09:16:56.257848421Z Caused by: java.io.IOException: Can't get next record for channel InputChannelInfo{gateIdx=0, inputChannelIdx=1}
+2026-12-14T09:16:56.257849088Z 	at org.apache.flink.streaming.runtime.io.AbstractStreamTaskNetworkInput.emitNext(AbstractStreamTaskNetworkInput.java:162)
+2026-12-14T09:16:56.257849963Z 	at org.apache.flink.streaming.runtime.io.StreamOneInputProcessor.processInput(StreamOneInputProcessor.java:65)
+2026-12-14T09:16:56.257850713Z 	at org.apache.flink.streaming.runtime.tasks.StreamTask.processInput(StreamTask.java:659)
+2026-12-14T09:16:56.257851504Z 	at org.apache.flink.streaming.runtime.tasks.mailbox.MailboxProcessor.runMailboxLoop(MailboxProcessor.java:231)
+2026-12-14T09:16:56.257852171Z 	at org.apache.flink.streaming.runtime.tasks.StreamTask.runMailboxLoop(StreamTask.java:1025)
+2026-12-14T09:16:56.257852921Z 	at org.apache.flink.streaming.runtime.tasks.StreamTask.invoke(StreamTask.java:962)
+2026-12-14T09:16:56.257855171Z 	at org.apache.flink.runtime.taskmanager.Task.runWithSystemExitMonitoring(Task.java:995)
+2026-12-14T09:16:56.257855838Z 	at org.apache.flink.runtime.taskmanager.Task.restoreAndInvoke(Task.java:977)
+2026-12-14T09:16:56.257856504Z 	at org.apache.flink.runtime.taskmanager.Task.doRun(Task.java:782)
+2026-12-14T09:16:56.257857254Z 	at org.apache.flink.runtime.taskmanager.Task.run(Task.java:586)
+2026-12-14T09:16:56.257857963Z 	at java.base/java.lang.Thread.run(Unknown Source)
+2026-12-14T09:16:56.257858838Z Caused by: java.io.IOException: Serializer consumed more bytes than the record had. This indicates broken serialization. If you are using custom serialization types (Value or Writable), check their serialization methods. If you are using a Kryo-serialized type, check the corresponding Kryo serializer.
+2026-12-14T09:16:56.257859921Z 	at org.apache.flink.runtime.io.network.api.serialization.NonSpanningWrapper.readInto(NonSpanningWrapper.java:339)
+2026-12-14T09:16:56.257860629Z 	at org.apache.flink.runtime.io.network.api.serialization.SpillingAdaptiveSpanningRecordDeserializer.readNonSpanningRecord(SpillingAdaptiveSpanningRecordDeserializer.java:130)
+2026-12-14T09:16:56.257861879Z 	at org.apache.flink.runtime.io.network.api.serialization.SpillingAdaptiveSpanningRecordDeserializer.readNextRecord(SpillingAdaptiveSpanningRecordDeserializer.java:105)
+2026-12-14T09:16:56.257862754Z 	at org.apache.flink.runtime.io.network.api.serialization.SpillingAdaptiveSpanningRecordDeserializer.getNextRecord(SpillingAdaptiveSpanningRecordDeserializer.java:95)
+2026-12-14T09:16:56.257863588Z 	at org.apache.flink.streaming.runtime.io.AbstractStreamTaskNetworkInput.emitNext(AbstractStreamTaskNetworkInput.java:159)
+2026-12-14T09:16:56.257864254Z 	... 10 more
+2026-12-14T09:16:56.257865338Z Caused by: java.lang.IndexOutOfBoundsException
+2026-12-14T09:16:56.257866421Z 	at org.apache.flink.core.memory.MemorySegment.getLong(MemorySegment.java:935)
+2026-12-14T09:16:56.257867129Z 	at org.apache.flink.core.memory.MemorySegment.getLongBigEndian(MemorySegment.java:975)
+2026-12-14T09:16:56.257867796Z 	at org.apache.flink.runtime.io.network.api.serialization.NonSpanningWrapper.readLong(NonSpanningWrapper.java:150)
+2026-12-14T09:16:56.257868463Z 	at org.apache.flink.api.common.typeutils.base.LongSerializer.deserialize(LongSerializer.java:72)
+2026-12-14T09:16:56.257869213Z 	at org.apache.flink.api.common.typeutils.base.LongSerializer.deserialize(LongSerializer.java:30)
+2026-12-14T09:16:56.257869921Z 	at org.apache.flink.streaming.runtime.streamrecord.StreamElementSerializer.deserialize(StreamElementSerializer.java:204)
+2026-12-14T09:16:56.257870629Z 	at org.apache.flink.streaming.runtime.streamrecord.StreamElementSerializer.deserialize(StreamElementSerializer.java:44)
+2026-12-14T09:16:56.257871254Z 	at org.apache.flink.runtime.plugable.NonReusingDeserializationDelegate.read(NonReusingDeserializationDelegate.java:53)
+2026-12-14T09:16:56.257872046Z 	at org.apache.flink.runtime.io.network.api.serialization.NonSpanningWrapper.readInto(NonSpanningWrapper.java:337)
+2026-12-14T09:16:56.257872671Z 	... 14 more
+2026-12-14T09:16:56.257945713Z 2026-12-14 09:16:56,257 INFO  org.apache.flink.runtime.checkpoint.CheckpointCoordinator    [] - Stopping checkpoint coordinator for job 776c07364acefa2b2a9ce1e81d0dcba4.
+2026-12-14T09:16:56.258406421Z 2026-12-14 09:16:56,257 INFO  org.apache.flink.runtime.application.SingleJobApplication    [] - Application completed with job status FAILED
+2026-12-14T09:16:56.258414629Z 2026-12-14 09:16:56,258 INFO  org.apache.flink.runtime.application.AbstractApplication     [] - Application SingleJobApplication(side-output-chain) (776c07364acefa2b2a9ce1e81d0dcba4) switched from state RUNNING to FAILING.
+2026-12-14T09:16:56.258415879Z 2026-12-14 09:16:56,258 INFO  org.apache.flink.runtime.application.AbstractApplication     [] - Application SingleJobApplication(side-output-chain) (776c07364acefa2b2a9ce1e81d0dcba4) switched from state FAILING to FAILED.
+2026-12-14T09:16:56.263246004Z 2026-12-14 09:16:56,262 INFO  org.apache.flink.runtime.dispatcher.StandaloneDispatcher     [] - Job 776c07364acefa2b2a9ce1e81d0dcba4 reached terminal state FAILED.
+2026-12-14T09:16:56.263270213Z org.apache.flink.runtime.JobException: Recovery is suppressed by NoRestartBackoffTimeStrategy
+2026-12-14T09:16:56.263271963Z 	at org.apache.flink.runtime.executiongraph.failover.ExecutionFailureHandler.handleFailure(ExecutionFailureHandler.java:213)
+2026-12-14T09:16:56.263272838Z 	at org.apache.flink.runtime.executiongraph.failover.ExecutionFailureHandler.handleFailureAndReport(ExecutionFailureHandler.java:163)
+2026-12-14T09:16:56.263273796Z 	at org.apache.flink.runtime.executiongraph.failover.ExecutionFailureHandler.getFailureHandlingResult(ExecutionFailureHandler.java:118)
+2026-12-14T09:16:56.263274588Z 	at org.apache.flink.runtime.scheduler.DefaultScheduler.recordTaskFailure(DefaultScheduler.java:300)
+2026-12-14T09:16:56.263276004Z 	at org.apache.flink.runtime.scheduler.DefaultScheduler.handleTaskFailure(DefaultScheduler.java:291)
+2026-12-14T09:16:56.263276754Z 	at org.apache.flink.runtime.scheduler.DefaultScheduler.onTaskFailed(DefaultScheduler.java:284)
+2026-12-14T09:16:56.263277546Z 	at org.apache.flink.runtime.scheduler.SchedulerBase.onTaskExecutionStateUpdate(SchedulerBase.java:836)
+2026-12-14T09:16:56.263278338Z 	at org.apache.flink.runtime.scheduler.SchedulerBase.updateTaskExecutionState(SchedulerBase.java:813)
+2026-12-14T09:16:56.263279088Z 	at org.apache.flink.runtime.scheduler.SchedulerNG.updateTaskExecutionState(SchedulerNG.java:90)
+2026-12-14T09:16:56.263279879Z 	at org.apache.flink.runtime.jobmaster.JobMaster.updateTaskExecutionState(JobMaster.java:543)
+2026-12-14T09:16:56.263280588Z 	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke0(Native Method)
+2026-12-14T09:16:56.263281254Z 	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke(Unknown Source)
+2026-12-14T09:16:56.263282171Z 	at java.base/jdk.internal.reflect.DelegatingMethodAccessorImpl.invoke(Unknown Source)
+2026-12-14T09:16:56.263282921Z 	at java.base/java.lang.reflect.Method.invoke(Unknown Source)
+2026-12-14T09:16:56.263284296Z 	at org.apache.flink.runtime.rpc.pekko.PekkoRpcActor.lambda$handleRpcInvocation$1(PekkoRpcActor.java:318)
+2026-12-14T09:16:56.263284963Z 	at org.apache.flink.runtime.concurrent.ClassLoadingUtils.runWithContextClassLoader(ClassLoadingUtils.java:83)
+2026-12-14T09:16:56.263285754Z 	at org.apache.flink.runtime.rpc.pekko.PekkoRpcActor.handleRpcInvocation(PekkoRpcActor.java:316)
+2026-12-14T09:16:56.263286796Z 	at org.apache.flink.runtime.rpc.pekko.PekkoRpcActor.handleRpcMessage(PekkoRpcActor.java:229)
+2026-12-14T09:16:56.263287463Z 	at org.apache.flink.runtime.rpc.pekko.FencedPekkoRpcActor.handleRpcMessage(FencedPekkoRpcActor.java:88)
+2026-12-14T09:16:56.263288129Z 	at org.apache.flink.runtime.rpc.pekko.PekkoRpcActor.handleMessage(PekkoRpcActor.java:174)
+2026-12-14T09:16:56.263288879Z 	at org.apache.pekko.japi.pf.UnitCaseStatement.apply(CaseStatements.scala:37)
+2026-12-14T09:16:56.263290213Z 	at org.apache.pekko.japi.pf.UnitCaseStatement.apply(CaseStatements.scala:33)
+2026-12-14T09:16:56.263290838Z 	at scala.PartialFunction.applyOrElse(PartialFunction.scala:127)
+2026-12-14T09:16:56.263291588Z 	at scala.PartialFunction.applyOrElse$(PartialFunction.scala:126)
+2026-12-14T09:16:56.263292254Z 	at org.apache.pekko.japi.pf.UnitCaseStatement.applyOrElse(CaseStatements.scala:33)
+2026-12-14T09:16:56.263292921Z 	at scala.PartialFunction$OrElse.applyOrElse(PartialFunction.scala:175)
+2026-12-14T09:16:56.263293713Z 	at scala.PartialFunction$OrElse.applyOrElse(PartialFunction.scala:176)
+2026-12-14T09:16:56.263294338Z 	at scala.PartialFunction$OrElse.applyOrElse(PartialFunction.scala:176)
+2026-12-14T09:16:56.263295004Z 	at org.apache.pekko.actor.Actor.aroundReceive(Actor.scala:547)
+2026-12-14T09:16:56.263295629Z 	at org.apache.pekko.actor.Actor.aroundReceive$(Actor.scala:545)
+2026-12-14T09:16:56.263296296Z 	at org.apache.pekko.actor.AbstractActor.aroundReceive(AbstractActor.scala:229)
+2026-12-14T09:16:56.263296963Z 	at org.apache.pekko.actor.ActorCell.receiveMessage(ActorCell.scala:590)
+2026-12-14T09:16:56.263297629Z 	at org.apache.pekko.actor.ActorCell.invoke(ActorCell.scala:557)
+2026-12-14T09:16:56.263298254Z 	at org.apache.pekko.dispatch.Mailbox.processMailbox(Mailbox.scala:273)
+2026-12-14T09:16:56.263298963Z 	at org.apache.pekko.dispatch.Mailbox.run(Mailbox.scala:234)
+2026-12-14T09:16:56.263300671Z 	at org.apache.pekko.dispatch.Mailbox.exec(Mailbox.scala:246)
+2026-12-14T09:16:56.263301379Z 	at java.base/java.util.concurrent.ForkJoinTask.doExec(Unknown Source)
+2026-12-14T09:16:56.263302004Z 	at java.base/java.util.concurrent.ForkJoinPool$WorkQueue.topLevelExec(Unknown Source)
+2026-12-14T09:16:56.263302671Z 	at java.base/java.util.concurrent.ForkJoinPool.scan(Unknown Source)
+2026-12-14T09:16:56.263303338Z 	at java.base/java.util.concurrent.ForkJoinPool.runWorker(Unknown Source)
+2026-12-14T09:16:56.263304004Z 	at java.base/java.util.concurrent.ForkJoinWorkerThread.run(Unknown Source)
+2026-12-14T09:16:56.263304671Z Caused by: java.io.IOException: Can't get next record for channel InputChannelInfo{gateIdx=0, inputChannelIdx=1}
+2026-12-14T09:16:56.263305338Z 	at org.apache.flink.streaming.runtime.io.AbstractStreamTaskNetworkInput.emitNext(AbstractStreamTaskNetworkInput.java:162)
+2026-12-14T09:16:56.263306171Z 	at org.apache.flink.streaming.runtime.io.StreamOneInputProcessor.processInput(StreamOneInputProcessor.java:65)
+2026-12-14T09:16:56.263306796Z 	at org.apache.flink.streaming.runtime.tasks.StreamTask.processInput(StreamTask.java:659)
+2026-12-14T09:16:56.263307463Z 	at org.apache.flink.streaming.runtime.tasks.mailbox.MailboxProcessor.runMailboxLoop(MailboxProcessor.java:231)
+2026-12-14T09:16:56.263308088Z 	at org.apache.flink.streaming.runtime.tasks.StreamTask.runMailboxLoop(StreamTask.java:1025)
+2026-12-14T09:16:56.263308754Z 	at org.apache.flink.streaming.runtime.tasks.StreamTask.invoke(StreamTask.java:962)
+2026-12-14T09:16:56.263309421Z 	at org.apache.flink.runtime.taskmanager.Task.runWithSystemExitMonitoring(Task.java:995)
+2026-12-14T09:16:56.263310088Z 	at org.apache.flink.runtime.taskmanager.Task.restoreAndInvoke(Task.java:977)
+2026-12-14T09:16:56.263310713Z 	at org.apache.flink.runtime.taskmanager.Task.doRun(Task.java:782)
+2026-12-14T09:16:56.263311379Z 	at org.apache.flink.runtime.taskmanager.Task.run(Task.java:586)
+2026-12-14T09:16:56.263312046Z 	at java.base/java.lang.Thread.run(Unknown Source)
+2026-12-14T09:16:56.263312796Z Caused by: java.io.IOException: Serializer consumed more bytes than the record had. This indicates broken serialization. If you are using custom serialization types (Value or Writable), check their serialization methods. If you are using a Kryo-serialized type, check the corresponding Kryo serializer.
+2026-12-14T09:16:56.263314171Z 	at org.apache.flink.runtime.io.network.api.serialization.NonSpanningWrapper.readInto(NonSpanningWrapper.java:339)
+2026-12-14T09:16:56.263314879Z 	at org.apache.flink.runtime.io.network.api.serialization.SpillingAdaptiveSpanningRecordDeserializer.readNonSpanningRecord(SpillingAdaptiveSpanningRecordDeserializer.java:130)
+2026-12-14T09:16:56.263315713Z 	at org.apache.flink.runtime.io.network.api.serialization.SpillingAdaptiveSpanningRecordDeserializer.readNextRecord(SpillingAdaptiveSpanningRecordDeserializer.java:105)
+2026-12-14T09:16:56.263316504Z 	at org.apache.flink.runtime.io.network.api.serialization.SpillingAdaptiveSpanningRecordDeserializer.getNextRecord(SpillingAdaptiveSpanningRecordDeserializer.java:95)
+2026-12-14T09:16:56.263317171Z 	at org.apache.flink.streaming.runtime.io.AbstractStreamTaskNetworkInput.emitNext(AbstractStreamTaskNetworkInput.java:159)
+2026-12-14T09:16:56.263317838Z 	... 10 more
+2026-12-14T09:16:56.263318629Z Caused by: java.lang.IndexOutOfBoundsException
+2026-12-14T09:16:56.263319921Z 	at org.apache.flink.core.memory.MemorySegment.getLong(MemorySegment.java:935)
+2026-12-14T09:16:56.263320588Z 	at org.apache.flink.core.memory.MemorySegment.getLongBigEndian(MemorySegment.java:975)
+2026-12-14T09:16:56.263321379Z 	at org.apache.flink.runtime.io.network.api.serialization.NonSpanningWrapper.readLong(NonSpanningWrapper.java:150)
+2026-12-14T09:16:56.263322129Z 	at org.apache.flink.api.common.typeutils.base.LongSerializer.deserialize(LongSerializer.java:72)
+2026-12-14T09:16:56.263322796Z 	at org.apache.flink.api.common.typeutils.base.LongSerializer.deserialize(LongSerializer.java:30)
+2026-12-14T09:16:56.263323463Z 	at org.apache.flink.streaming.runtime.streamrecord.StreamElementSerializer.deserialize(StreamElementSerializer.java:204)
+2026-12-14T09:16:56.263325213Z 	at org.apache.flink.streaming.runtime.streamrecord.StreamElementSerializer.deserialize(StreamElementSerializer.java:44)
+2026-12-14T09:16:56.263325879Z 	at org.apache.flink.runtime.plugable.NonReusingDeserializationDelegate.read(NonReusingDeserializationDelegate.java:53)
+2026-12-14T09:16:56.263326546Z 	at org.apache.flink.runtime.io.network.api.serialization.NonSpanningWrapper.readInto(NonSpanningWrapper.java:337)
+2026-12-14T09:16:56.263327171Z 	... 14 more
+2026-12-14T09:16:56.266303713Z 2026-12-14 09:16:56,266 INFO  org.apache.flink.runtime.dispatcher.StandaloneDispatcher     [] - Archiving application (776c07364acefa2b2a9ce1e81d0dcba4) with terminal state FAILED.
+2026-12-14T09:16:56.266316671Z 2026-12-14 09:16:56,266 INFO  org.apache.flink.runtime.jobmaster.JobMaster                 [] - Stopping the JobMaster for job 'side-output-chain' (776c07364acefa2b2a9ce1e81d0dcba4).
+2026-12-14T09:16:56.267872963Z 2026-12-14 09:16:56,267 INFO  org.apache.flink.runtime.source.coordinator.SourceCoordinator [] - Closing SourceCoordinator for source Source: source.
+2026-12-14T09:16:56.268162754Z 2026-12-14 09:16:56,267 INFO  org.apache.flink.runtime.source.coordinator.SourceCoordinator [] - Source coordinator for source Source: source closed.
+2026-12-14T09:16:56.268302171Z 2026-12-14 09:16:56,268 INFO  org.apache.flink.runtime.checkpoint.StandaloneCompletedCheckpointStore [] - Shutting down
+2026-12-14T09:16:56.268359671Z 2026-12-14 09:16:56,268 INFO  org.apache.flink.runtime.checkpoint.StandaloneCompletedCheckpointStore [] - Checkpoint with ID 8 at 'file:/Users/lucas/flink-checkpoint-spike/evidence/step-10/side-stock-bug-2/data/checkpoints/776c07364acefa2b2a9ce1e81d0dcba4/chk-8' not discarded.
+2026-12-14T09:16:56.269082629Z 2026-12-14 09:16:56,268 INFO  org.apache.flink.runtime.jobmaster.slotpool.DefaultDeclarativeSlotPool [] - Releasing slot [3d560777c71c8fd8bdaaaf207b1cf370].
+2026-12-14T09:16:56.269590296Z 2026-12-14 09:16:56,269 INFO  org.apache.flink.runtime.jobmaster.slotpool.DefaultDeclarativeSlotPool [] - Releasing slot [3f594d4fb85c216facdf3bce20352486].
+2026-12-14T09:16:56.269791713Z 2026-12-14 09:16:56,269 INFO  org.apache.flink.runtime.jobmaster.slotpool.DefaultDeclarativeSlotPool [] - Releasing slot [28b612381757779125236d568740e9f2].
+2026-12-14T09:16:56.269898838Z 2026-12-14 09:16:56,269 INFO  org.apache.flink.runtime.jobmaster.JobMaster                 [] - Disconnect TaskExecutor 172.20.0.3:38231-18be9f because: Stopping JobMaster for job 'side-output-chain' (776c07364acefa2b2a9ce1e81d0dcba4).
+2026-12-14T09:16:56.270165671Z 2026-12-14 09:16:56,269 INFO  org.apache.flink.runtime.jobmaster.JobMaster                 [] - Close ResourceManager connection 1a0b749c545637b565b29664a1d4cc89: Stopping JobMaster for job 'side-output-chain' (776c07364acefa2b2a9ce1e81d0dcba4).
+2026-12-14T09:16:56.270875338Z 2026-12-14 09:16:56,270 INFO  org.apache.flink.runtime.resourcemanager.StandaloneResourceManager [] - Disconnect job manager 00000000000000000000000000000000@pekko.tcp://flink@spike-231-1797239792-jm-2:6123/user/rpc/jobmanager_2 for job 776c07364acefa2b2a9ce1e81d0dcba4 from the resource manager.
+2026-12-14T09:16:56.280656255Z 2026-12-14 09:16:56,280 INFO  org.apache.flink.runtime.resourcemanager.slotmanager.DefaultSlotStatusSyncer [] - Freeing slot 3d560777c71c8fd8bdaaaf207b1cf370.
+2026-12-14T09:16:56.282019046Z 2026-12-14 09:16:56,281 INFO  org.apache.flink.runtime.resourcemanager.slotmanager.DefaultSlotStatusSyncer [] - Freeing slot 3f594d4fb85c216facdf3bce20352486.
+2026-12-14T09:16:56.282043505Z 2026-12-14 09:16:56,281 INFO  org.apache.flink.runtime.resourcemanager.slotmanager.DefaultSlotStatusSyncer [] - Freeing slot 28b612381757779125236d568740e9f2.
+2026-12-14T09:16:46.415384208Z WARNING: Unknown module: jdk.compiler specified to --add-exports
+2026-12-14T09:16:46.415403916Z WARNING: Unknown module: jdk.compiler specified to --add-exports
+2026-12-14T09:16:46.415410291Z WARNING: Unknown module: jdk.compiler specified to --add-exports
+2026-12-14T09:16:46.415590083Z WARNING: Unknown module: jdk.compiler specified to --add-exports
+2026-12-14T09:16:46.417412916Z WARNING: Unknown module: jdk.compiler specified to --add-exports

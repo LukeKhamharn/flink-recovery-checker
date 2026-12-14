@@ -1,0 +1,149 @@
+{
+  "request": "GET /jobs/5bf170fe86f08624779ef9d8910420d9",
+  "body": null,
+  "response": {
+    "jid": "5bf170fe86f08624779ef9d8910420d9",
+    "application-id": "5bf170fe86f08624779ef9d8910420d9",
+    "name": "chained-exchange",
+    "isStoppable": false,
+    "state": "RUNNING",
+    "job-type": "STREAMING",
+    "schedulerType": "Default",
+    "start-time": 1797240500054,
+    "end-time": -1,
+    "duration": 3333,
+    "maxParallelism": -1,
+    "now": 1797240503387,
+    "timestamps": {
+      "INITIALIZING": 1797240500054,
+      "CREATED": 1797240500143,
+      "CANCELED": 0,
+      "FINISHED": 0,
+      "FAILING": 0,
+      "SUSPENDED": 0,
+      "RUNNING": 1797240500192,
+      "FAILED": 0,
+      "CANCELLING": 0,
+      "RESTARTING": 0,
+      "RECONCILING": 0
+    },
+    "vertices": [
+      {
+        "id": "e5a72f353fc1e6bbf3bd96a41384998c",
+        "slotSharingGroupId": "b3e500bfb1fcde059148c65f77b4c9cc",
+        "name": "Source: source",
+        "maxParallelism": 128,
+        "parallelism": 3,
+        "status": "RUNNING",
+        "start-time": 1797240500321,
+        "end-time": -1,
+        "duration": 3066,
+        "tasks": {
+          "FINISHED": 0,
+          "RUNNING": 3,
+          "DEPLOYING": 0,
+          "CANCELING": 0,
+          "CREATED": 0,
+          "SCHEDULED": 0,
+          "INITIALIZING": 0,
+          "RECONCILING": 0,
+          "FAILED": 0,
+          "CANCELED": 0
+        },
+        "metrics": {
+          "read-bytes": 0,
+          "read-bytes-complete": true,
+          "write-bytes": 0,
+          "write-bytes-complete": true,
+          "read-records": 0,
+          "read-records-complete": true,
+          "write-records": 0,
+          "write-records-complete": true,
+          "accumulated-backpressured-time": 0,
+          "accumulated-idle-time": 0,
+          "accumulated-busy-time": "NaN"
+        }
+      },
+      {
+        "id": "23ab3a59b17e9c45f95cff4c728611fc",
+        "slotSharingGroupId": "b3e500bfb1fcde059148c65f77b4c9cc",
+        "name": "map -> sink: Writer -> sink: Committer",
+        "maxParallelism": 128,
+        "parallelism": 2,
+        "status": "RUNNING",
+        "start-time": 1797240500323,
+        "end-time": -1,
+        "duration": 3064,
+        "tasks": {
+          "FINISHED": 0,
+          "RUNNING": 2,
+          "DEPLOYING": 0,
+          "CANCELING": 0,
+          "CREATED": 0,
+          "SCHEDULED": 0,
+          "INITIALIZING": 0,
+          "RECONCILING": 0,
+          "FAILED": 0,
+          "CANCELED": 0
+        },
+        "metrics": {
+          "read-bytes": 0,
+          "read-bytes-complete": true,
+          "write-bytes": 0,
+          "write-bytes-complete": true,
+          "read-records": 0,
+          "read-records-complete": true,
+          "write-records": 0,
+          "write-records-complete": true,
+          "accumulated-backpressured-time": 0,
+          "accumulated-idle-time": 0,
+          "accumulated-busy-time": "NaN"
+        }
+      }
+    ],
+    "status-counts": {
+      "FINISHED": 0,
+      "RUNNING": 2,
+      "DEPLOYING": 0,
+      "CANCELING": 0,
+      "CREATED": 0,
+      "SCHEDULED": 0,
+      "INITIALIZING": 0,
+      "RECONCILING": 0,
+      "FAILED": 0,
+      "CANCELED": 0
+    },
+    "plan": {
+      "jid": "5bf170fe86f08624779ef9d8910420d9",
+      "name": "chained-exchange",
+      "type": "STREAMING",
+      "nodes": [
+        {
+          "id": "23ab3a59b17e9c45f95cff4c728611fc",
+          "operator": "",
+          "parallelism": 2,
+          "operator_strategy": "",
+          "description": "map<br/>+- sink: Writer<br/>   +- sink: Committer<br/>",
+          "optimizer_properties": {},
+          "inputs": [
+            {
+              "id": "e5a72f353fc1e6bbf3bd96a41384998c",
+              "num": 0,
+              "exchange": "pipelined_bounded",
+              "ship_strategy": "REBALANCE"
+            }
+          ]
+        },
+        {
+          "id": "e5a72f353fc1e6bbf3bd96a41384998c",
+          "operator": "",
+          "parallelism": 3,
+          "operator_strategy": "",
+          "description": "Source: source<br/>",
+          "optimizer_properties": {}
+        }
+      ]
+    },
+    "pending-operators": 0
+  }
+}

@@ -1,0 +1,94 @@
+{
+  "version": "2.3.1",
+  "image": "flink:2.3.1-java17",
+  "scenario": "FLINK-41456 chained exchange",
+  "args": {
+    "version": "2.3.1",
+    "out": "evidence/step-10/chain-new-bug-3",
+    "n": 60000,
+    "sp_before": 3,
+    "sp_after": 2,
+    "mp": 2,
+    "delay_us": 1000,
+    "interval": 1000,
+    "patch": "patches/flink-41456/flink-41456-bp30350-2.3.1.jar",
+    "shape": "chain",
+    "side_delay_us": 1000
+  },
+  "patch_sha256": "6e98df1aba3c0a237cd78aeb123f6dee1a58ac57419d2748961b7e3b61f88df8",
+  "image_digest": "flink@sha256:e8682efa4e1a27bc5ede22867656d7837c364b08d52fc89962ce92892c7b181a",
+  "jar_sha256": "2d157e2caec9ac21135131a2a246d9d0ac3dfce5e066131a57f30a6501167598",
+  "P_vertices": [
+    [
+      "Source: source",
+      3
+    ],
+    [
+      "map -> sink: Writer -> sink: Committer",
+      2
+    ]
+  ],
+  "selected": {
+    "id": 4,
+    "path": "file:/Users/lucas/flink-checkpoint-spike/evidence/step-10/chain-new-bug-3/data/checkpoints/bea677f30a7821c594d7b0ac665667ae/chk-4",
+    "type": "UNALIGNED_CHECKPOINT",
+    "map_persisted_data": 7773,
+    "total_persisted_data": 880779
+  },
+  "C_submit_exit": 1,
+  "C_rejected_cause": "java.lang.IllegalStateException: Cannot recover from unaligned checkpoint when topology changes, such that data exchanges with persisted data are now chained.",
+  "output": {
+    "unexpected_occurrences": 0,
+    "unexpected_values": [],
+    "finished_files": 8,
+    "uncommitted_files": 2,
+    "distinct": 2751,
+    "missing": 57249,
+    "missing_sample": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19
+    ],
+    "missing_ranges": [
+      [
+        0,
+        19999
+      ],
+      [
+        22751,
+        59999
+      ]
+    ],
+    "duplicates": 0,
+    "unexpected": 0
+  },
+  "verdict": "REJECTED: Flink refused the restore (no silent loss)",
+  "steps": [
+    "03:27:59 cluster 1 (PATCHED with flink-41456-bp30350-2.3.1.jar): spike-231-1797240474-jm-1 (REST :18081), spike-231-1797240474-tm-1",
+    "03:28:06 P canceled; selected checkpoint {'id': 4, 'path': 'file:/Users/lucas/flink-checkpoint-spike/evidence/step-10/chain-new-bug-3/data/checkpoints/bea677f30a7821c594d7b0ac665667ae/chk-4', 'type': 'UNALIGNED_CHECKPOINT', 'map_persisted_data': 7773, 'total_persisted_data': 880779}",
+    "03:28:07 stopped spike-231-1797240474-jm-1, exit 143",
+    "03:28:07 stopped spike-231-1797240474-tm-1, exit 143",
+    "03:28:11 cluster 2 (PATCHED with flink-41456-bp30350-2.3.1.jar): spike-231-1797240474-jm-2 (REST :18082), spike-231-1797240474-tm-2",
+    "03:28:13 C restore REJECTED: java.lang.IllegalStateException: Cannot recover from unaligned checkpoint when topology changes, such that data exchanges with persisted data are now chained.",
+    "03:28:13 stopped spike-231-1797240474-jm-2, exit 143",
+    "03:28:13 stopped spike-231-1797240474-tm-2, exit 143",
+    "03:28:13 VERDICT REJECTED: Flink refused the restore (no silent loss)"
+  ]
+}

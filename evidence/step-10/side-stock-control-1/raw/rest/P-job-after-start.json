@@ -1,0 +1,149 @@
+{
+  "request": "GET /jobs/ffba2a2b3c656335c2a485f043edadc0",
+  "body": null,
+  "response": {
+    "jid": "ffba2a2b3c656335c2a485f043edadc0",
+    "application-id": "ffba2a2b3c656335c2a485f043edadc0",
+    "name": "side-output-chain",
+    "isStoppable": false,
+    "state": "RUNNING",
+    "job-type": "STREAMING",
+    "schedulerType": "Default",
+    "start-time": 1797239442565,
+    "end-time": -1,
+    "duration": 3343,
+    "maxParallelism": -1,
+    "now": 1797239445908,
+    "timestamps": {
+      "RECONCILING": 0,
+      "RUNNING": 1797239442724,
+      "INITIALIZING": 1797239442565,
+      "SUSPENDED": 0,
+      "CANCELED": 0,
+      "FINISHED": 0,
+      "FAILING": 0,
+      "CREATED": 1797239442674,
+      "CANCELLING": 0,
+      "FAILED": 0,
+      "RESTARTING": 0
+    },
+    "vertices": [
+      {
+        "id": "e5a72f353fc1e6bbf3bd96a41384998c",
+        "slotSharingGroupId": "933e39a203fffb4047c521fcf7b38ac3",
+        "name": "Source: source -> map -> sink: Writer -> sink: Committer",
+        "maxParallelism": 128,
+        "parallelism": 2,
+        "status": "RUNNING",
+        "start-time": 1797239442853,
+        "end-time": -1,
+        "duration": 3055,
+        "tasks": {
+          "FINISHED": 0,
+          "INITIALIZING": 0,
+          "CANCELED": 0,
+          "CANCELING": 0,
+          "CREATED": 0,
+          "SCHEDULED": 0,
+          "DEPLOYING": 0,
+          "RUNNING": 2,
+          "FAILED": 0,
+          "RECONCILING": 0
+        },
+        "metrics": {
+          "read-bytes": 0,
+          "read-bytes-complete": false,
+          "write-bytes": 0,
+          "write-bytes-complete": false,
+          "read-records": 0,
+          "read-records-complete": false,
+          "write-records": 0,
+          "write-records-complete": false,
+          "accumulated-backpressured-time": 0,
+          "accumulated-idle-time": 0,
+          "accumulated-busy-time": "NaN"
+        }
+      },
+      {
+        "id": "4d8b85bd91b8e9aab2ee10e84ec35192",
+        "slotSharingGroupId": "933e39a203fffb4047c521fcf7b38ac3",
+        "name": "side-map -> side-sink: Writer -> side-sink: Committer",
+        "maxParallelism": 128,
+        "parallelism": 1,
+        "status": "RUNNING",
+        "start-time": 1797239442855,
+        "end-time": -1,
+        "duration": 3053,
+        "tasks": {
+          "FINISHED": 0,
+          "INITIALIZING": 0,
+          "CANCELED": 0,
+          "CANCELING": 0,
+          "CREATED": 0,
+          "SCHEDULED": 0,
+          "DEPLOYING": 0,
+          "RUNNING": 1,
+          "FAILED": 0,
+          "RECONCILING": 0
+        },
+        "metrics": {
+          "read-bytes": 0,
+          "read-bytes-complete": false,
+          "write-bytes": 0,
+          "write-bytes-complete": false,
+          "read-records": 0,
+          "read-records-complete": false,
+          "write-records": 0,
+          "write-records-complete": false,
+          "accumulated-backpressured-time": 0,
+          "accumulated-idle-time": 0,
+          "accumulated-busy-time": 0.0
+        }
+      }
+    ],
+    "status-counts": {
+      "FINISHED": 0,
+      "INITIALIZING": 0,
+      "CANCELED": 0,
+      "CANCELING": 0,
+      "CREATED": 0,
+      "SCHEDULED": 0,
+      "DEPLOYING": 0,
+      "RUNNING": 2,
+      "FAILED": 0,
+      "RECONCILING": 0
+    },
+    "plan": {
+      "jid": "ffba2a2b3c656335c2a485f043edadc0",
+      "name": "side-output-chain",
+      "type": "STREAMING",
+      "nodes": [
+        {
+          "id": "4d8b85bd91b8e9aab2ee10e84ec35192",
+          "operator": "",
+          "parallelism": 1,
+          "operator_strategy": "",
+          "description": "side-map<br/>+- side-sink: Writer<br/>   +- side-sink: Committer<br/>",
+          "optimizer_properties": {},
+          "inputs": [
+            {
+              "id": "e5a72f353fc1e6bbf3bd96a41384998c",
+              "num": 0,
+              "exchange": "pipelined_bounded",
+              "ship_strategy": "REBALANCE"
+            }
+          ]
+        },
+        {
+          "id": "e5a72f353fc1e6bbf3bd96a41384998c",
+          "operator": "",
+          "parallelism": 2,
+          "operator_strategy": "",
+          "description": "Source: source<br/>+- map<br/>   +- sink: Writer<br/>      +- sink: Committer<br/>",
+          "optimizer_properties": {}
+        }
+      ]
+    },
+    "pending-operators": 0
+  }
+}

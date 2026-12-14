@@ -1,0 +1,73 @@
+{
+  "version": "2.3.1",
+  "image": "flink:2.3.1-java17",
+  "scenario": "FLINK-41456 chained exchange",
+  "args": {
+    "version": "2.3.1",
+    "out": "evidence/step-10/chain-new-control-2",
+    "n": 60000,
+    "sp_before": 3,
+    "sp_after": 3,
+    "mp": 2,
+    "delay_us": 1000,
+    "interval": 1000,
+    "patch": "patches/flink-41456/flink-41456-bp30350-2.3.1.jar",
+    "shape": "chain",
+    "side_delay_us": 1000
+  },
+  "patch_sha256": "6e98df1aba3c0a237cd78aeb123f6dee1a58ac57419d2748961b7e3b61f88df8",
+  "image_digest": "flink@sha256:e8682efa4e1a27bc5ede22867656d7837c364b08d52fc89962ce92892c7b181a",
+  "jar_sha256": "2d157e2caec9ac21135131a2a246d9d0ac3dfce5e066131a57f30a6501167598",
+  "P_vertices": [
+    [
+      "Source: source",
+      3
+    ],
+    [
+      "map -> sink: Writer -> sink: Committer",
+      2
+    ]
+  ],
+  "selected": {
+    "id": 3,
+    "path": "file:/Users/lucas/flink-checkpoint-spike/evidence/step-10/chain-new-control-2/data/checkpoints/dfb80df3add639e2c16ab57fa27de519/chk-3",
+    "type": "UNALIGNED_CHECKPOINT",
+    "map_persisted_data": 7925,
+    "total_persisted_data": 908016
+  },
+  "C_submit_exit": 0,
+  "C_vertices": [
+    [
+      "Source: source",
+      3
+    ],
+    [
+      "map -> sink: Writer -> sink: Committer",
+      2
+    ]
+  ],
+  "C_state": "FINISHED",
+  "output": {
+    "unexpected_occurrences": 0,
+    "unexpected_values": [],
+    "finished_files": 94,
+    "uncommitted_files": 2,
+    "distinct": 60000,
+    "missing": 0,
+    "missing_sample": [],
+    "missing_ranges": [],
+    "duplicates": 0,
+    "unexpected": 0
+  },
+  "verdict": "PASS (control, no chaining): every record committed exactly once",
+  "steps": [
+    "03:21:50 cluster 1 (PATCHED with flink-41456-bp30350-2.3.1.jar): spike-231-1797240105-jm-1 (REST :18081), spike-231-1797240105-tm-1",
+    "03:21:57 P canceled; selected checkpoint {'id': 3, 'path': 'file:/Users/lucas/flink-checkpoint-spike/evidence/step-10/chain-new-control-2/data/checkpoints/dfb80df3add639e2c16ab57fa27de519/chk-3', 'type': 'UNALIGNED_CHECKPOINT', 'map_persisted_data': 7925, 'total_persisted_data': 908016}",
+    "03:21:58 stopped spike-231-1797240105-jm-1, exit 143",
+    "03:21:58 stopped spike-231-1797240105-tm-1, exit 143",
+    "03:22:02 cluster 2 (PATCHED with flink-41456-bp30350-2.3.1.jar): spike-231-1797240105-jm-2 (REST :18082), spike-231-1797240105-tm-2",
+    "03:22:52 stopped spike-231-1797240105-jm-2, exit 143",
+    "03:22:52 stopped spike-231-1797240105-tm-2, exit 143",
+    "03:22:52 VERDICT PASS (control, no chaining): every record committed exactly once"
+  ]
+}
