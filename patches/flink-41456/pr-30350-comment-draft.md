@@ -1,7 +1,5 @@
-DRAFT, for Lucas to review and post on apache/flink#30350 (the release-2.3 backport) under his own
-GitHub account. Not posted. Before posting, check that the PR head is still `3786ede9` (if it moved,
-say which head was tested).
-
+POSTED on apache/flink#30350 on 2026-12-14 from LukeKhamharn, against PR head `3786ede9`:
+https://github.com/apache/flink/pull/30350#issuecomment-7713059627
 ---
 
 I tested the main-code change of this backport end to end on the released **2.3.1**
