@@ -22,6 +22,10 @@ The 11 runs are the trial, bug-1..3, stock-bug-restart-1..3, the fresh-clone run
 `repro-39085.sh`, and local60-stock-bug-restart-1..3. The trial predates mtime recording; its
 corruption shows in the bytes.
 
+In the stock and fixed fresh-clone runs, `/REDACTED_WORKSPACE` replaces the local checkout
+path in the archived logs and snapshots. The run IDs, timestamps, file names and measurements
+are unchanged.
+
 **This is specific to the local/POSIX filesystem writer.** With the same scenario and the same 60 s
 hang, the FileSink on S3 and on HDFS was not affected (see "Which filesystems are affected").
 

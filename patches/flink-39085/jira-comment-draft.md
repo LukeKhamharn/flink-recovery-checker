@@ -1,5 +1,6 @@
-DRAFT, for Lucas to review and post on FLINK-39085 under his own account. Not posted.
-
+POSTED on FLINK-39085 on 2026-12-16 from Jira user lukekhamharn (the posted version was a
+reformatted, Jira-markup version of the text below, with the same content):
+https://issues.apache.org/jira/browse/FLINK-39085
 ---
 
 I can confirm the duplication, and it is not harmless. With an exactly-once FileSink on a local/POSIX
